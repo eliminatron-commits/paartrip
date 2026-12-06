@@ -24,7 +24,16 @@ export interface Player {
 
 // ---------------------------------------------------------------- Aufgaben
 
-export type KnowMeAnswer = { kind: 'choice'; option: number } | { kind: 'text'; text: string };
+/**
+ * Eine Antwort auf eine Frage; ihre Art folgt der Antwortart der Frage (shared/knowme.ts). Frei getippte Arten
+ * (text, sentence) antworten mit `text`. who/scale/rank gibt es seit Phase 8 – nur in Aufgaben späterer Kapitel.
+ */
+export type KnowMeAnswer =
+  | { kind: 'choice'; option: number }
+  | { kind: 'text'; text: string }
+  | { kind: 'who'; who: Slot | 'both' }
+  | { kind: 'scale'; value: number }
+  | { kind: 'rank'; order: number[] };
 
 /** Eigene Antwort und Tipp auf die Antwort des anderen. */
 export interface KnowMeSubmission {

@@ -76,6 +76,24 @@ describe('Aufgaben-Schema', () => {
     expect(taskSchema.safeParse({ id: 'r', type: 'reallife', title: 'T', text: 'Call.', doer: 'a' }).success).toBe(true);
   });
 
+  it('Frageformate: nimmt jede Antwortart an und lehnt Unstimmiges ab', () => {
+    const q = (answer: unknown) => taskSchema.safeParse({ id: 'q', type: 'knowme', question: 'Q?', answer }).success;
+    expect(q({ kind: 'text', maxLength: 60 })).toBe(true);
+    expect(q({ kind: 'sentence', maxLength: 60 })).toBe(true);
+    expect(q({ kind: 'who' })).toBe(true);
+    expect(q({ kind: 'scale', low: 'Not at all', high: 'Very much' })).toBe(true);
+    expect(q({ kind: 'rank', items: ['A', 'B', 'C', 'D'] })).toBe(true);
+    // Rangliste: genau vier, alle verschieden. Skala: beide Enden beschriftet. Keine fremden Felder.
+    expect(q({ kind: 'rank', items: ['A', 'B', 'C'] })).toBe(false);
+    expect(q({ kind: 'rank', items: ['A', 'B', 'C', 'D', 'E'] })).toBe(false);
+    expect(q({ kind: 'rank', items: ['A', 'B', 'C', 'A'] })).toBe(false);
+    expect(q({ kind: 'scale', low: 'Low' })).toBe(false);
+    expect(q({ kind: 'who', options: ['Me', 'You'] })).toBe(false);
+    expect(q({ kind: 'sentence', maxLength: 5 })).toBe(false);
+    expect(q({ kind: 'choice', options: ['Only one'] })).toBe(false);
+    expect(q({ kind: 'poll' })).toBe(false);
+  });
+
   it('lehnt ein unbekanntes Symbol ab', () => {
     const broken = { ...puzzle, data: { ...puzzle.data, row: ['leaf', 'sun', 'star', 'comet'] } };
     expect(taskSchema.safeParse(broken).success).toBe(false);

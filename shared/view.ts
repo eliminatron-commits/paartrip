@@ -35,8 +35,20 @@ export interface ViewContext {
   pairingCode: string;
 }
 
+/** Feld für Feld kopiert: In die Sicht kommt nur, was zur Antwortart gehört. */
 function answerView(answer: KnowMeAnswer): KnowMeAnswer {
-  return answer.kind === 'choice' ? { kind: 'choice', option: answer.option } : { kind: 'text', text: answer.text };
+  switch (answer.kind) {
+    case 'choice':
+      return { kind: 'choice', option: answer.option };
+    case 'text':
+      return { kind: 'text', text: answer.text };
+    case 'who':
+      return { kind: 'who', who: answer.who };
+    case 'scale':
+      return { kind: 'scale', value: answer.value };
+    case 'rank':
+      return { kind: 'rank', order: [...answer.order] };
+  }
 }
 
 function submissionView(submission: KnowMeSubmission | undefined): KnowMeSubmission | null {

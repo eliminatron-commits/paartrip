@@ -1,6 +1,7 @@
 // Gemeinsame Handgriffe der Zwei-Geräte-Tests: je Gerät ein eigener Browser-Kontext mit eigenem Speicher,
 // alle gegen den lokal gestarteten Worker.
 import { type Browser, type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
+import { dayKey, nextDay } from '../shared/time.ts';
 
 export interface Phone {
   context: BrowserContext;
@@ -275,3 +276,14 @@ export const pieceInHouse = (page: Page, pieceId: string): Locator => page.locat
  * für beide (Hilfsroute finish-chapter). Die Geräte holen den Stand danach selbst (`returnToApp`, "Refresh").
  */
 export const finishChapter = (phone: Phone): Promise<void> => testRoute(phone, 'finish-chapter');
+
+/** Stellt die Uhr des Servers auf morgen Mittag (UTC – in Berlin derselbe Kalendertag). */
+export async function tomorrow(phones: Phone[]): Promise<void> {
+  await setClock(phones, `${nextDay(dayKey(new Date().toISOString()))}T12:00:00Z`);
+}
+
+/** Wie ein Tippen auf "Refresh" in der Kopfleiste und Warten, bis der Abgleich durch ist. */
+export async function refresh(page: Page): Promise<void> {
+  await page.getByRole('button', { name: 'Refresh' }).click();
+  await expect(page.getByRole('button', { name: 'Refresh' })).not.toHaveAttribute('aria-busy', 'true');
+}

@@ -4,11 +4,11 @@
   import type { Chapter } from '../../../shared/content-schema.ts';
   import type { HouseView } from '../../../shared/model.ts';
   import Sheet from '../../components/Sheet.svelte';
-  import { memories, type Memory } from '../../lib/house.ts';
+  import { memories, type Memory, namesOf } from '../../lib/house.ts';
 
   let { done, chapter, players }: { done: HouseView['done']; chapter: Chapter; players: HouseView['players'] } = $props();
 
-  const notes = $derived(memories({ done }, chapter));
+  const notes = $derived(memories({ done }, chapter, namesOf(players)));
   let open = $state<Memory | null>(null);
 </script>
 

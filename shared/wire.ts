@@ -6,6 +6,7 @@
 import * as z from 'zod/mini';
 import type { Action } from './actions.ts';
 import type { CreateHouseRequest, JoinHouseRequest, PushSubscribeRequest, SyncRequest } from './api.ts';
+import { RANK_ITEMS, SCALE_MAX } from './knowme.ts';
 import { LIMITS } from './limits.ts';
 import type { KnowMeAnswer } from './model.ts';
 
@@ -16,6 +17,10 @@ const count = z.int().check(z.positive());
 const knowMeAnswer: z.ZodMiniType<KnowMeAnswer> = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('choice'), option: z.int().check(z.gte(0), z.lte(9)) }),
   z.strictObject({ kind: z.literal('text'), text: trimmed(LIMITS.knowMeTextLength) }),
+  z.strictObject({ kind: z.literal('who'), who: z.enum(['a', 'b', 'both']) }),
+  z.strictObject({ kind: z.literal('scale'), value: z.int().check(z.gte(1), z.lte(SCALE_MAX)) }),
+  // Ob es eine Reihenfolge aller Dinge der Frage ist, prüft die Regel (sie kennt die Frage).
+  z.strictObject({ kind: z.literal('rank'), order: z.array(z.int().check(z.gte(0), z.lte(9))).check(z.maxLength(RANK_ITEMS)) }),
 ]);
 
 // Jede Aktion trägt ihre auf dem Gerät erzeugte id und die Gerätezeit.

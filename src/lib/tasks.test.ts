@@ -3,9 +3,10 @@ import generated from '../../generated/content.json';
 import type { Action, ActionBody } from '../../shared/actions.ts';
 import { stepsToFinish } from '../../shared/autoplay.ts';
 import type { Chapter, Content, Task } from '../../shared/content-schema.ts';
-import { type HouseState, type HouseView, otherSlot, type Slot } from '../../shared/model.ts';
+import { type HouseState, type HouseView, type KnowMeAnswer, otherSlot, type Slot } from '../../shared/model.ts';
 import { advance, applyAction, createHouse, joinHouse, type RuleContext } from '../../shared/rules.ts';
 import { nextDay } from '../../shared/time.ts';
+import { FORMAT_QUESTIONS } from '../../scripts/test-chapter.ts';
 import { deriveView } from '../../shared/view.ts';
 import { myStepOpen, reveals, taskSent, today, todayWaits } from './tasks.ts';
 
@@ -149,6 +150,7 @@ describe('aufgedeckte Fragen', () => {
         theirHeart: false,
         myVerdict: 'none',
         theirVerdict: false,
+        places: null,
       },
     ]);
     expect(reveals(g.view(state, 'b'), g.chapter, [])).toMatchObject([
@@ -319,5 +321,63 @@ describe('über den Kapitelwechsel', () => {
     const g = twoChapters(choiceQuestion, puzzle);
     const { state, day } = g.inChapterTwo();
     expect(reveals(g.view(state, 'a', day), g.two, [], g.content)).toEqual([]);
+  });
+});
+
+describe('Frageformate aufgedeckt', () => {
+  const format = (kind: string): Task => FORMAT_QUESTIONS.find((q) => q.id.endsWith(`knowme-${kind}`))!;
+  const submit = (taskId: string, own: KnowMeAnswer, guess: KnowMeAnswer): ActionBody => ({ type: 'knowme.submit', taskId, own, guess });
+
+  it('Wer von uns: die Antworten stehen mit Namen da, "beide" als "Both of us"', () => {
+    const who = format('who');
+    const g = game(who, puzzle);
+    let state = g.play(g.start(), 'a', submit(who.id, { kind: 'who', who: 'b' }, { kind: 'who', who: 'both' }));
+    state = g.play(state, 'b', submit(who.id, { kind: 'who', who: 'both' }, { kind: 'who', who: 'a' }));
+    expect(reveals(g.view(state, 'a'), g.chapter, [])).toMatchObject([
+      { mine: { answer: 'Bao', theirGuess: 'Ada' }, theirs: { answer: 'Both of us', myGuess: 'Both of us' }, myHeart: true, theirHeart: false, myVerdict: 'none', places: null },
+    ]);
+  });
+
+  it('Skala: der Wert von zehn', () => {
+    const scale = format('scale');
+    const g = game(scale, puzzle);
+    let state = g.play(g.start(), 'a', submit(scale.id, { kind: 'scale', value: 3 }, { kind: 'scale', value: 9 }));
+    state = g.play(state, 'b', submit(scale.id, { kind: 'scale', value: 8 }, { kind: 'scale', value: 5 }));
+    expect(reveals(g.view(state, 'b'), g.chapter, [])).toMatchObject([
+      { mine: { answer: '8 of 10', theirGuess: '9 of 10' }, theirs: { answer: '3 of 10', myGuess: '5 of 10' }, myHeart: false, theirHeart: true },
+    ]);
+  });
+
+  it('Rangliste: die Dinge in ihrer Reihenfolge und wie viele Plätze stimmen – aus beiden Sichten', () => {
+    const rank = format('rank');
+    if (rank.type !== 'knowme' || rank.answer.kind !== 'rank') throw new Error('Rangliste erwartet');
+    const items = rank.answer.items;
+    const listed = (...order: number[]) => order.map((i) => items[i]).join(' › ');
+    const g = game(rank, puzzle);
+    // a: 2,0,1,3 und tippt 1,0,2,3 bei b (nur Platz 1 stimmt); b: 1,3,0,2 und tippt 0,2,1,3 bei a (Plätze 3 und 4 stimmen).
+    // Verschiedene Zahlen auf beiden Seiten: Vertauschte mine/theirs fielen auf.
+    let state = g.play(g.start(), 'a', submit(rank.id, { kind: 'rank', order: [2, 0, 1, 3] }, { kind: 'rank', order: [1, 0, 2, 3] }));
+    state = g.play(state, 'b', submit(rank.id, { kind: 'rank', order: [1, 3, 0, 2] }, { kind: 'rank', order: [0, 2, 1, 3] }));
+    expect(reveals(g.view(state, 'a'), g.chapter, [])).toEqual([
+      expect.objectContaining({
+        mine: { answer: listed(2, 0, 1, 3), theirGuess: listed(0, 2, 1, 3) },
+        theirs: { answer: listed(1, 3, 0, 2), myGuess: listed(1, 0, 2, 3) },
+        myHeart: true,
+        theirHeart: false,
+        places: { mine: 2, theirs: 1, of: 4 },
+      }),
+    ]);
+    expect(reveals(g.view(state, 'b'), g.chapter, [])).toEqual([expect.objectContaining({ places: { mine: 1, theirs: 2, of: 4 }, myHeart: false, theirHeart: true })]);
+  });
+
+  it('Satz vollenden: frei getippt – die Entscheidung steht aus, bis sie gefallen ist', () => {
+    const sentence = format('sentence');
+    const g = game(sentence, puzzle);
+    let state = g.play(g.start(), 'a', submit(sentence.id, { kind: 'text', text: 'coffee in bed' }, { kind: 'text', text: 'a walk' }));
+    state = g.play(state, 'b', submit(sentence.id, { kind: 'text', text: 'a long walk' }, { kind: 'text', text: 'coffee' }));
+    expect(reveals(g.view(state, 'a'), g.chapter, [])).toMatchObject([{ mine: { answer: 'coffee in bed' }, theirs: { answer: 'a long walk' }, myVerdict: 'open' }]);
+    expect(todayWaits(g.view(state, 'a'), g.chapter, [])).toBe(true);
+    state = g.play(state, 'a', { type: 'knowme.judge', taskId: sentence.id, counts: true });
+    expect(reveals(g.view(state, 'a'), g.chapter, [])).toMatchObject([{ myVerdict: 'done', theirHeart: true }]);
   });
 });

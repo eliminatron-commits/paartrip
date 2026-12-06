@@ -13,6 +13,10 @@
   }
 </script>
 
+{#snippet places(count: number, of: number)}
+  {count === of ? 'Every place matches.' : count === 0 ? 'No place matches.' : `${count} of ${of} places match.`}
+{/snippet}
+
 {#snippet heart(text: string)}
   <span class="heart" data-testid="heart">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d={HEART} /></svg>
@@ -32,6 +36,7 @@
         You guessed: {reveal.theirs.myGuess}
         {#if reveal.myHeart}{@render heart('Right!')}{/if}
       </dd>
+      {#if reveal.places}<dd class="note" data-testid="places">{@render places(reveal.places.theirs, reveal.places.of)}</dd>{/if}
       {#if reveal.myVerdict !== 'none' && !reveal.theirVerdict}
         <dd class="note">{partner} decides whether that counts.</dd>
       {/if}
@@ -43,6 +48,7 @@
         {partner} guessed: {reveal.mine.theirGuess}
         {#if reveal.theirHeart}{@render heart('Right!')}{/if}
       </dd>
+      {#if reveal.places}<dd class="note" data-testid="places">{@render places(reveal.places.mine, reveal.places.of)}</dd>{/if}
     </div>
   </dl>
 

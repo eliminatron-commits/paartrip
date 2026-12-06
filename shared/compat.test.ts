@@ -4,7 +4,7 @@
 import { expect, it } from 'vitest';
 import generated from '../generated/content-rules.json';
 import type { RulesContent } from './content-schema.ts';
-import type { HouseView } from './model.ts';
+import type { HouseView, KnowMeAnswer as CurrentAnswer } from './model.ts';
 import { createHouse, joinHouse } from './rules.ts';
 import { deriveView } from './view.ts';
 
@@ -47,12 +47,26 @@ interface OldHouseView {
   }[];
 }
 
+/**
+ * Die eine erlaubte Erweiterung seit Phase 8: neue Antwortarten (who, scale, rank). Sie stehen nur in Aufgaben späterer
+ * Kapitel; die vorige App liest Antworten ausschließlich über die Aufgaben ihres eigenen Bündels und kennt solche
+ * Aufgaben nicht. Dass Kapitel 1 nur choice und text nutzt, belegt der Test unten.
+ */
+type OldAnswers<T> = T extends CurrentAnswer ? Extract<T, { kind: 'choice' | 'text' }> : T extends object ? { [K in keyof T]: OldAnswers<T[K]> } : T;
+
 /** Kompiliert nur, solange die heutige Sicht alles enthält, was die vorige App erwartet. */
-const asOld = (view: HouseView): OldHouseView => view;
+const asOld = (view: OldAnswers<HouseView>): OldHouseView => view;
 
 it('die heutige Sicht ist für die vorige App-Version lesbar – sie hat nur Felder dazubekommen', () => {
   const content = generated as unknown as RulesContent;
   const ctx = { content, now: '2026-12-06T10:00:00.000Z' };
-  const view = asOld(deriveView(joinHouse(createHouse('h', 'Ada', ctx), 'Bao', ctx)!, 'b', { ...ctx, pairingCode: 'X' }));
+  const view = asOld(deriveView(joinHouse(createHouse('h', 'Ada', ctx), 'Bao', ctx)!, 'b', { ...ctx, pairingCode: 'X' }) as OldAnswers<HouseView>);
   expect(view.players.b?.name).toBe('Bao');
+});
+
+it('Fragen in Kapitel 1 nutzen nur die Antwortarten, die die vorige App-Version kennt', () => {
+  const content = generated as unknown as RulesContent;
+  const kinds = content.chapters.filter((c) => c.number === 1).flatMap((c) => c.tasks.flatMap((t) => (t.type === 'knowme' ? [t.answer.kind] : [])));
+  expect(kinds.length).toBeGreaterThan(0);
+  expect(new Set(kinds)).toEqual(new Set(['choice', 'text']));
 });

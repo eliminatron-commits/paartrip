@@ -4,8 +4,7 @@
 import { readFile } from 'node:fs/promises';
 import { expect, type Page, test } from '@playwright/test';
 import type { Content } from '../shared/content-schema.ts';
-import { dayKey, nextDay } from '../shared/time.ts';
-import { closePhones, finishChapter, openTab, pair, type Phone, returnToApp, SAFE_AREA, setClock, taskCard } from './phones.ts';
+import { closePhones, finishChapter, openTab, pair, type Phone, refresh, returnToApp, SAFE_AREA, taskCard, tomorrow } from './phones.ts';
 import { checkScreen } from './screen-checks.ts';
 
 test.afterEach(closePhones);
@@ -28,17 +27,6 @@ async function chapterOneDone(browser: Parameters<typeof pair>[0], options?: Par
     await expect(page.getByTestId('today-progress')).toHaveText(`${one.tasks.length} of ${one.tasks.length} tasks done.`);
   }
   return { a, b };
-}
-
-/** Der Tag nach der letzten Aufgabe: Mittag UTC liegt in Berlin am selben Kalendertag. */
-async function tomorrow(phones: Phone[]): Promise<void> {
-  await setClock(phones, `${nextDay(dayKey(new Date().toISOString()))}T12:00:00Z`);
-}
-
-/** Wie ein Tippen auf "Refresh" in der Kopfleiste und Warten, bis der Abgleich durch ist. */
-async function refresh(page: Page): Promise<void> {
-  await page.getByRole('button', { name: 'Refresh' }).click();
-  await expect(page.getByRole('button', { name: 'Refresh' })).not.toHaveAttribute('aria-busy', 'true');
 }
 
 test('Kapitel 2 beginnt erst am Tag nach der letzten Aufgabe – am selben Tag bleibt Kapitel 1 stehen', async ({ browser }) => {

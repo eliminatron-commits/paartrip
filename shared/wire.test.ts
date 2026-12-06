@@ -22,6 +22,15 @@ describe('Aktionen', () => {
     expect(actionSchema.parse({ ...meta, type: 'coupon.deposit', text: '  A walk  ' })).toEqual({ ...meta, type: 'coupon.deposit', text: 'A walk' });
     expect(actionSchema.safeParse({ ...meta, type: 'milestone.seen', milestone: 5 }).success).toBe(true);
     expect(actionSchema.safeParse({ ...meta, type: 'knowme.submit', taskId: 'q1', own: { kind: 'choice', option: 2 }, guess: { kind: 'text', text: 'Tea' } }).success).toBe(true);
+    // Frageformate seit Phase 8: wer, Skala, Rangliste.
+    for (const [own, guess] of [
+      [{ kind: 'who', who: 'both' }, { kind: 'who', who: 'b' }],
+      [{ kind: 'scale', value: 1 }, { kind: 'scale', value: 10 }],
+      [{ kind: 'rank', order: [3, 1, 0, 2] }, { kind: 'rank', order: [0, 1, 2, 3] }],
+    ]) {
+      const action = { ...meta, type: 'knowme.submit', taskId: 'q1', own, guess };
+      expect(actionSchema.parse(action), JSON.stringify(own)).toEqual(action);
+    }
   });
 
   it('unbekannte Arten, fremde Felder und überlange Texte werden abgelehnt', () => {
@@ -35,6 +44,14 @@ describe('Aktionen', () => {
       { type: 'coupon.deposit', text: 'ok' },
       { ...meta, type: 'build.choose', turn: 0, pieceId: 'chair' },
       { ...meta, type: 'knowme.submit', taskId: 'q1', own: { kind: 'choice', option: -1 }, guess: { kind: 'choice', option: 0 } },
+      { ...meta, type: 'knowme.submit', taskId: 'q1', own: { kind: 'who', who: 'c' }, guess: { kind: 'who', who: 'a' } },
+      { ...meta, type: 'knowme.submit', taskId: 'q1', own: { kind: 'who', who: 'a', extra: 1 }, guess: { kind: 'who', who: 'a' } },
+      { ...meta, type: 'knowme.submit', taskId: 'q1', own: { kind: 'scale', value: 0 }, guess: { kind: 'scale', value: 5 } },
+      { ...meta, type: 'knowme.submit', taskId: 'q1', own: { kind: 'scale', value: 11 }, guess: { kind: 'scale', value: 5 } },
+      { ...meta, type: 'knowme.submit', taskId: 'q1', own: { kind: 'scale', value: 2.5 }, guess: { kind: 'scale', value: 5 } },
+      { ...meta, type: 'knowme.submit', taskId: 'q1', own: { kind: 'rank', order: [0, 1, 2, 3, 4] }, guess: { kind: 'rank', order: [0, 1, 2, 3] } },
+      { ...meta, type: 'knowme.submit', taskId: 'q1', own: { kind: 'rank', order: [0, -1, 2, 3] }, guess: { kind: 'rank', order: [0, 1, 2, 3] } },
+      { ...meta, type: 'knowme.submit', taskId: 'q1', own: { kind: 'rank', order: '0123' }, guess: { kind: 'rank', order: [0, 1, 2, 3] } },
     ];
     for (const action of bad) expect(actionSchema.safeParse(action).success, JSON.stringify(action)).toBe(false);
   });

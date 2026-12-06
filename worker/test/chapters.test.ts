@@ -4,7 +4,8 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import withNext from '../../generated-next/content-rules.json';
 import type { PushPayload, SyncResponse } from '../../shared/api.ts';
 import type { RulesContent } from '../../shared/content-schema.ts';
-import { type HouseState, type HouseView, otherSlot, type Slot } from '../../shared/model.ts';
+import { type HouseState, type HouseView, type KnowMeAnswer, otherSlot, type Slot } from '../../shared/model.ts';
+import { FORMAT_QUESTIONS } from '../../scripts/test-chapter.ts';
 import { finishingSteps } from '../../shared/autoplay.ts';
 import { activeTurn, advance, hasActed, moveSpotsFor, placeSpotsFor, unplacedDeco } from '../../shared/rules.ts';
 import { nextDay } from '../../shared/time.ts';
@@ -177,6 +178,47 @@ describe('Kapitelwechsel über die Schnittstelle', () => {
     const stored = await loadHouse(db, houseId);
     expect(stored!.state.chapter).toBe(2);
     expect(stored!.state.past).toHaveLength(1);
+  }, 60_000);
+
+  it('Frageformate über die Schnittstelle: Unpassendes wird abgelehnt, vor dem Aufdecken erfährt der andere nichts, danach Herzen und knowme.judge nach den Regeln', async () => {
+    const players = await pair(api, undefined, noon(START));
+    let day = nextDay(await finishChapter(players, START));
+    const formats = FORMAT_QUESTIONS.map((q) => TWO_CH.tasks.find((t) => t.id === q.id)!);
+    expect(formats.map((t) => (t.type === 'knowme' ? t.answer.kind : t.type))).toEqual(['choice', 'who', 'scale', 'rank', 'sentence']);
+    for (const spec of formats) {
+      const now = noon(day);
+      const view = (await sync(api, players.b.token, [], now)).json.view;
+      expect(view.task?.taskId, 'die Formate stehen vorn im Testkapitel').toBe(spec.id);
+      // finishingSteps: a tippt richtig, b daneben (shared/autoplay.ts).
+      const [first, second] = finishingSteps(spec.id, TWO_CH);
+      expect([first!.slot, second!.slot]).toEqual(['a', 'b']);
+      await applied(sync(api, players.a.token, [action(first!.action)], now), `${spec.id} a`);
+      const hidden = await sync(api, players.b.token, [], now);
+      expect(hidden.json.view.task?.progress, spec.id).toEqual({ type: 'knowme', mine: null, theirsSubmitted: true, theirs: null, hearts: [], judged: [] });
+      const own = first!.action.type === 'knowme.submit' ? first!.action.own : null;
+      // In der laufenden Aufgabe steht nichts von a (frühere Kapitel enthalten zu Recht aufgedeckte Antworten).
+      expect(JSON.stringify(hidden.json.view.task), spec.id).not.toContain(JSON.stringify(own));
+      // Eine Abgabe, die nicht zur Antwortart passt (die Antwortart der nächsten Frage bzw. eine Rangliste mit
+      // doppeltem Ding), wird abgelehnt und verlässt die Warteschlange; die Aufgabe bleibt offen.
+      const misfit: Record<string, KnowMeAnswer> = {
+        choice: { kind: 'who', who: 'a' },
+        who: { kind: 'scale', value: 5 },
+        scale: { kind: 'rank', order: [0, 1, 2, 3] },
+        rank: { kind: 'rank', order: [0, 0, 1, 2] },
+        sentence: { kind: 'choice', option: 0 },
+      };
+      const kind = spec.type === 'knowme' ? spec.answer.kind : spec.type;
+      const wrong = await sync(api, players.b.token, [action({ type: 'knowme.submit', taskId: spec.id, own: misfit[kind]!, guess: misfit[kind]! })], now);
+      expect(wrong.json.results, `${spec.id}: ${wrong.text.slice(0, 200)}`).toMatchObject([{ outcome: 'rejected', reason: 'invalid' }]);
+      expect(wrong.json.view.task?.completedAt, spec.id).toBeNull();
+      const done = await applied(sync(api, players.b.token, [action(second!.action)], now), `${spec.id} b`);
+      const progress = done.done.at(-1)!.progress;
+      expect(progress.type === 'knowme' && progress.hearts, spec.id).toEqual(kind === 'sentence' ? [] : ['a']);
+      // knowme.judge gilt nur für frei getippte Antworten.
+      const judge = await sync(api, players.a.token, [action({ type: 'knowme.judge', taskId: spec.id, counts: true })], now);
+      expect(judge.json.results[0], spec.id).toMatchObject(kind === 'sentence' ? { outcome: 'applied' } : { outcome: 'rejected', reason: 'invalid' });
+      day = nextDay(day);
+    }
   }, 60_000);
 
   it('der Morgen-Lauf wechselt das Kapitel, und beide bekommen "neue Aufgabe"', async () => {

@@ -14,7 +14,38 @@ Wiedereinstieg: diese Datei, `tests.json`, `git log`. Regeln und Architektur: `C
 - **Auf beiden iPhones installiert** (vom Nutzer gemeldet am 2026-11-11, Stand Phase 1). Seitdem erreicht jeder Push auf `main` zwei echte Geräte. Der Update-Ablauf nach einem echten Deploy (`7027c8e` → `50fb2a7`) hat laut Nutzer auf beiden iPhones funktioniert. Noch nicht auf dem Gerät bestätigt: Darstellung unter Uhr und Dynamic Island.
 - Phase 1 lief auf Fable 5.2 statt Opus 5.5. Ein Review durch `pruefer` fand nicht statt, weil die Subagenten erst nach dem Neustart geladen sind.
 - Commits tragen die anonyme GitHub-Adresse (lokale Git-Einstellung dieses Repos), damit die private E-Mail-Adresse nicht im öffentlichen Repo steht.
-- **Phase 7 – Kapitelwechsel | Opus 5.5 (hoch):** abgeschlossen am 2026-12-06, P7-01 bis P7-11 erfüllt. Live seit Commit `ea4be92`. Nächste Phase: 8 – Frageformate (Plan unten).
+- **Phase 7 – Kapitelwechsel | Opus 5.5 (hoch):** abgeschlossen am 2026-12-06, P7-01 bis P7-11 erfüllt. Live seit Commit `ea4be92`.
+- **Phase 8 – Frageformate | Opus 5.5 (hoch):** abgeschlossen am 2026-12-06, P8-01 bis P8-09 erfüllt. Noch nicht hochgeladen. Nächste Phase: 9 – Notizen und Fotos (Plan unten).
+
+## Phase 8 – Frageformate: abgeschlossen am 2026-12-06
+
+**Mit dem Nutzer abgestimmt** (Auswahl im Gespräch, jeweils die Empfehlung):
+- „Wer von uns eher …?“ mit Ich / Du / Beide. Ein Herz gibt es bei richtigem Tipp.
+- Skala 1–10: Der Tipp zählt bis 1 daneben.
+- Rangliste aus vier Dingen: Ein Herz gibt es, wenn Platz 1 stimmt. Beim Aufdecken steht zusätzlich, wie viele Plätze übereinstimmen.
+- „Satz vollenden“ wie die frei getippten Fragen: Wer geantwortet hat, entscheidet, ob der Tipp zählt.
+
+**Gebaut** (Regeln in CLAUDE.md, „Frageformate (seit Phase 8)“):
+- Neue Antwortarten der Frage: `who`, `scale`, `rank`, `sentence`. „Dies oder das“ ist eine Auswahl mit genau zwei Antworten, dargestellt als zwei Karten.
+- Was passt und wann ein Tipp zählt, steht an einer Stelle: `shared/knowme.ts`.
+- Eine Eingabe und eine Aufdeckung für alle Arten. Der Zwischenstand übersteht einen Neustart, auch eine halb sortierte Rangliste.
+- Das Testkapitel beginnt mit je einer Frage jeder neuen Art.
+
+**Belegt:**
+- Typecheck und Vitest 430/430 (28 mehr als nach Phase 7, davon 19 in `shared/question-formats.test.ts`).
+- Ein Worker-Test spielt jede Art über die Schnittstelle: Unpassendes wird abgelehnt, vor dem Aufdecken ist nichts zu sehen, Herzen und `knowme.judge` folgen den Regeln.
+- Playwright 66 Tests, darunter 2 neue: Jede Art wird auf zwei Geräten gespielt, jede Eingabe und Aufdeckung geht durch die Sichtprüfung.
+  - Im letzten vollen Lauf fiel einmal „Refresh“ in `e2e/sync.spec.ts` wegen Zeitüberschreitung aus. Einzeln lief er dreimal grün. Der Test ist in Phase 8 unverändert; er wackelt unter Last.
+- Für Kapitel 1 ändert sich nichts. Es nutzt nur `choice` und `text`, belegt in `shared/compat.test.ts`. Die vorige App-Version liest neue Arten nie.
+
+**Review:**
+- Unabhängig aus fünf Blickwinkeln, jeder Befund gegengeprüft, danach ein zweiter, gründlicherer Durchgang durch `pruefer`.
+- Behoben:
+  - Falsche Verweise auf Testdateien in `tests.json`.
+  - Falsch nachgerechnete Kommentare zu Ranglisten. Dazu verschiedene Zahlen auf beiden Seiten, damit vertauschte Plätze auffallen.
+  - `answerText` zeigt jetzt auch bei wer/Skala/Text nichts, wenn die Antwort nicht zur Frage passt.
+  - Ein Typfehler in einem Test, den Vitest nicht bemerkt.
+  - Der fehlende Worker-Beleg für abgelehnte Abgaben und `knowme.judge`.
 
 ## Phase 7 – Kapitelwechsel: abgeschlossen am 2026-12-06
 

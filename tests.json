@@ -129,6 +129,21 @@
         { "id": "P7-10", "criterion": "Die vorige App-Version kommt mit dem neuen Worker zurecht (Sicht nur um Felder erweitert); eine gespeicherte Sicht der vorigen Version startet in der neuen App", "check": "Typ-Test OldHouseView; Test für upgradeCachedView", "status": "passed" },
         { "id": "P7-11", "criterion": "Typecheck, Vitest und Playwright grün; Review durch unabhängige Prüfer ohne offene Mängel", "check": "npm run typecheck, npm test, npm run test:e2e; Review", "status": "passed" }
       ]
+    },
+    {
+      "phase": 8,
+      "name": "Frageformate",
+      "tests": [
+        { "id": "P8-01", "criterion": "Das Schema kennt die neuen Antwortarten der Frage: who (Ich/Du/Beide), scale (1–10 mit Beschriftung der Enden), rank (genau vier verschiedene Dinge), sentence (Satz vollenden, frei getippt); choice und text bleiben unverändert. Kapitel 1 nutzt nur choice und text", "check": "shared/content-schema.test.ts, shared/compat.test.ts", "status": "passed" },
+        { "id": "P8-02", "criterion": "Eine Abgabe wird nur angenommen, wenn eigene Antwort und Tipp zur Antwortart passen (Wer: a, b oder beide; Skala: ganze Zahl 1–10; Rangliste: jede der vier Positionen genau einmal; Satz: Text bis zur Höchstlänge); sonst abgelehnt, und sie verlässt die Warteschlange", "check": "shared/question-formats.test.ts, shared/wire.test.ts, Worker-Test", "status": "passed" },
+        { "id": "P8-03", "criterion": "Herzen wie mit dem Nutzer abgestimmt: Wer und Auswahl bei gleicher Antwort, Skala bis 1 daneben, Rangliste bei gleichem Platz 1; Satz und frei getippte Antworten nur über knowme.judge, das für andere Arten abgelehnt wird", "check": "shared/question-formats.test.ts, Worker-Test", "status": "passed" },
+        { "id": "P8-04", "criterion": "Vor beidseitiger Abgabe enthält keine Antwort an das andere Gerät etwas von der eigenen Antwort oder dem Tipp – für jede Antwortart", "check": "shared/question-formats.test.ts, Worker-Test (worker/test/chapters.test.ts)", "status": "passed" },
+        { "id": "P8-05", "criterion": "Jede Antwortart hat ihre Eingabe auf Today (Dies oder das als zwei Karten, Wer mit beiden Namen und „Both of us“, Skala mit zehn Feldern, Rangliste durch Antippen der Reihe nach, Satz als Fortsetzung der Frage); der Zwischenstand übersteht einen Neustart der App", "check": "Playwright mit Testkapitel", "status": "passed" },
+        { "id": "P8-06", "criterion": "Aufgedeckt zeigt jede Art beide Antworten und Tipps lesbar, die Herzen und bei der Rangliste, wie viele Plätze übereinstimmen; die Erinnerungsstücke im Haus zeigen die Antworten lesbar", "check": "Vitest (house.ts, tasks.ts); Playwright mit Testkapitel", "status": "passed" },
+        { "id": "P8-07", "criterion": "Zwei Geräte spielen jede neue Art über die Oberfläche durch, mit den erwarteten Herzen; Sichtprüfung jeder Eingabe und jeder Aufdeckung bei 440×956 ohne Text oder Bedienbares in den Rändern und mit Tap-Zielen ab 44 px", "check": "Playwright mit Testkapitel (e2e/question-formats.spec.ts)", "status": "passed" },
+        { "id": "P8-08", "criterion": "Die vorige App-Version kommt mit dem neuen Worker zurecht: Die Sicht wächst nur, neue Antwortarten kommen nur in Aufgaben vor, die die vorige App nicht kennt; ihre Aktionen werden weiter angenommen", "check": "shared/compat.test.ts, Wire-Test", "status": "passed" },
+        { "id": "P8-09", "criterion": "Typecheck, Vitest und Playwright grün; Review durch unabhängige Prüfer ohne offene Mängel", "check": "npm run typecheck, npm test, npm run test:e2e; Review", "status": "passed" }
+      ]
     }
   ]
 }

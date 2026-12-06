@@ -5,7 +5,7 @@
   import type { Chapter } from '../../../shared/content-schema.ts';
   import { type HouseView, otherSlot } from '../../../shared/model.ts';
   import { content } from '../../lib/content.ts';
-  import { type Move } from '../../lib/house.ts';
+  import { type Move, namesOf } from '../../lib/house.ts';
   import { session } from '../../lib/session.svelte.ts';
   import { reveals, today } from '../../lib/tasks.ts';
   import { go } from '../../lib/ui.svelte.ts';
@@ -42,7 +42,7 @@
         {#if now.spec.type === 'puzzle'}
           <PuzzleTask spec={now.spec} you={view.you} partner={name} />
         {:else if now.spec.type === 'knowme'}
-          <KnowMeTask task={now.task} spec={now.spec} partner={name} />
+          <KnowMeTask task={now.task} spec={now.spec} you={view.you} names={namesOf(view.players)} />
         {:else}
           <RealLifeTask task={now.task} spec={now.spec} you={view.you} partner={name} />
         {/if}

@@ -12,12 +12,12 @@ import {
   type DoneTask,
   type HouseState,
   type IsoTime,
-  type KnowMeAnswer,
   otherSlot,
   type Placement,
   type Slot,
   type TaskProgress,
 } from './model.ts';
+import { fits, hit, isFree } from './knowme.ts';
 import { canSolve, type PuzzleRole } from './puzzles/kinds.ts';
 import { dayKey, nextDay } from './time.ts';
 
@@ -452,11 +452,6 @@ function openTask<T extends RulesTask['type']>(state: HouseState, chapter: Rules
   return { task, spec: spec as Extract<RulesTask, { type: T }>, progress: task.progress as Extract<TaskProgress, { type: T }> };
 }
 
-function fitsQuestion(spec: Extract<RulesTask, { type: 'knowme' }>['answer'], answer: KnowMeAnswer): boolean {
-  if (spec.kind === 'choice') return answer.kind === 'choice' && answer.option < spec.options.length;
-  return answer.kind === 'text' && answer.text.length <= spec.maxLength;
-}
-
 // ---------------------------------------------------------------- Aktionen
 
 /**
@@ -597,14 +592,13 @@ function applyRule(state: HouseState, slot: Slot, action: Action, ctx: RuleConte
       const open = openTask(state, chapter, action.taskId, 'knowme');
       if (typeof open === 'string') return reject(open);
       if (open.progress.submissions[slot]) return reject('stale');
-      if (!fitsQuestion(open.spec.answer, action.own) || !fitsQuestion(open.spec.answer, action.guess)) return reject('invalid');
+      if (!fits(open.spec.answer, action.own) || !fits(open.spec.answer, action.guess)) return reject('invalid');
       const submissions = { ...open.progress.submissions, [slot]: { own: action.own, guess: action.guess } };
       const effects: PushEffect[] = [{ to: otherSlot(slot), kind: 'partner_done' }];
       const { a, b } = submissions;
       if (!a || !b) return apply({ ...state, task: { ...open.task, progress: { ...open.progress, submissions } } }, effects);
-      // Beide haben abgegeben: Die Aufgabe ist erledigt und wird aufgedeckt. Bei Auswahlfragen steht der Treffer
-      // damit fest; bei frei getippten Antworten entscheidet der Befragte später selbst (knowme.judge).
-      const hit = (guess: KnowMeAnswer, own: KnowMeAnswer) => guess.kind === 'choice' && own.kind === 'choice' && guess.option === own.option;
+      // Beide haben abgegeben: Die Aufgabe ist erledigt und wird aufgedeckt. Bei Arten, die der Server vergleicht,
+      // steht der Treffer damit fest (shared/knowme.ts); bei frei getippten entscheidet der Befragte später (knowme.judge).
       const hearts: Slot[] = [...(hit(a.guess, b.own) ? (['a'] as const) : []), ...(hit(b.guess, a.own) ? (['b'] as const) : [])];
       const finished = finishTask(state, open.task, { type: 'knowme', submissions, hearts, judged: [] }, ctx);
       return apply(finished.state, [...effects, ...finished.effects]);
@@ -615,7 +609,7 @@ function applyRule(state: HouseState, slot: Slot, action: Action, ctx: RuleConte
     // Auch für Fragen aus früheren Kapiteln: Ein Kapitelwechsel wartet nicht auf die Entscheidung.
     case 'knowme.judge': {
       const spec = ctx.content.chapters.flatMap((c) => c.tasks).find((t) => t.id === action.taskId);
-      if (!spec || spec.type !== 'knowme' || spec.answer.kind !== 'text') return reject('invalid');
+      if (!spec || spec.type !== 'knowme' || !isFree(spec.answer)) return reject('invalid');
       const judge = (done: DoneTask): DoneTask => {
         if (done.progress.type !== 'knowme') return done;
         const progress: TaskProgress = {

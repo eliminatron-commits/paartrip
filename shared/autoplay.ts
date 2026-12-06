@@ -4,6 +4,7 @@
 import type { ActionBody } from './actions.ts';
 import type { RulesChapter } from './content-schema.ts';
 import { type ActiveTask, type KnowMeAnswer, otherSlot, type Slot } from './model.ts';
+import { WHO_PICKS } from './knowme.ts';
 import { canSolve } from './puzzles/kinds.ts';
 import { hasActed, receiversOf } from './rules.ts';
 
@@ -24,8 +25,24 @@ export function finishingSteps(taskId: string, chapter: RulesChapter, acted: Slo
     case 'puzzle':
       return [{ slot: canSolve(spec.kind, 'lead') ? spec.lead : otherSlot(spec.lead), action: { type: 'puzzle.solve', taskId } }];
     case 'knowme': {
-      const answer = (i: number): KnowMeAnswer =>
-        spec.answer.kind === 'choice' ? { kind: 'choice', option: i % spec.answer.options.length } : { kind: 'text', text: `Answer ${i + 1}` };
+      // Antwort 0 und Antwort 1 sind bei jeder Art verschieden genug, dass Tipp 1 auf Antwort 0 nicht zählt.
+      const answer = (i: number): KnowMeAnswer => {
+        switch (spec.answer.kind) {
+          case 'choice':
+            return { kind: 'choice', option: i % spec.answer.options.length };
+          case 'text':
+          case 'sentence':
+            return { kind: 'text', text: `Answer ${i + 1}` };
+          case 'who':
+            return { kind: 'who', who: WHO_PICKS[i % WHO_PICKS.length]! };
+          case 'scale':
+            return { kind: 'scale', value: 2 + 5 * (i % 2) };
+          case 'rank': {
+            const size = spec.answer.items.length;
+            return { kind: 'rank', order: Array.from({ length: size }, (_, place) => (place + i) % size) };
+          }
+        }
+      };
       const plays: Record<Slot, { own: KnowMeAnswer; guess: KnowMeAnswer }> = {
         a: { own: answer(0), guess: answer(1) },
         b: { own: answer(1), guess: answer(1) },

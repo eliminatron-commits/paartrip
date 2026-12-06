@@ -4,6 +4,7 @@
 //
 // Diese Datei läuft auch direkt in Node (ohne Bundler): keine relativen Importe ohne .ts-Endung.
 import { z } from 'zod';
+import { RANK_ITEMS } from './knowme.ts';
 import * as blindMaze from './puzzles/blind-maze.ts';
 import * as describeArrange from './puzzles/describe-arrange.ts';
 import { PUZZLE_KINDS, type PuzzleKind } from './puzzles/kinds.ts';
@@ -115,9 +116,22 @@ const knowMeTask = z.strictObject({
   type: z.literal('knowme'),
   /** Jeder beantwortet die Frage für sich und tippt die Antwort des anderen. */
   question: text,
+  // Antwortarten und wann ein Tipp zählt: shared/knowme.ts.
   answer: z.discriminatedUnion('kind', [
     z.strictObject({ kind: z.literal('choice'), options: z.array(text).min(2).max(6) }),
     z.strictObject({ kind: z.literal('text'), maxLength: z.int().min(10).max(120) }),
+    // Die Frage ist der Satzanfang ("The perfect Sunday starts with …").
+    z.strictObject({ kind: z.literal('sentence'), maxLength: z.int().min(10).max(120) }),
+    z.strictObject({ kind: z.literal('who') }),
+    // Beschriftung der Enden 1 und 10.
+    z.strictObject({ kind: z.literal('scale'), low: text, high: text }),
+    z.strictObject({
+      kind: z.literal('rank'),
+      items: z
+        .array(text)
+        .length(RANK_ITEMS)
+        .refine((items) => new Set(items).size === items.length, 'Die Dinge einer Rangliste müssen verschieden sein'),
+    }),
   ]),
 });
 

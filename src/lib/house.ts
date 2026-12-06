@@ -4,6 +4,7 @@
 import type { Action } from '../../shared/actions.ts';
 import type { Chapter, Content, Piece, StoryScene, Task } from '../../shared/content-schema.ts';
 import { type BuildTurn, type CouponView, type HouseView, type KnowMeAnswer, otherSlot, type PastChapterView, type ReachedMilestone, type Slot } from '../../shared/model.ts';
+import { isFree, SCALE_MAX } from '../../shared/knowme.ts';
 import { activeTurn, milestoneForDeposit, unplacedDeco } from '../../shared/rules.ts';
 
 export function chapterFor(view: Pick<HouseView, 'chapter'>, content: Content): Chapter | null {
@@ -137,14 +138,35 @@ export interface Memory {
   hearts: Slot[];
 }
 
-/** Eine Antwort als Text: der getippte Text oder die gewählte Option der Frage. */
-export function answerText(task: Extract<Task, { type: 'knowme' }>, answer: KnowMeAnswer): string {
-  if (answer.kind === 'text') return answer.text;
-  return task.answer.kind === 'choice' ? (task.answer.options[answer.option] ?? '') : '';
+/** Die Namen beider Spieler, für Antworten auf "Wer von uns eher …?". */
+export type Names = Record<Slot, string>;
+
+export function namesOf(players: HouseView['players']): Names {
+  return { a: players.a.name, b: players.b?.name ?? 'Your partner' };
+}
+
+/**
+ * Eine Antwort als Text: der getippte Text, die gewählte Option, der Name (oder "Both of us"), der Wert der Skala
+ * oder die Rangliste. Passt die Antwort nicht zur Frage, ist der Text leer.
+ */
+export function answerText(task: Extract<Task, { type: 'knowme' }>, answer: KnowMeAnswer, names: Names): string {
+  const spec = task.answer;
+  switch (answer.kind) {
+    case 'text':
+      return isFree(spec) ? answer.text : '';
+    case 'choice':
+      return spec.kind === 'choice' ? (spec.options[answer.option] ?? '') : '';
+    case 'who':
+      return spec.kind !== 'who' ? '' : answer.who === 'both' ? 'Both of us' : names[answer.who];
+    case 'scale':
+      return spec.kind === 'scale' ? `${answer.value} of ${SCALE_MAX}` : '';
+    case 'rank':
+      return spec.kind === 'rank' ? answer.order.map((i) => spec.items[i] ?? '').join(' › ') : '';
+  }
 }
 
 /** Die Erinnerungsstücke eines Kapitels: des laufenden (die Sicht) oder eines abgeschlossenen (sein Eintrag in `past`). */
-export function memories(record: Pick<HouseView, 'done'>, chapter: Chapter): Memory[] {
+export function memories(record: Pick<HouseView, 'done'>, chapter: Chapter, names: Names): Memory[] {
   const result: Memory[] = [];
   record.done.forEach((done, index) => {
     if (done.progress.type !== 'knowme') return;
@@ -154,7 +176,7 @@ export function memories(record: Pick<HouseView, 'done'>, chapter: Chapter): Mem
     result.push({
       n: index + 1,
       question: task.question,
-      answers: { a: answerText(task, a.own), b: answerText(task, b.own) },
+      answers: { a: answerText(task, a.own, names), b: answerText(task, b.own, names) },
       hearts: [...done.progress.hearts],
     });
   });

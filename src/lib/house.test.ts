@@ -1,16 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import generated from '../../generated/content.json';
 import type { Action, ActionBody } from '../../shared/actions.ts';
-import type { Content } from '../../shared/content-schema.ts';
-import { type CouponView, type HouseState, type HouseView, otherSlot, type PastChapterView, type Slot } from '../../shared/model.ts';
+import type { Content, KnowMeTask } from '../../shared/content-schema.ts';
+import { type CouponView, type HouseState, type HouseView, type KnowMeAnswer, otherSlot, type PastChapterView, type Slot } from '../../shared/model.ts';
 import { stepsToFinish } from '../../shared/autoplay.ts';
 import { advance, applyAction, completeTask, createHouse, freeSpotsFor, joinHouse, type RuleContext } from '../../shared/rules.ts';
 import { nextDay } from '../../shared/time.ts';
 import { deriveView } from '../../shared/view.ts';
-import { awaitsMyConfirm, canDeposit, chapterFor, gifts, memories, myTurn, nextMilestone, nextMove, openMoves, pastChapters, redeemSent, sceneFor, unseenMilestone, unwrappedAt } from './house.ts';
+import { FORMAT_QUESTIONS } from '../../scripts/test-chapter.ts';
+import { answerText, awaitsMyConfirm, canDeposit, chapterFor, gifts, memories, myTurn, nextMilestone, nextMove, openMoves, pastChapters, redeemSent, sceneFor, unseenMilestone, unwrappedAt } from './house.ts';
 
 // Die Sichten entstehen wie im Betrieb: Regeln anwenden, dann für einen Spieler ableiten.
 const content = generated as unknown as Content;
+const NAMES = { a: 'Ada', b: 'Bao' };
 const chapter = content.chapters[0]!;
 const rules: RuleContext = { content, now: '2026-11-12T10:00:00.000Z' };
 
@@ -195,7 +197,7 @@ describe('Erinnerungsstücke', () => {
   it('jede beantwortete Kennst-du-mich-Frage wird zur Notiz mit Frage, beiden Antworten und Herzen', () => {
     if (task.type !== 'knowme') throw new Error('Inhalte ohne Kennst-du-mich-Aufgabe');
     const before = viewOf(complete(paired(), index), 'a');
-    expect(memories(before, chapter)).toEqual([]);
+    expect(memories(before, chapter, NAMES)).toEqual([]);
 
     const state = complete(paired(), index + 1);
     const done = state.done[index]!;
@@ -203,17 +205,18 @@ describe('Erinnerungsstücke', () => {
     const text = (slot: Slot) => {
       const own = done.progress.type === 'knowme' ? done.progress.submissions[slot]!.own : null;
       if (!own) return '';
-      return own.kind === 'text' ? own.text : task.answer.kind === 'choice' ? task.answer.options[own.option]! : '';
+      if (own.kind === 'text') return own.text;
+      return own.kind === 'choice' && task.answer.kind === 'choice' ? task.answer.options[own.option]! : '';
     };
     for (const you of ['a', 'b'] as const) {
-      expect(memories(viewOf(state, you), chapter)).toEqual([{ n: index + 1, question: task.question, answers: { a: text('a'), b: text('b') }, hearts: done.progress.hearts }]);
+      expect(memories(viewOf(state, you), chapter, NAMES)).toEqual([{ n: index + 1, question: task.question, answers: { a: text('a'), b: text('b') }, hearts: done.progress.hearts }]);
     }
   });
 
   it('eine Aufgabe, die es in den Inhalten nicht (mehr) gibt, ergibt keine Notiz statt eines Fehlers', () => {
     const state = complete(paired(), index + 1);
     const renamed: HouseState = { ...state, done: state.done.map((d) => ({ ...d, taskId: `${d.taskId}-gone` })) };
-    expect(memories(viewOf(renamed, 'a'), chapter)).toEqual([]);
+    expect(memories(viewOf(renamed, 'a'), chapter, NAMES)).toEqual([]);
   });
 });
 
@@ -262,8 +265,8 @@ describe('abgeschlossene Kapitel', () => {
     const state = complete(paired(), index + 1);
     const now = viewOf(state, 'a');
     const asPast = record(chapter.number, { done: now.done });
-    expect(memories(asPast, chapter)).toEqual(memories(now, chapter));
-    expect(memories(asPast, chapter)).toHaveLength(1);
+    expect(memories(asPast, chapter, NAMES)).toEqual(memories(now, chapter, NAMES));
+    expect(memories(asPast, chapter, NAMES)).toHaveLength(1);
   });
 
   it('unwrappedAt nennt nur die offenen Gutscheine dieses Kapitels an diesem Meilenstein', () => {
@@ -280,5 +283,46 @@ describe('abgeschlossene Kapitel', () => {
     const v: HouseView = { ...view(), you: 'b', coupons: [coupon('c2-5', 2, 5), coupon('c1-15', 1, 15), coupon('c2-10', 2, 10), coupon('c1-5', 1, 5)] };
     expect(gifts(v).forMe.map((c) => c.id)).toEqual(['c1-5', 'c1-15', 'c2-5', 'c2-10']);
     expect(gifts({ ...v, you: 'a' }).fromMe.map((c) => c.id)).toEqual(['c1-5', 'c1-15', 'c2-5', 'c2-10']);
+  });
+});
+
+describe('Antworten als Text', () => {
+  const format = (kind: string) => {
+    const found = FORMAT_QUESTIONS.find((q) => q.id.endsWith(`knowme-${kind}`));
+    if (!found) throw new Error(kind);
+    return found;
+  };
+
+  it('jede Antwortart wird lesbar; was nicht zur Frage passt, bleibt leer', () => {
+    const either = format('either');
+    const rank = format('rank');
+    if (either.answer.kind !== 'choice' || rank.answer.kind !== 'rank') throw new Error('Testfragen haben sich geändert');
+    expect(answerText(either, { kind: 'choice', option: 1 }, NAMES)).toBe(either.answer.options[1]);
+    expect(answerText(format('who'), { kind: 'who', who: 'a' }, NAMES)).toBe('Ada');
+    expect(answerText(format('who'), { kind: 'who', who: 'b' }, NAMES)).toBe('Bao');
+    expect(answerText(format('who'), { kind: 'who', who: 'both' }, NAMES)).toBe('Both of us');
+    expect(answerText(format('scale'), { kind: 'scale', value: 7 }, NAMES)).toBe('7 of 10');
+    const [first, second, third, fourth] = rank.answer.items;
+    expect(answerText(rank, { kind: 'rank', order: [3, 0, 2, 1] }, NAMES)).toBe(`${fourth} › ${first} › ${third} › ${second}`);
+    expect(answerText(format('sentence'), { kind: 'text', text: 'a slow breakfast' }, NAMES)).toBe('a slow breakfast');
+    const mismatched: [KnowMeTask, KnowMeAnswer][] = [
+      [rank, { kind: 'choice', option: 0 }],
+      [either, { kind: 'who', who: 'a' }],
+      [format('who'), { kind: 'scale', value: 3 }],
+      [format('scale'), { kind: 'text', text: 'three' }],
+      [format('sentence'), { kind: 'rank', order: [0, 1, 2, 3] }],
+    ];
+    for (const [spec, wrong] of mismatched) {
+      expect(answerText(spec, wrong, NAMES), `${spec.answer.kind} mit ${wrong.kind}`).toBe('');
+    }
+  });
+
+  it('Erinnerungsstücke nennen bei "Wer von uns" die Namen', () => {
+    const who = format('who');
+    const record = {
+      done: [{ taskId: who.id, completedAt: '2027-01-04T11:00:00.000Z', progress: { type: 'knowme' as const, submissions: { a: { own: { kind: 'who' as const, who: 'b' as const }, guess: { kind: 'who' as const, who: 'b' as const } }, b: { own: { kind: 'who' as const, who: 'both' as const }, guess: { kind: 'who' as const, who: 'b' as const } } }, hearts: [], judged: [] } }],
+    };
+    const withWho = { ...chapter, tasks: [...chapter.tasks, who] };
+    expect(memories(record, withWho, NAMES)).toEqual([{ n: 1, question: who.question, answers: { a: 'Bao', b: 'Both of us' }, hearts: [] }]);
   });
 });

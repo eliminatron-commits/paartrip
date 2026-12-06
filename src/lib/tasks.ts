@@ -3,9 +3,10 @@
 // Svelte. Wartende eigene Aktionen (`queued`) dienen nur dazu, schon Abgeschicktes nicht noch einmal anzubieten.
 import type { Action } from '../../shared/actions.ts';
 import type { Chapter, Content, Task } from '../../shared/content-schema.ts';
-import { type ActiveTaskView, type HouseView, otherSlot, type Slot } from '../../shared/model.ts';
+import { type ActiveTaskView, type HouseView, type KnowMeAnswer, otherSlot, type Slot } from '../../shared/model.ts';
 import { receiversOf } from '../../shared/rules.ts';
-import { answerText } from './house.ts';
+import { isFree, samePlaces } from '../../shared/knowme.ts';
+import { answerText, namesOf } from './house.ts';
 
 export interface Today {
   task: ActiveTaskView;
@@ -72,6 +73,11 @@ export interface Reveal {
   myVerdict: 'none' | 'open' | 'sent' | 'done';
   /** Bei frei getippten Antworten: Der andere hat über meinen Tipp schon entschieden. */
   theirVerdict: boolean;
+  /**
+   * Nur bei Ranglisten: wie viele Plätze übereinstimmen – `mine`: meine Rangliste und der Tipp des anderen,
+   * `theirs`: seine Rangliste und mein Tipp.
+   */
+  places: { mine: number; theirs: number; of: number } | null;
 }
 
 /**
@@ -99,7 +105,7 @@ export function reveals(view: HouseView, chapter: Chapter, queued: Action[], con
     const theirs = progress.submissions[other];
     if (!spec || spec.type !== 'knowme' || !mine || !theirs) return;
 
-    const free = spec.answer.kind === 'text';
+    const free = isFree(spec.answer);
     const sent = queued.some((a) => a.type === 'knowme.judge' && a.taskId === done.taskId);
     // Eine Sicht, die das Gerät noch von einer früheren Version gespeichert hat, kennt `judged` nicht.
     const judged: Slot[] = progress.judged ?? [];
@@ -107,16 +113,24 @@ export function reveals(view: HouseView, chapter: Chapter, queued: Action[], con
     const latest = position === timeline.length - 1;
     if (!latest && myVerdict !== 'open' && myVerdict !== 'sent') return;
 
+    const names = namesOf(view.players);
+    const order = (answer: KnowMeAnswer) => (answer.kind === 'rank' ? answer.order : null);
+    const [myOrder, theirGuessOrder, theirOrder, myGuessOrder] = [mine.own, theirs.guess, theirs.own, mine.guess].map(order);
+    const places =
+      spec.answer.kind === 'rank' && myOrder && theirGuessOrder && theirOrder && myGuessOrder
+        ? { mine: samePlaces(myOrder, theirGuessOrder), theirs: samePlaces(theirOrder, myGuessOrder), of: spec.answer.items.length }
+        : null;
     result.push({
       taskId: done.taskId,
       n,
       question: spec.question,
-      mine: { answer: answerText(spec, mine.own), theirGuess: answerText(spec, theirs.guess) },
-      theirs: { answer: answerText(spec, theirs.own), myGuess: answerText(spec, mine.guess) },
+      mine: { answer: answerText(spec, mine.own, names), theirGuess: answerText(spec, theirs.guess, names) },
+      theirs: { answer: answerText(spec, theirs.own, names), myGuess: answerText(spec, mine.guess, names) },
       myHeart: progress.hearts.includes(you),
       theirHeart: progress.hearts.includes(other),
       myVerdict,
       theirVerdict: free && judged.includes(other),
+      places,
     });
   });
   // Das Neueste zuerst.
