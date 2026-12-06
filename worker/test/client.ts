@@ -8,7 +8,8 @@ import type { Slot } from '../../shared/model.ts';
 import { nextDay } from '../../shared/time.ts';
 import type { LocalApi } from './local-api.ts';
 
-const chapter = (generated as unknown as RulesContent).chapters[0]!;
+/** Die echten Inhalte; die Tests des Kapitelwechsels geben die mit Testkapitel hinein. */
+export const PRODUCTION = generated as unknown as RulesContent;
 
 export const ORIGIN = 'http://localhost:4173';
 
@@ -93,9 +94,10 @@ export interface Played {
  * Beide erledigen die laufende Aufgabe über die Schnittstelle, mit den Aktionen, die zwei Spieler schickten.
  * `last`: wer den letzten Schritt tun soll, wenn die Aufgabe die Wahl lässt. Liefert jede Antwort samt Empfänger.
  */
-export async function playTask(api: LocalApi, players: Pair, now: string, last: Slot = 'b'): Promise<Played[]> {
+export async function playTask(api: LocalApi, players: Pair, now: string, last: Slot = 'b', content: RulesContent = PRODUCTION): Promise<Played[]> {
   const view = (await sync(api, players.a.token, [], now)).json.view;
   if (!view.task || view.task.completedAt !== null) throw new Error(`keine offene Aufgabe am ${view.today}`);
+  const chapter = content.chapters.find((c) => c.number === view.chapter)!;
   const steps = finishingSteps(view.task.taskId, chapter).sort((x, y) => Number(x.slot === last) - Number(y.slot === last));
   const played: Played[] = [];
   for (const step of steps) {
@@ -107,9 +109,9 @@ export async function playTask(api: LocalApi, players: Pair, now: string, last: 
 }
 
 /** Spielt `count` Aufgaben, eine pro Tag ab `day`. Liefert den Tag nach der letzten. */
-export async function playTasks(api: LocalApi, players: Pair, count: number, day: string): Promise<string> {
+export async function playTasks(api: LocalApi, players: Pair, count: number, day: string, content: RulesContent = PRODUCTION): Promise<string> {
   for (let i = 0; i < count; i++) {
-    await playTask(api, players, noon(day));
+    await playTask(api, players, noon(day), 'b', content);
     day = nextDay(day);
   }
   return day;

@@ -5,7 +5,7 @@ import type { PushPayload } from '../../shared/api.ts';
 import { type HouseState, otherSlot, type Slot } from '../../shared/model.ts';
 import { pushPayload } from '../../shared/push-texts.ts';
 import type { PushEffect } from '../../shared/rules.ts';
-import type { Env } from './index.ts';
+import type { Env } from './app.ts';
 import { deleteSubscription, type Subscription, subscriptionsFor } from './store.ts';
 import { sendPush, type VapidKeys } from './webpush.ts';
 

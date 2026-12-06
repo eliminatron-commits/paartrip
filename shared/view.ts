@@ -8,17 +8,23 @@ import {
   type ActiveTaskView,
   type Coupon,
   type CouponView,
+  type DayKey,
+  type DoneTask,
   type HouseState,
   type HouseView,
   type IsoTime,
   type KnowMeAnswer,
   type KnowMeSubmission,
   otherSlot,
+  type PastChapter,
+  type PastChapterView,
+  type Placement,
+  type ReachedMilestone,
   type Slot,
   type TaskProgress,
   type TaskProgressView,
 } from './model.ts';
-import { chapterOf, upcomingTask } from './rules.ts';
+import { chapterOf, chapterOpensOn, upcomingTask } from './rules.ts';
 import { dayKey, nextDay } from './time.ts';
 
 export interface ViewContext {
@@ -94,6 +100,7 @@ function couponView(coupon: Coupon, you: Slot, fixedTexts: Map<string, string>):
   return {
     kind: coupon.kind,
     id: coupon.id,
+    chapter: coupon.chapter,
     from: coupon.from,
     to: coupon.to,
     milestone: coupon.milestone,
@@ -104,9 +111,42 @@ function couponView(coupon: Coupon, you: Slot, fixedTexts: Map<string, string>):
   };
 }
 
+function doneView(done: DoneTask): DoneTask {
+  return { taskId: done.taskId, completedAt: done.completedAt, progress: doneProgressView(done.progress) };
+}
+
+function placementsView(placements: Placement[]): Placement[] {
+  return placements.map((p) => ({ pieceId: p.pieceId, spotId: p.spotId }));
+}
+
+function milestonesView(milestones: ReachedMilestone[]): ReachedMilestone[] {
+  return milestones.map((m) => ({ at: m.at, reachedAt: m.reachedAt, decoPiece: m.decoPiece, seenBy: [...m.seenBy] }));
+}
+
+/** Ein abgeschlossenes Kapitel, ohne Bauzüge: Für die Erinnerung zählt, was steht. */
+function pastView(past: PastChapter): PastChapterView {
+  return {
+    number: past.number,
+    startedAt: past.startedAt,
+    endedAt: past.endedAt,
+    done: past.done.map(doneView),
+    placements: placementsView(past.placements),
+    milestones: milestonesView(past.milestones),
+  };
+}
+
+/** Wann die nächste Aufgabe frühestens erscheint, wenn die aktuelle erledigt ist – sonst null. */
+function nextTaskOn(state: HouseState, ctx: ViewContext): DayKey | null {
+  if (!state.task?.completedAt) return null;
+  // Im Kapitel geht es am Tag nach dem Erscheinen der erledigten Aufgabe weiter.
+  if (upcomingTask(state, chapterOf(state, ctx.content))) return nextDay(state.task.availableOn);
+  // Am Kapitelende nur, wenn die Inhalte ein nächstes Kapitel haben und alles getan ist – sonst bleibt es still.
+  return chapterOpensOn(state, ctx.content);
+}
+
 export function deriveView(state: HouseState, you: Slot, ctx: ViewContext): HouseView {
-  const chapter = chapterOf(state, ctx.content);
-  const fixedTexts = new Map(chapter.coupons.map((c) => [c.id, c.text]));
+  // Feste Gutscheine früherer Kapitel behalten ihren Text: nachgeschlagen wird über alle Kapitel.
+  const fixedTexts = new Map(ctx.content.chapters.flatMap((c) => c.coupons.map((coupon) => [coupon.id, coupon.text] as const)));
   return {
     houseId: state.id,
     you,
@@ -118,12 +158,12 @@ export function deriveView(state: HouseState, you: Slot, ctx: ViewContext): Hous
     today: dayKey(ctx.now),
     chapter: state.chapter,
     task: state.task ? taskView(state.task, you) : null,
-    // Erledigt und noch am Tag ihres Erscheinens: Die nächste Aufgabe kommt am Tag danach – wenn es noch eine gibt.
-    nextTaskOn: state.task?.completedAt && upcomingTask(state, chapter) ? nextDay(state.task.availableOn) : null,
-    done: state.done.map((d) => ({ taskId: d.taskId, completedAt: d.completedAt, progress: doneProgressView(d.progress) })),
+    nextTaskOn: nextTaskOn(state, ctx),
+    done: state.done.map(doneView),
     buildTurns: state.buildTurns.map((t) => ({ n: t.n, chooser: t.chooser, offer: [...t.offer], chosen: t.chosen, placedAt: t.placedAt })),
-    placements: state.placements.map((p) => ({ pieceId: p.pieceId, spotId: p.spotId })),
-    milestones: state.milestones.map((m) => ({ at: m.at, reachedAt: m.reachedAt, decoPiece: m.decoPiece, seenBy: [...m.seenBy] })),
+    placements: placementsView(state.placements),
+    milestones: milestonesView(state.milestones),
     coupons: state.coupons.map((c) => couponView(c, you, fixedTexts)),
+    past: state.past.map(pastView),
   };
 }

@@ -1,6 +1,6 @@
 {
   "project": "Nhà Mình – PaarTrip",
-  "updated": "2026-11-13",
+  "updated": "2026-12-06",
   "statuses": {
     "open": "noch nicht erfüllt",
     "passed": "mit echtem Check belegt",
@@ -110,6 +110,24 @@
         { "id": "P6-13", "criterion": "Vollständiger Durchlauf von Kapitel 1 mit zwei simulierten Spielern läuft automatisiert durch", "check": "Playwright bzw. Test gegen den Worker", "status": "passed", "note": "worker/test/chapter.test.ts \"zwei Spieler kommen mit einer Aufgabe pro Tag bis zum letzten Meilenstein …\" gegen den echten Worker in workerd (Vitest, grün); dazu shared/tasks.test.ts und shared/rules.test.ts." },
         { "id": "P6-14", "criterion": "Anleitung für beide Spieler übergeben", "check": "Abschlussbericht", "status": "passed", "note": "ANLEITUNG.md: Installation, Haus anlegen (Alex) und Einziehen mit Code, Mitteilungen, Spielablauf, Updates, Sicherung, Neustart nach \"isn't linked anymore\". Im Abschlussbericht übergeben." },
         { "id": "P6-15", "criterion": "Review durch pruefer ohne offene Mängel", "check": "Subagent pruefer", "status": "passed", "note": "Review durch pruefer (Opus 5.5) am 2026-11-13. Gefunden und eingearbeitet: ANLEITUNG.md beschrieb Aufgaben im echten Leben falsch (bestätigt wird vom Empfänger mit \"It arrived\"), dazu Ungenauigkeiten bei Update-Knopf, Refresh-Symbol und geheimen Gutscheinen; PROGRESS.md meldete P6-15 vor dem Review; P6-12 war ohne Blick ins Dashboard als erfüllt gemeldet (jetzt: Nutzer prüft). Eine Angabe des Prüfers zur Größengrenze des Workers (3 MB komprimiert) war veraltet; laut aktueller Doku gelten 64 MiB unkomprimiert. Gegengelesen: nichts mehr offen." }
+      ]
+    }
+,
+    {
+      "phase": 7,
+      "name": "Kapitelwechsel",
+      "tests": [
+        { "id": "P7-01", "criterion": "Ein Stand von vor Phase 7 (Altstand nach 23 Aufgaben) wird verlustfrei übernommen: alle bisherigen Felder der Sicht gleich, nur neue Felder dazu; ein zweites Upgrade ändert nichts", "check": "shared/stored-state.test.ts gegen shared/fixtures/*-before-phase7*.json", "status": "open" },
+        { "id": "P7-02", "criterion": "Ohne Folgekapitel in den Inhalten verhält sich das Kapitelende genau wie bisher: kein Wechsel, nextTaskOn null, Hinterlegen geschlossen, kein Text in der App deutet ein weiteres Kapitel an", "check": "Regeltests; Playwright (Produktionsinhalte)", "status": "open" },
+        { "id": "P7-03", "criterion": "Mit Folgekapitel beginnt es erst, wenn das Kapitel ganz abgeschlossen ist (alle Aufgaben, kein offener Bauzug, kein Dekostück draußen, jede Szene von beiden gesehen) und frühestens am Kalendertag nach der letzten erledigten Aufgabe (Europe/Berlin); jede dieser Sperren einzeln belegt; Dinge, die die Inhalte nicht mehr kennen, sperren nie", "check": "shared/chapters.test.ts", "status": "open" },
+        { "id": "P7-04", "criterion": "Nach dem Wechsel zählen Bauzüge und Meilensteine im neuen Kapitel von vorn; das abgeschlossene Kapitel steht unverändert in past", "check": "shared/chapters.test.ts, Worker-Test", "status": "open" },
+        { "id": "P7-05", "criterion": "Gutscheine früherer Kapitel bleiben sichtbar und einlösbar, feste behalten ihren Text, geheime bleiben geheim; Meilensteine gleicher Nummer verschiedener Kapitel stören sich nicht", "check": "Regel-, Sicht- und Worker-Tests", "status": "open" },
+        { "id": "P7-06", "criterion": "Veraltete Aktionen aus dem alten Kapitel werden abgelehnt und verlassen die Warteschlange; knowme.judge auf frühere Kapitel wirkt weiter", "check": "Regel- und Worker-Tests", "status": "open" },
+        { "id": "P7-07", "criterion": "Wechsel über Abgleich und über den Morgen-Lauf (Cron) mit Mitteilung \"new_task\"; zwei gleichzeitige Abgleiche am Wechseltag ergeben genau einen Wechsel", "check": "worker/test/chapters.test.ts", "status": "open" },
+        { "id": "P7-08", "criterion": "Das Haus eines früheren Kapitels ist in der App als Erinnerung erreichbar, nur lesbar, mit Erinnerungsstücken; ohne früheres Kapitel erscheint nichts davon", "check": "Playwright mit Testkapitel (e2e/chapters.spec.ts)", "status": "open" },
+        { "id": "P7-09", "criterion": "Kein Testkapitel in Produktion: generated/ und der Worker-Deploy enthalten nur die Kapitel aus content/; nichts aus src/, shared/ oder worker/src/ importiert das Testkapitel", "check": "Wächter-Test", "status": "open" },
+        { "id": "P7-10", "criterion": "Die vorige App-Version kommt mit dem neuen Worker zurecht (Sicht nur um Felder erweitert); eine gespeicherte Sicht der vorigen Version startet in der neuen App", "check": "Typ-Test OldHouseView; Test für upgradeCachedView", "status": "open" },
+        { "id": "P7-11", "criterion": "Typecheck, Vitest und Playwright grün; Review durch unabhängige Prüfer ohne offene Mängel", "check": "npm run typecheck, npm test, npm run test:e2e; Review", "status": "open" }
       ]
     }
   ]

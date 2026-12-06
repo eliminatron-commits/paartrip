@@ -1,0 +1,27 @@
+// NUR FÜR TESTS: der Worker mit Testkapitel (worker.ts). Gestartet von worker/test/local-api.ts und dem
+// e2e-Testserver; nie veröffentlicht – die Datenbank-id ist ein Platzhalter, ein Deploy scheiterte.
+{
+  "$schema": "../../../node_modules/wrangler/config-schema.json",
+  "name": "paartrip-api-test-chapters",
+  "main": "worker.ts",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": false,
+  "send_metrics": false,
+  "preview_urls": false,
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "paartrip-test-chapters",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "../../migrations"
+    }
+  ],
+  "vars": {
+    "ALLOWED_ORIGIN": "http://localhost",
+    "MAX_HOUSES": "10000",
+    "VAPID_PUBLIC_KEY": "",
+    "VAPID_SUBJECT": "https://eliminatron-commits.github.io/paartrip/",
+    "PUSH_HOSTS": "127.0.0.1",
+    "PUSH_TEST_DELAY_MS": "0"
+  }
+}

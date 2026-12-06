@@ -21,6 +21,7 @@ function sample(): Content {
     chapters: [
       {
         number: 1,
+        kind: 'house',
         title: 'One',
         titleVi: 'Một',
         taskOrder: ['t1'],

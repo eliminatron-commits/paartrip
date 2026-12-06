@@ -6,6 +6,9 @@ import type { HouseState } from './model.ts';
 import { advance, createHouse, joinHouse, type RuleContext } from './rules.ts';
 import { type StoredHouseState, upgradeState } from './stored-state.ts';
 import { deriveView } from './view.ts';
+import before from './fixtures/house-before-phase7.json';
+import viewBeforeA from './fixtures/view-before-phase7-a.json';
+import viewBeforeB from './fixtures/view-before-phase7-b.json';
 
 const content = generated as unknown as RulesContent;
 const chapter = content.chapters[0]!;
@@ -69,3 +72,42 @@ describe('gespeicherte Stände früherer Versionen', () => {
     expect(upgradeState(house)).toEqual(house);
   });
 });
+
+// Geschrieben vom Code vor Phase 7 (Commit 0bc3b49): ein ausgedachtes Paar nach 23 von 30 Aufgaben – so weit
+// war das echte Paar, als der Kapitelwechsel kam. Mit offenem Bauzug, geheimen Gutscheinen, angefragtem und
+// eingelöstem Einlösen und einer Szene, die erst a gesehen hat.
+describe('Stand von vor Phase 7', () => {
+  const stored = () => JSON.parse(JSON.stringify(before.state)) as StoredHouseState;
+  const at = { content, now: before.now, pairingCode: 'FIXTURE2' };
+
+  it('ergibt dieselbe Sicht wie vorher, nur um das Kapitel der Gutscheine und die leere Liste früherer Kapitel ergänzt', () => {
+    const state = upgradeState(stored());
+    for (const [you, old] of [['a', viewBeforeA], ['b', viewBeforeB]] as const) {
+      expect(deriveView(state, you, at)).toEqual({ ...old, coupons: old.coupons.map((c) => ({ ...c, chapter: 1 })), past: [] });
+    }
+  });
+
+  it('verliert nichts: Jedes gespeicherte Feld steht unverändert im neuen Stand', () => {
+    const state = upgradeState(stored());
+    const { coupons, ...rest } = before.state;
+    expect(state).toMatchObject(rest);
+    expect(state.coupons).toEqual(coupons.map((c) => ({ ...c, chapter: 1 })));
+    expect(state.past).toEqual([]);
+    // Das eine Kapitel begann mit dem Einzug von b.
+    expect(state.chapterStartedAt).toBe(before.state.players.b.joinedAt);
+  });
+
+  it('ein zweites Upgrade ändert nichts, auch nach dem Speichern', () => {
+    const once = upgradeState(stored());
+    expect(upgradeState(once)).toEqual(once);
+    expect(upgradeState(JSON.parse(JSON.stringify(once)) as StoredHouseState)).toEqual(once);
+  });
+
+  it('spielt danach weiter: Die nächste Aufgabe kommt wie vorher', () => {
+    const state = upgradeState(stored());
+    const tomorrow = advance(state, { content, now: '2026-12-08T11:00:00.000Z' });
+    expect(tomorrow.chapter).toBe(1);
+    expect(tomorrow.done).toHaveLength(23);
+  });
+});
+

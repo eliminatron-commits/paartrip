@@ -345,6 +345,7 @@ describe('Bauzug', () => {
       chapters: [
         {
           number: 1,
+          kind: 'house',
           title: 'Tiny',
           titleVi: 'Tiny',
           taskOrder: ['task'],
@@ -513,6 +514,7 @@ describe('Meilenstein', () => {
       chapters: [
         {
           number: 1,
+          kind: 'house',
           title: 'Small',
           titleVi: 'Small',
           taskOrder: ['task'],

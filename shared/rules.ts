@@ -8,6 +8,7 @@ import {
   type ActiveTask,
   type BuildTurn,
   type Coupon,
+  type DayKey,
   type DoneTask,
   type HouseState,
   type IsoTime,
@@ -18,7 +19,7 @@ import {
   type TaskProgress,
 } from './model.ts';
 import { canSolve, type PuzzleRole } from './puzzles/kinds.ts';
-import { dayKey } from './time.ts';
+import { dayKey, nextDay } from './time.ts';
 
 export interface RuleContext {
   content: RulesContent;
@@ -48,6 +49,23 @@ export function chapterOf(state: Pick<HouseState, 'chapter'>, content: RulesCont
   return chapter;
 }
 
+/** Die festen Gutscheine eines Kapitels, verhüllt – sie liegen ab Beginn des Kapitels bereit. */
+function fixedCouponsOf(chapter: RulesChapter): Coupon[] {
+  return chapter.coupons.map(
+    (c): Coupon => ({
+      kind: 'fixed',
+      id: c.id,
+      chapter: chapter.number,
+      from: c.from,
+      to: c.to,
+      milestone: c.milestone,
+      state: 'veiled',
+      redeemRequestedAt: null,
+      redeemedAt: null,
+    }),
+  );
+}
+
 /** Neues Haus mit Spieler a. Die festen Gutscheine des Kapitels liegen von Anfang an verhüllt bereit. */
 export function createHouse(id: string, name: string, ctx: RuleContext): HouseState {
   const chapter = ctx.content.chapters[0];
@@ -55,6 +73,7 @@ export function createHouse(id: string, name: string, ctx: RuleContext): HouseSt
   return {
     id,
     chapter: chapter.number,
+    chapterStartedAt: ctx.now,
     createdAt: ctx.now,
     players: { a: { name, joinedAt: ctx.now }, b: null },
     // Die erste Aufgabe erscheint, sobald der zweite Spieler eingezogen ist.
@@ -63,18 +82,8 @@ export function createHouse(id: string, name: string, ctx: RuleContext): HouseSt
     buildTurns: [],
     placements: [],
     milestones: [],
-    coupons: chapter.coupons.map(
-      (c): Coupon => ({
-        kind: 'fixed',
-        id: c.id,
-        from: c.from,
-        to: c.to,
-        milestone: c.milestone,
-        state: 'veiled',
-        redeemRequestedAt: null,
-        redeemedAt: null,
-      }),
-    ),
+    past: [],
+    coupons: fixedCouponsOf(chapter),
   };
 }
 
@@ -129,8 +138,66 @@ export function advance(state: HouseState, ctx: RuleContext): HouseState {
   const orphaned = task !== null && task.completedAt === null && !stillInContent(task, chapter);
   if (task && !orphaned && (task.completedAt === null || today <= task.availableOn)) return state;
   const next = upcomingTask(state, chapter);
-  if (!next) return orphaned ? { ...state, task: null } : state;
-  return { ...state, task: { taskId: next.id, availableOn: today, progress: freshProgress(next), completedAt: null } };
+  if (next) return { ...state, task: { taskId: next.id, availableOn: today, progress: freshProgress(next), completedAt: null } };
+  // Kapitel durchgespielt: Ist alles darin getan und ein neuer Tag da, beginnt das nächste – mit seiner ersten
+  // Aufgabe von heute. Gibt es keines in den Inhalten, bleibt alles, wie es ist.
+  const opens = chapterOpensOn(state, ctx.content);
+  const following = chapterAfter(state, ctx.content);
+  if (opens !== null && following && today >= opens) return advance(startChapter(state, following, ctx), ctx);
+  return orphaned ? { ...state, task: null } : state;
+}
+
+// ---------------------------------------------------------------- Kapitelwechsel
+
+/** Das Kapitel nach dem laufenden – null, solange die Inhalte keines haben. */
+export function chapterAfter(state: Pick<HouseState, 'chapter'>, content: RulesContent): RulesChapter | null {
+  return content.chapters.find((c) => c.number === state.chapter + 1) ?? null;
+}
+
+/**
+ * Ist im laufenden Kapitel alles getan? Jede Aufgabe erledigt, kein Bauzug offen, jedes Dekostück aufgestellt,
+ * jede Szene von beiden gesehen – erst dann ist das Haus fertig und darf zur Erinnerung werden. Was die Inhalte
+ * nicht mehr kennen (ein entferntes Stück), hält nichts auf: Niemand könnte es je erledigen.
+ */
+export function chapterComplete(state: Pick<HouseState, 'task' | 'done' | 'buildTurns' | 'placements' | 'milestones'>, chapter: RulesChapter): boolean {
+  const known = new Set(chapter.pieces.map((p) => p.id));
+  const turn = activeTurn(state);
+  const turnOpen = turn !== null && (turn.chosen === null ? turn.offer.some((id) => known.has(id)) : known.has(turn.chosen));
+  return (
+    upcomingTask(state, chapter) === null &&
+    (state.task === null || state.task.completedAt !== null || !stillInContent(state.task, chapter)) &&
+    !turnOpen &&
+    !unplacedDeco(state).some((id) => known.has(id)) &&
+    state.milestones.every((m) => m.seenBy.includes('a') && m.seenBy.includes('b'))
+  );
+}
+
+/**
+ * Tag, an dem das nächste Kapitel beginnt: der Tag nach der letzten erledigten Aufgabe (Europe/Berlin), so hat
+ * das Ende eines Kapitels immer seinen eigenen Tag. null, solange es kein nächstes gibt oder noch etwas offen ist.
+ */
+export function chapterOpensOn(state: HouseState, content: RulesContent): DayKey | null {
+  const last = state.done.at(-1);
+  if (!last || !chapterAfter(state, content) || !chapterComplete(state, chapterOf(state, content))) return null;
+  return nextDay(dayKey(last.completedAt));
+}
+
+/** Das laufende Kapitel wandert unverändert nach `past`; das nächste beginnt leer, mit seinen festen Gutscheinen. */
+function startChapter(state: HouseState, next: RulesChapter, ctx: RuleContext): HouseState {
+  const { done, buildTurns, placements, milestones } = state;
+  const known = new Set(state.coupons.map((c) => c.id));
+  return {
+    ...state,
+    past: [...state.past, { number: state.chapter, startedAt: state.chapterStartedAt, endedAt: ctx.now, done, buildTurns, placements, milestones }],
+    chapter: next.number,
+    chapterStartedAt: ctx.now,
+    task: null,
+    done: [],
+    buildTurns: [],
+    placements: [],
+    milestones: [],
+    coupons: [...state.coupons, ...fixedCouponsOf(next).filter((c) => !known.has(c.id))],
+  };
 }
 
 /** Rolle eines Spielers in einem Rätsel. */
@@ -169,9 +236,10 @@ export function announceTask(state: HouseState, ctx: RuleContext): PushEffect[] 
  * Meilenstein für einen neu hinterlegten geheimen Gutschein: der nächste noch nicht erreichte, an dem
  * noch kein Gutschein liegt; sind alle belegt, kommt er zum nächsten dazu. null = keiner mehr übrig.
  */
-export function milestoneForDeposit(state: { done: unknown[]; coupons: { milestone: number }[] }, chapter: RulesChapter): number | null {
+export function milestoneForDeposit(state: { done: unknown[]; coupons: { milestone: number; chapter: number }[] }, chapter: RulesChapter): number | null {
   const upcoming = chapter.milestones.filter((m) => m > state.done.length);
-  const free = upcoming.find((m) => !state.coupons.some((c) => c.milestone === m));
+  // Meilensteine zählen je Kapitel: Ein Gutschein an Meilenstein 5 eines früheren Kapitels belegt hier nichts.
+  const free = upcoming.find((m) => !state.coupons.some((c) => c.chapter === chapter.number && c.milestone === m));
   return free ?? upcoming[0] ?? null;
 }
 
@@ -332,7 +400,7 @@ export function completeTask(state: HouseState, done: DoneTask, ctx: RuleContext
   let coupons = state.coupons;
   let milestones = state.milestones;
   if (chapter.milestones.includes(n) && !milestones.some((m) => m.at === n)) {
-    const opened = new Set(coupons.filter((c) => c.milestone === n && c.state === 'veiled').map((c) => c.id));
+    const opened = new Set(coupons.filter((c) => c.chapter === chapter.number && c.milestone === n && c.state === 'veiled').map((c) => c.id));
     coupons = coupons.map((c): Coupon => (opened.has(c.id) ? { ...c, state: 'unlocked' } : c));
     for (const to of new Set(coupons.filter((c) => opened.has(c.id)).map((c) => c.to))) effects.push({ to, kind: 'coupon_unlocked' });
     const decoPiece = opened.size === 0 ? (chapter.pieces.find((p) => p.milestone === n)?.id ?? null) : null;
@@ -483,6 +551,7 @@ function applyRule(state: HouseState, slot: Slot, action: Action, ctx: RuleConte
       const coupon: Coupon = {
         kind: 'secret',
         id: action.id,
+        chapter: state.chapter,
         from: slot,
         to: otherSlot(slot),
         milestone,
@@ -543,23 +612,35 @@ function applyRule(state: HouseState, slot: Slot, action: Action, ctx: RuleConte
 
     // Frei getippte Antworten vergleicht niemand automatisch: Wer geantwortet hat, sieht nach dem Aufdecken den
     // Tipp des anderen und sagt, ob er zählt. Die Aufgabe ist da längst erledigt – darauf wartet nichts.
+    // Auch für Fragen aus früheren Kapiteln: Ein Kapitelwechsel wartet nicht auf die Entscheidung.
     case 'knowme.judge': {
-      const spec = chapter.tasks.find((t) => t.id === action.taskId);
+      const spec = ctx.content.chapters.flatMap((c) => c.tasks).find((t) => t.id === action.taskId);
       if (!spec || spec.type !== 'knowme' || spec.answer.kind !== 'text') return reject('invalid');
-      const done = state.done.find((d) => d.taskId === action.taskId);
-      // Vor dem Aufdecken gibt es nichts zu entscheiden; danach nur einmal.
-      if (!done || done.progress.type !== 'knowme' || done.progress.judged.includes(slot)) return reject('stale');
-      const progress: TaskProgress = {
-        ...done.progress,
-        judged: [...done.progress.judged, slot],
-        hearts: action.counts ? [...done.progress.hearts, otherSlot(slot)] : done.progress.hearts,
+      const judge = (done: DoneTask): DoneTask => {
+        if (done.progress.type !== 'knowme') return done;
+        const progress: TaskProgress = {
+          ...done.progress,
+          judged: [...done.progress.judged, slot],
+          hearts: action.counts ? [...done.progress.hearts, otherSlot(slot)] : done.progress.hearts,
+        };
+        return { ...done, progress };
       };
-      return apply({
-        ...state,
-        done: state.done.map((d) => (d === done ? { ...d, progress } : d)),
-        // Steht die Aufgabe noch als erledigte aktuelle da, bleibt ihr Fortschritt derselbe.
-        task: state.task?.taskId === action.taskId ? { ...state.task, progress } : state.task,
-      });
+      // Vor dem Aufdecken gibt es nichts zu entscheiden; danach nur einmal.
+      const open = (d: DoneTask) => d.taskId === action.taskId && d.progress.type === 'knowme' && !d.progress.judged.includes(slot);
+      const current = state.done.find(open);
+      if (current) {
+        const judged = judge(current);
+        return apply({
+          ...state,
+          done: state.done.map((d) => (d === current ? judged : d)),
+          // Steht die Aufgabe noch als erledigte aktuelle da, bleibt ihr Fortschritt derselbe.
+          task: state.task?.taskId === action.taskId ? { ...state.task, progress: judged.progress } : state.task,
+        });
+      }
+      const earlier = state.past.find((p) => p.done.some(open));
+      if (!earlier) return reject('stale');
+      const past = state.past.map((p) => (p === earlier ? { ...p, done: p.done.map((d) => (open(d) ? judge(d) : d)) } : p));
+      return apply({ ...state, past });
     }
 
     // Erledigt wird außerhalb der App; es zählt, dass der Empfänger den Erhalt bestätigt.

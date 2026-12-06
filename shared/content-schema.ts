@@ -202,6 +202,11 @@ export type FixedCoupon = z.infer<typeof fixedCouponSchema>;
 
 export const chapterFileSchema = z.strictObject({
   number: z.int().positive(),
+  /**
+   * Was das Paar in diesem Kapitel einrichtet: ein Haus oder – unterwegs – den Campingbus. Die Regeln sind
+   * dieselben (Räume mit Plätzen, Stücke, Bauzüge); die Art bestimmt nur die Darstellung.
+   */
+  kind: z.enum(['house', 'trip']),
   title: text,
   titleVi: text,
   /** Raum-ids in Anzeigereihenfolge von oben nach unten. */
@@ -320,6 +325,22 @@ export function checkContent(content: Content): string[] {
   };
 
   for (const dup of duplicates(content.chapters.map((c) => String(c.number)))) problems.push(`Kapitelnummer ${dup} doppelt`);
+  // Ein Haus geht von Kapitel n zu Kapitel n + 1 (chapterAfter in shared/rules.ts) – eine Lücke wäre ein Ende.
+  content.chapters.forEach((chapter, index) => {
+    if (chapter.number !== index + 1) problems.push(`Kapitel ${chapter.number} steht an Stelle ${index + 1}: Kapitel sind fortlaufend ab 1 nummeriert`);
+  });
+  // ids gelten über alle Kapitel: Eine veraltete Aktion aus einem früheren Kapitel darf nie etwas im laufenden
+  // treffen, knowme.judge sucht Aufgaben über alle Kapitel, und Zeichnungen stehen in derselben Seite.
+  const across = (label: string, ids: string[]) => {
+    for (const dup of duplicates(ids)) if (content.chapters.length > 1) problems.push(`${label} "${dup}" kommt in mehr als einem Kapitel vor`);
+  };
+  const each = <T,>(pick: (chapter: Content['chapters'][number]) => T[]) => content.chapters.flatMap((c) => [...new Set(pick(c))]);
+  across('Aufgabe', each((c) => c.tasks.map((t) => t.id)));
+  across('Stück', each((c) => c.pieces.map((p) => p.id)));
+  across('Raum', each((c) => c.rooms.map((r) => r.id)));
+  across('Platz', each((c) => c.rooms.flatMap((r) => r.spots.map((s) => s.id))));
+  across('Gutschein', each((c) => c.coupons.map((x) => x.id)));
+  across('Szene', each((c) => c.story.map((x) => x.id)));
 
   for (const chapter of content.chapters) {
     const at = `Kapitel ${chapter.number}`;

@@ -3,7 +3,7 @@
 // Fehlerhafte Inhalte brechen den Lauf ab – so kommt nichts Ungeprüftes in App oder Worker.
 // Neue Kapitel (content/chapter-N/) und neue Dateien werden ohne Codeänderung aufgenommen.
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
-import { basename, join } from 'node:path';
+import { basename, join, resolve } from 'node:path';
 import type { z } from 'zod';
 import {
   type Chapter,
@@ -21,10 +21,17 @@ import {
   toRulesContent,
   viTermsFileSchema,
 } from '../shared/content-schema.ts';
+import { withTestChapter } from './test-chapter.ts';
 
 // Ohne Angaben: content/ → generated/. Tests übergeben eigene Ordner: node scripts/build-content.ts <Inhalte> <Ziel>
-const ROOT = process.argv[2] ?? 'content';
-const OUT_DIR = process.argv[3] ?? 'generated';
+// `--with-test-chapter` hängt das Testkapitel aus scripts/test-chapter.ts an – nur für generated-next/ (Tests).
+const args = process.argv.slice(2);
+const WITH_TEST_CHAPTER = args.includes('--with-test-chapter');
+const [ROOT = 'content', OUT_DIR = 'generated'] = args.filter((arg) => !arg.startsWith('--'));
+if (WITH_TEST_CHAPTER && resolve(OUT_DIR) === resolve('generated')) {
+  console.error('Das Testkapitel kommt nie nach generated/ – daraus werden App und Worker veröffentlicht.');
+  process.exit(1);
+}
 const problems: string[] = [];
 
 async function readJson<T>(schema: z.ZodType<T>, path: string): Promise<T | null> {
@@ -133,7 +140,8 @@ for (const name of chapterDirs) {
   if (chapter) chapters.push(chapter);
 }
 const viTerms = (await readJson(viTermsFileSchema, join(ROOT, 'vi-terms.json'))) ?? [];
-const content: Content = { chapters, viTerms };
+const read: Content = { chapters, viTerms };
+const content: Content = WITH_TEST_CHAPTER && chapters.length > 0 ? withTestChapter(read) : read;
 
 if (chapters.length === 0) problems.push(`${ROOT}: kein Kapitel gefunden`);
 // Bezüge zwischen den Dateien und Vollständigkeit erst prüfen, wenn jede Datei für sich stimmt.
@@ -148,8 +156,8 @@ await mkdir(OUT_DIR, { recursive: true });
 await writeFile(join(OUT_DIR, 'content.json'), JSON.stringify(content));
 // Der Worker braucht nur, was die Spielregeln brauchen – ohne Zeichnungen und Story-Texte.
 await writeFile(join(OUT_DIR, 'content-rules.json'), JSON.stringify(toRulesContent(content)));
-const count = (select: (chapter: Chapter) => unknown[]) => chapters.reduce((sum, c) => sum + select(c).length, 0);
+const count = (select: (chapter: Chapter) => unknown[]) => content.chapters.reduce((sum, c) => sum + select(c).length, 0);
 console.log(
-  `Inhalte geprüft: ${chapters.length} Kapitel, ${count((c) => c.tasks)} Aufgaben, ${count((c) => c.pieces)} Stücke, ` +
+  `Inhalte geprüft${WITH_TEST_CHAPTER ? ' (mit Testkapitel)' : ''}: ${content.chapters.length} Kapitel, ${count((c) => c.tasks)} Aufgaben, ${count((c) => c.pieces)} Stücke, ` +
     `${count((c) => c.story)} Szenen, ${viTerms.length} vietnamesische Begriffe.`,
 );

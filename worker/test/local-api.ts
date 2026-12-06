@@ -31,12 +31,15 @@ export async function generateVapidKeys(): Promise<{ publicKey: string; privateK
   return { publicKey, privateKey };
 }
 
-export async function startLocalApi(options: { origin: string; vars?: Record<string, string> }): Promise<LocalApi> {
+/** Ohne `config` der echte Worker; `NEXT_CONFIG` startet ihn mit dem Testkapitel (nur Tests, nie veröffentlicht). */
+export const NEXT_CONFIG = 'worker/test/next/wrangler.jsonc';
+
+export async function startLocalApi(options: { origin: string; vars?: Record<string, string>; config?: string }): Promise<LocalApi> {
   const vapid = await generateVapidKeys();
   const harness = createTestHarness({
     workers: [
       {
-        configPath: 'worker/wrangler.jsonc',
+        configPath: options.config ?? 'worker/wrangler.jsonc',
         vars: {
           ALLOWED_ORIGIN: options.origin,
           MAX_HOUSES: '10000',

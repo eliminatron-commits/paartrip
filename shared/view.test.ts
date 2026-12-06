@@ -89,7 +89,7 @@ describe('Gutscheine', () => {
     ...state,
     coupons: [
       ...state.coupons,
-      { kind: 'secret', id: 's1', from, to: from === 'a' ? 'b' : 'a', milestone: 5, state: couponState, redeemRequestedAt: null, redeemedAt: null, text: 'geheimer-Text-1' },
+      { kind: 'secret', id: 's1', chapter: 1, from, to: from === 'a' ? 'b' : 'a', milestone: 5, state: couponState, redeemRequestedAt: null, redeemedAt: null, text: 'geheimer-Text-1' },
     ],
   });
 
@@ -121,7 +121,7 @@ describe('Aufbau der Sicht', () => {
     const state = { ...paired(), internalNote: 'nur-fuer-den-server' } as HouseState;
     expect(wire(state, 'a')).not.toContain('nur-fuer-den-server');
     expect(Object.keys(deriveView(state, 'a', ctx)).sort()).toEqual(
-      ['buildTurns', 'chapter', 'coupons', 'done', 'houseId', 'milestones', 'nextTaskOn', 'pairingCode', 'placements', 'players', 'task', 'today', 'you'].sort(),
+      ['buildTurns', 'chapter', 'coupons', 'done', 'houseId', 'milestones', 'nextTaskOn', 'pairingCode', 'past', 'placements', 'players', 'task', 'today', 'you'].sort(),
     );
   });
 
@@ -143,6 +143,19 @@ describe('Aufbau der Sicht', () => {
       placements: [{ pieceId: 'lamp', spotId: 'hall-1', ...extra }],
       milestones: [{ at: 5, reachedAt: rules.now, decoPiece: null, seenBy: ['a'], ...extra }],
       coupons: base.coupons.map((c) => ({ ...c, ...extra })),
+      // Ein abgeschlossenes Kapitel: Auch dort bleibt jedes Zusatzfeld zurück, die Bauzüge gehen gar nicht hinaus.
+      past: [
+        {
+          number: 1,
+          startedAt: rules.now,
+          endedAt: rules.now,
+          done: [{ taskId: 'q0', completedAt: rules.now, progress: knowme(['b']), ...extra }],
+          buildTurns: [{ n: 1, chooser: 'a', offer: ['secret-offer-piece'], chosen: null, placedAt: null, ...extra }],
+          placements: [{ pieceId: 'old-lamp', spotId: 'hall-2', ...extra }],
+          milestones: [{ at: 5, reachedAt: rules.now, decoPiece: null, seenBy: ['a', 'b'], ...extra }],
+          ...extra,
+        },
+      ],
     } as unknown as HouseState;
 
     for (const you of ['a', 'b'] as const) expect(wire(state, you)).not.toContain('nur-fuer-den-server');
@@ -154,6 +167,17 @@ describe('Aufbau der Sicht', () => {
       { taskId: 'r1', completedAt: rules.now, progress: { type: 'reallife', confirmedBy: ['b'] } },
     ]);
     expect(forB.task?.progress).toEqual({ type: 'knowme', mine: submission('B'), theirsSubmitted: true, theirs: submission('A'), hearts: [], judged: ['b'] });
+    expect(wire(state, 'b')).not.toContain('secret-offer-piece');
+    expect(forB.past).toEqual([
+      {
+        number: 1,
+        startedAt: rules.now,
+        endedAt: rules.now,
+        done: [{ taskId: 'q0', completedAt: rules.now, progress: { type: 'knowme', submissions: { a: submission('A'), b: submission('B') }, hearts: ['b'], judged: ['b'] } }],
+        placements: [{ pieceId: 'old-lamp', spotId: 'hall-2' }],
+        milestones: [{ at: 5, reachedAt: rules.now, decoPiece: null, seenBy: ['a', 'b'] }],
+      },
+    ]);
   });
 
   it('der heutige Tag kommt aus der Serverzeit in Europe/Berlin', () => {

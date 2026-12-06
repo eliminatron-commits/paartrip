@@ -103,6 +103,8 @@ export type CouponState = 'veiled' | 'unlocked' | 'redeemed';
 
 interface CouponBase {
   id: string;
+  /** Kapitel, zu dessen Meilensteinen `milestone` gehört. Gutscheine gelten für das ganze Haus, über Kapitel hinweg. */
+  chapter: number;
   from: Slot;
   to: Slot;
   /** Meilenstein, an dem der Gutschein enthüllt wird. */
@@ -118,18 +120,39 @@ export type Coupon = CouponBase & ({ kind: 'fixed' } | { kind: 'secret'; text: s
 
 // ---------------------------------------------------------------- Stand auf dem Server
 
-export interface HouseState {
-  id: string;
-  chapter: number;
-  createdAt: IsoTime;
-  players: { a: Player; b: Player | null };
-  /** null, solange der zweite Spieler fehlt. */
-  task: ActiveTask | null;
-  /** Erledigte Aufgaben in Reihenfolge; die Länge zählt für die Meilensteine. */
+/**
+ * Was ein Haus in einem Kapitel erspielt. Das laufende Kapitel steht flach im HouseState, abgeschlossene
+ * stehen unverändert in `past`. Alle Regeln, die damit rechnen, zählen so von selbst je Kapitel.
+ */
+export interface ChapterProgress {
+  /** Erledigte Aufgaben in Reihenfolge; die Länge zählt für Bauzüge und Meilensteine. */
   done: DoneTask[];
   buildTurns: BuildTurn[];
   placements: Placement[];
   milestones: ReachedMilestone[];
+}
+
+/** Abgeschlossenes Kapitel. Unveränderlich bis auf `knowme.judge` (darauf wartet nichts, es geht auch später). */
+export interface PastChapter extends ChapterProgress {
+  number: number;
+  startedAt: IsoTime;
+  /** Serverzeit des Wechsels ins nächste Kapitel. */
+  endedAt: IsoTime;
+}
+
+export interface HouseState extends ChapterProgress {
+  id: string;
+  /** Laufendes Kapitel; `task`, `done`, `buildTurns`, `placements` und `milestones` gehören zu ihm. */
+  chapter: number;
+  /** Beginn des laufenden Kapitels (Serverzeit). */
+  chapterStartedAt: IsoTime;
+  createdAt: IsoTime;
+  players: { a: Player; b: Player | null };
+  /** null, solange der zweite Spieler fehlt. */
+  task: ActiveTask | null;
+  /** Abgeschlossene Kapitel in Spielreihenfolge; die Liste wächst nur. */
+  past: PastChapter[];
+  /** Gutscheine aller Kapitel: Die früherer Kapitel bleiben sichtbar und einlösbar. */
   coupons: Coupon[];
 }
 
@@ -154,6 +177,16 @@ export interface ActiveTaskView extends Omit<ActiveTask, 'progress'> {
 /** Text ist null, solange der Gutschein für diesen Spieler verhüllt ist. */
 export type CouponView = CouponBase & { kind: Coupon['kind']; text: string | null };
 
+/** Ein abgeschlossenes Kapitel aus Sicht eines Spielers – ohne Bauzüge, für die Erinnerung zählt, was steht. */
+export interface PastChapterView {
+  number: number;
+  startedAt: IsoTime;
+  endedAt: IsoTime;
+  done: DoneTask[];
+  placements: Placement[];
+  milestones: ReachedMilestone[];
+}
+
 /** Einzige Form, in der Stand an ein Gerät geht. Enthält nichts, was für `you` noch verborgen ist. */
 export interface HouseView {
   houseId: string;
@@ -172,4 +205,6 @@ export interface HouseView {
   placements: Placement[];
   milestones: ReachedMilestone[];
   coupons: CouponView[];
+  /** Abgeschlossene Kapitel, älteste zuerst; leer, solange es nur eines gibt. */
+  past: PastChapterView[];
 }
