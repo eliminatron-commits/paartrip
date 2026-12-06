@@ -8,6 +8,7 @@ import {
   type OkResponse,
   type PushKeyResponse,
   type PushSubscribeRequest,
+  type RelinkResponse,
   type Route,
   ROUTES,
   type SyncRequest,
@@ -29,6 +30,7 @@ export interface Transport {
   createHouse(body: CreateHouseRequest): Promise<EnterHouseResponse>;
   joinHouse(body: JoinHouseRequest): Promise<EnterHouseResponse>;
   sync(token: string, body: SyncRequest): Promise<SyncResponse>;
+  relink(token: string): Promise<RelinkResponse>;
   pushKey(token: string): Promise<PushKeyResponse>;
   pushSubscribe(token: string, body: PushSubscribeRequest): Promise<OkResponse>;
   pushUnsubscribe(token: string): Promise<OkResponse>;
@@ -67,6 +69,7 @@ export function createTransport(baseUrl: string, fetchFn: typeof fetch = (...arg
     createHouse: (body) => request(ROUTES.createHouse, undefined, body),
     joinHouse: (body) => request(ROUTES.joinHouse, undefined, body),
     sync: (token, body) => request(ROUTES.sync, token, body),
+    relink: (token) => request(ROUTES.relink, token),
     pushKey: (token) => request(ROUTES.pushKey, token),
     pushSubscribe: (token, body) => request(ROUTES.pushSubscribe, token, body),
     pushUnsubscribe: (token) => request(ROUTES.pushUnsubscribe, token),

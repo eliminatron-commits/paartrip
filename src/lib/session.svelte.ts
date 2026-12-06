@@ -2,7 +2,8 @@
 // und den Ereignissen des Browsers. Abgeglichen wird beim Öffnen, bei Rückkehr in die App, sobald das
 // Netz zurück ist und nach jeder eigenen Aktion.
 import type { ActionBody } from '../../shared/actions.ts';
-import { createTransport, type Transport } from './api.ts';
+import type { RelinkResponse } from '../../shared/api.ts';
+import { ApiFailure, createTransport, type Transport } from './api.ts';
 import { deviceFileName } from './device-file.ts';
 import { openStore, type Settings } from './store.ts';
 import { INITIAL_SNAPSHOT, type Snapshot, SyncEngine } from './sync-engine.ts';
@@ -50,6 +51,13 @@ export const syncNow = () => ready().sync();
 export const dismissRejected = () => ready().dismissRejected();
 export const updateSettings = (patch: Partial<Settings>) => ready().updateSettings(patch);
 export const deviceToken = () => engine?.token ?? null;
+
+/** Code, mit dem der Partner seinen Platz auf einem neuen bzw. leeren Telefon wieder einnimmt. */
+export async function makeRelinkCode(): Promise<RelinkResponse> {
+  const token = deviceToken();
+  if (!token) throw new ApiFailure('unauthorized', 'This device is not linked to a house.');
+  return transport.relink(token);
+}
 
 /** Aufräumen, wenn dieses Gerät seine bisherige Rolle ablegt (push.svelte.ts löst deren Anmeldung). */
 type RoleEnded = (previousToken: string) => Promise<void>;

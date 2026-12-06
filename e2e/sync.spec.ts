@@ -54,7 +54,7 @@ test('zwei Geräte koppeln sich; ein dritter Beitritt wird abgelehnt', async ({ 
 test('ein falscher Code öffnet kein Haus', async ({ browser }) => {
   const b = await phone(browser);
   await moveIn(b.page, 'Bao', 'ZZZZ-ZZZZ');
-  await expect(b.page.getByRole('alert')).toHaveText("That code doesn't open a house. Check it with your partner.");
+  await expect(b.page.getByRole('alert')).toHaveText("That code doesn't open a house. Check it with your partner – a code to come back works once, for a day.");
 });
 
 test('eine Aktion von A erscheint bei B nach dem Abgleich – der Text bleibt für B verborgen', async ({ browser }) => {
@@ -203,6 +203,41 @@ test('Export und Import: nach geleertem Speicher dieselbe Rolle im selben Haus',
   await expect(b.page.getByText("Replace what's on this phone with the backup?")).toBeVisible();
   await b.page.getByRole('button', { name: 'Cancel' }).click();
   await expect(b.page.getByTestId('pairing-status')).toContainText('Linked as Bao.');
+});
+
+test('ohne Sicherung: Mit einem Code von A kommt B auf einem leeren Telefon an seinen Platz zurück, das alte ist abgemeldet', async ({ browser }) => {
+  const { a, b } = await pair(browser);
+  // Etwas, das nur B sieht: der Text seines eigenen geheimen Gutscheins.
+  await wrapGift(b.page, 'Before the lost phone');
+  await expect(giftsFromMe(b.page)).toHaveCount(1);
+
+  await openSettings(a.page);
+  await expect(a.page.getByRole('heading', { name: 'If Bao loses the app' })).toBeVisible();
+  await a.page.getByRole('button', { name: 'Make a code for Bao' }).click();
+  const code = await a.page.getByTestId('relink-code').innerText();
+  expect(code).toMatch(/^[2-9A-Z]{4}-[2-9A-Z]{4}$/);
+
+  // Leeres Telefon: B wählt "I have a code" wie beim ersten Einzug.
+  const fresh = await phone(browser);
+  await moveIn(fresh.page, 'Bao', code);
+  await expect(fresh.page.getByTestId('house-names')).toHaveText('Bao & Ada');
+  await openTab(fresh.page, 'Gifts');
+  await expect(giftsFromMe(fresh.page)).toHaveText([/^\s*Before the lost phone/]);
+
+  // Das neue Telefon kann handeln: Sein Gutschein kommt bei A an.
+  await wrapGift(fresh.page, 'From the new phone');
+  await expect(giftsFromMe(fresh.page)).toHaveCount(2);
+  await closeSettings(a.page);
+  await openTab(a.page, 'Gifts');
+  await returnToApp(a.page);
+  await expect(giftsForMe(a.page)).toHaveCount(2);
+
+  // Das alte Telefon von B ist abgemeldet; der Code gilt kein zweites Mal.
+  await returnToApp(b.page);
+  await expect(syncStatus(b.page)).toHaveText("This phone isn't linked to the house anymore.");
+  const third = await phone(browser);
+  await moveIn(third.page, 'Bao', code);
+  await expect(third.page.getByRole('alert')).toContainText("That code doesn't open a house.");
 });
 
 test('eine fremde Datei wird beim Import abgelehnt', async ({ browser }) => {

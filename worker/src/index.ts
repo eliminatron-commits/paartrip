@@ -2,28 +2,31 @@
 // wendet Aktionen über die Regeln aus shared/ an und gibt jedem Gerät nur die für es gefilterte Sicht.
 import rulesContent from '../../generated/content-rules.json';
 import type { ActionResult } from '../../shared/actions.ts';
-import type { ApiError, ApiErrorCode, EnterHouseResponse, OkResponse, PushKeyResponse, SyncResponse } from '../../shared/api.ts';
+import type { ApiError, ApiErrorCode, EnterHouseResponse, OkResponse, PushKeyResponse, RelinkResponse, SyncResponse } from '../../shared/api.ts';
 import type { RulesContent } from '../../shared/content-schema.ts';
-import type { HouseState } from '../../shared/model.ts';
+import { type HouseState, otherSlot } from '../../shared/model.ts';
 import { advance, announceTask, applyAction, createHouse, joinHouse, type PushEffect, type RuleContext } from '../../shared/rules.ts';
 import { deriveView, type ViewContext } from '../../shared/view.ts';
-import { CODE_LENGTH, normalizeCode } from '../../shared/limits.ts';
+import { CODE_LENGTH, normalizeCode, RELINK_HOURS } from '../../shared/limits.ts';
 import { createHouseSchema, joinHouseSchema, pushSubscribeSchema, syncSchema } from '../../shared/wire.ts';
 import { deliver, pushKeys, sendTest } from './push.ts';
 import {
   addSecondDevice,
   allHouseIds,
+  claimRelink,
   countHouses,
   deleteSubscription,
   type Device,
   findDevice,
   findHouseByCode,
+  findRelink,
   hashToken,
   insertHouse,
   knownActionIds,
   loadHouse,
   newCode,
   newToken,
+  putRelinkCode,
   putSubscription,
   saveHouse,
   type SeenAction,
@@ -132,9 +135,11 @@ async function handleCreateHouse(request: Request, env: Env, rules: RuleContext)
 async function handleJoinHouse(request: Request, env: Env, rules: RuleContext): Promise<EnterHouseResponse> {
   const body = await readBody(request, joinHouseSchema);
   const code = normalizeCode(body.code);
+  if (code.length !== CODE_LENGTH) throw new HttpError(404, 'invalid_code', 'No house with this code.');
   for (let attempt = 0; attempt < WRITE_ATTEMPTS; attempt++) {
-    const house = code.length === CODE_LENGTH ? await findHouseByCode(env.DB, code) : null;
-    if (!house) throw new HttpError(404, 'invalid_code', 'No house with this code.');
+    const house = await findHouseByCode(env.DB, code);
+    // Kein Kopplungscode: vielleicht ein Code zum Neu-Verbinden.
+    if (!house) return await claimRelinkCode(env, code, rules);
     const next = joinHouse(house.state, body.name, rules);
     // Das Haus ist nach dem zweiten Spieler geschlossen – jeder weitere Beitritt endet hier.
     if (!next) throw new HttpError(409, 'house_full', 'This house already has two people.');
@@ -145,6 +150,39 @@ async function handleJoinHouse(request: Request, env: Env, rules: RuleContext): 
     await pauseBeforeRetry();
   }
   throw new HttpError(503, 'busy', 'Please try again.');
+}
+
+// ---------------------------------------------------------------- Neu verbinden
+
+/**
+ * Wer die App noch hat, stellt einen Code für den Platz des Partners aus (der hat seine App verloren und
+ * keine Sicherung). Am Stand des Hauses ändert sich nichts – nur welches Gerät den Platz vertritt.
+ */
+async function handleRelink(request: Request, env: Env, rules: RuleContext): Promise<RelinkResponse> {
+  const device = await requireDevice(request, env);
+  const house = await loadHouse(env.DB, device.houseId);
+  if (!house) throw new HttpError(404, 'not_found', 'This house no longer exists.');
+  if (!house.state.players.b) throw new HttpError(409, 'no_partner', 'Your partner has not moved in yet.');
+  const target = { houseId: house.id, slot: otherSlot(device.slot) };
+  const expiresAt = new Date(Date.parse(rules.now) + RELINK_HOURS * 3_600_000).toISOString();
+  for (let attempt = 0; attempt < WRITE_ATTEMPTS; attempt++) {
+    const code = newCode();
+    if (await putRelinkCode(env.DB, target, code, expiresAt, rules.now)) return { code, expiresAt };
+  }
+  throw new HttpError(503, 'busy', 'Please try again.');
+}
+
+/** Einlösen über "I have a code". Der eingegebene Name bleibt unbeachtet: Der Platz behält seinen Namen. */
+async function claimRelinkCode(env: Env, code: string, rules: RuleContext): Promise<EnterHouseResponse> {
+  const target = await findRelink(env.DB, code, rules.now);
+  if (!target) throw new HttpError(404, 'invalid_code', 'No house with this code.');
+  const token = newToken();
+  if (!(await claimRelink(env.DB, target, code, await hashToken(token), rules.now))) {
+    throw new HttpError(404, 'invalid_code', 'No house with this code.');
+  }
+  const house = await loadHouse(env.DB, target.houseId);
+  if (!house) throw new HttpError(404, 'not_found', 'This house no longer exists.');
+  return { token, view: deriveView(house.state, target.slot, viewContext(rules, house.code)) };
 }
 
 // ---------------------------------------------------------------- Abgleich
@@ -255,6 +293,8 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
       return { status: 201, body: await handleCreateHouse(request, env, rules) };
     case 'POST /houses/join':
       return { status: 201, body: await handleJoinHouse(request, env, rules) };
+    case 'POST /relink':
+      return { status: 201, body: await handleRelink(request, env, rules) };
     case 'POST /sync':
       return { status: 200, body: await handleSync(request, env, ctx, rules) };
     case 'GET /push/key': {

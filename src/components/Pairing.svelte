@@ -15,7 +15,7 @@
 
   const PROBLEMS: Partial<Record<FailureCode, string>> = {
     offline: "No connection. Try again when you're online.",
-    invalid_code: "That code doesn't open a house. Check it with your partner.",
+    invalid_code: "That code doesn't open a house. Check it with your partner – a code to come back works once, for a day.",
     house_full: 'This house already has two people.',
     house_limit: "A new house can't be started right now.",
   };
@@ -64,7 +64,7 @@
       <p class="problem" role="alert">{problem}</p>
     </form>
 
-    <p class="note">Already part of a house and on a new phone?</p>
+    <p class="note">Already part of a house and on a new phone? Restore your backup file. No file? Your partner can make a code for you in Settings; then choose "I have a code".</p>
     <RestoreBackup />
   {/if}
 </section>

@@ -70,6 +70,14 @@ Ihr bekommt dann eine Nachricht, wenn ihr an der Reihe seid oder ein Geschenk au
 - Settings → **Save a backup file** speichert deinen Platz im Haus als Datei, z. B. in „Dateien“.
 - Gib die Datei niemandem: Wer sie hat, kann in eurem Haus als du handeln.
 - Auf einem neuen iPhone: App installieren und auf dem ersten Bildschirm **Restore from a backup file** wählen.
+- Euer Haus und alles darin liegt auf dem Server. Löscht einer von euch die App, geht davon nichts verloren. Verloren geht nur, dass dieses iPhone zu euch gehört.
+
+**App gelöscht und keine Sicherung?** Dann holt der andere dich zurück:
+1. Wer die App noch hat: Settings → **Make a code for …** antippen. Es erscheint ein Code wie `ABCD-2345`.
+2. Wer sie verloren hat: App wie in Abschnitt 1 neu aufs iPhone holen, **I have a code** wählen, den Vornamen und den Code eintragen, **Move in** tippen.
+3. Du bist wieder an deinem alten Platz, mit allem, was im Haus ist. Schalte danach die Mitteilungen wieder ein (Abschnitt 3).
+- Der Code gilt einmal und 24 Stunden lang. Ein neuer Code ersetzt den vorigen.
+- Ein altes iPhone, auf dem die App noch war, ist danach abgemeldet.
 
 ## 7. Wenn etwas hakt
 

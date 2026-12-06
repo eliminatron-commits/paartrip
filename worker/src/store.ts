@@ -80,16 +80,24 @@ export async function countHouses(db: D1Database): Promise<number> {
   return (await db.prepare('SELECT COUNT(*) AS n FROM houses').first<{ n: number }>())?.n ?? 0;
 }
 
-/** Legt Haus und Gerät a an. false: Der Code war schon vergeben (mit neuem Code wiederholen). */
+/**
+ * Legt Haus und Gerät a an. false: Der Code war schon vergeben – als Kopplungscode oder als Code zum
+ * Neu-Verbinden (mit neuem Code wiederholen). Beide Arten teilen sich die Eingabe "I have a code".
+ */
 export async function insertHouse(db: D1Database, state: HouseState, code: string, tokenHash: string, now: string): Promise<boolean> {
   try {
-    await db.batch([
+    const [house] = await db.batch([
       db
-        .prepare('INSERT INTO houses (id, code, rev, state, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)')
-        .bind(state.id, code, crypto.randomUUID(), JSON.stringify(state), now, now),
-      db.prepare("INSERT INTO devices (token_hash, house_id, slot, created_at) VALUES (?, ?, 'a', ?)").bind(tokenHash, state.id, now),
+        .prepare(
+          `INSERT INTO houses (id, code, rev, state, created_at, updated_at) SELECT ?1, ?2, ?3, ?4, ?5, ?5
+           WHERE NOT EXISTS (SELECT 1 FROM relink_codes WHERE code = ?2)`,
+        )
+        .bind(state.id, code, crypto.randomUUID(), JSON.stringify(state), now),
+      db
+        .prepare("INSERT INTO devices (token_hash, house_id, slot, created_at) SELECT ?, ?, 'a', ? WHERE EXISTS (SELECT 1 FROM houses WHERE id = ?)")
+        .bind(tokenHash, state.id, now, state.id),
     ]);
-    return true;
+    return house?.meta.changes === 1;
   } catch (error) {
     if (String(error).includes('UNIQUE')) return false;
     throw error;
@@ -106,6 +114,64 @@ export async function addSecondDevice(db: D1Database, house: House, next: HouseS
       .bind(tokenHash, house.id, now, house.id, rev),
   ]);
   return update?.meta.changes === 1;
+}
+
+// ---------------------------------------------------------------- Neu verbinden
+
+/** Für welchen Platz ein Code zum Neu-Verbinden gilt. */
+export interface RelinkTarget {
+  houseId: string;
+  slot: Slot;
+}
+
+/**
+ * Stellt einen Code für `slot` aus und ersetzt einen vorigen dieses Hauses.
+ * false: Der Code ist schon vergeben – als Kopplungscode oder bei einem anderen Haus (mit neuem wiederholen).
+ */
+export async function putRelinkCode(db: D1Database, target: RelinkTarget, code: string, expiresAt: string, now: string): Promise<boolean> {
+  try {
+    const [, insert] = await db.batch([
+      db.prepare('DELETE FROM relink_codes WHERE house_id = ?').bind(target.houseId),
+      db
+        .prepare(
+          `INSERT INTO relink_codes (house_id, slot, code, expires_at, created_at) SELECT ?1, ?2, ?3, ?4, ?5
+           WHERE NOT EXISTS (SELECT 1 FROM houses WHERE code = ?3)`,
+        )
+        .bind(target.houseId, target.slot, code, expiresAt, now),
+    ]);
+    return insert?.meta.changes === 1;
+  } catch (error) {
+    // Gleicher Code bei einem anderen Haus: Der Stapel wird ganz zurückgenommen, der vorige Code bleibt.
+    if (String(error).includes('UNIQUE')) return false;
+    throw error;
+  }
+}
+
+/** Der Platz zu einem noch gültigen Code, sonst null. */
+export async function findRelink(db: D1Database, code: string, now: string): Promise<RelinkTarget | null> {
+  const row = await db
+    .prepare('SELECT house_id, slot FROM relink_codes WHERE code = ? AND expires_at > ?')
+    .bind(code, now)
+    .first<{ house_id: string; slot: Slot }>();
+  return row ? { houseId: row.house_id, slot: row.slot } : null;
+}
+
+/**
+ * Löst den Code ein: Das bisherige Gerät des Platzes samt Push-Anmeldung fällt weg, das neue tritt an seine
+ * Stelle, der Code ist verbraucht. Alles in einem Stapel und nur, solange der Code noch so gilt wie gelesen –
+ * von zwei gleichzeitigen Einlösungen gewinnt genau eine. false: inzwischen eingelöst, ersetzt oder abgelaufen.
+ */
+export async function claimRelink(db: D1Database, target: RelinkTarget, code: string, tokenHash: string, now: string): Promise<boolean> {
+  const valid = 'EXISTS (SELECT 1 FROM relink_codes WHERE code = ?1 AND house_id = ?2 AND slot = ?3 AND expires_at > ?4)';
+  const [, , insert] = await db.batch([
+    db.prepare(`DELETE FROM push_subscriptions WHERE house_id = ?2 AND slot = ?3 AND ${valid}`).bind(code, target.houseId, target.slot, now),
+    db.prepare(`DELETE FROM devices WHERE house_id = ?2 AND slot = ?3 AND ${valid}`).bind(code, target.houseId, target.slot, now),
+    db
+      .prepare(`INSERT INTO devices (token_hash, house_id, slot, created_at) SELECT ?5, ?2, ?3, ?4 WHERE ${valid}`)
+      .bind(code, target.houseId, target.slot, now, tokenHash),
+    db.prepare('DELETE FROM relink_codes WHERE code = ?').bind(code),
+  ]);
+  return insert?.meta.changes === 1;
 }
 
 /** Welche dieser Aktions-ids der Server für dieses Haus schon gesehen hat. */

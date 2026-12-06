@@ -6,8 +6,16 @@ import type { HouseView } from './model.ts';
 export const ROUTES = {
   /** Haus anlegen (Gerät A). */
   createHouse: { method: 'POST', path: '/houses' },
-  /** Mit Kopplungscode beitreten (Gerät B). Danach ist das Haus geschlossen. */
+  /**
+   * Mit Kopplungscode beitreten (Gerät B). Danach ist das Haus geschlossen.
+   * Nimmt auch einen Code zum Neu-Verbinden an: Dann übernimmt das Gerät den Platz, für den er ausgestellt ist.
+   */
   joinHouse: { method: 'POST', path: '/houses/join' },
+  /**
+   * Code zum Neu-Verbinden für den Platz des Partners ausstellen (er hat die App verloren). Ein neuer Code
+   * ersetzt den vorigen; wer ihn einlöst, bekommt den Platz, das alte Gerät des Partners ist danach abgemeldet.
+   */
+  relink: { method: 'POST', path: '/relink' },
   /** Abgleich: wartende Aktionen einreichen (auch keine) und die aktuelle Sicht abholen. */
   sync: { method: 'POST', path: '/sync' },
   /** Öffentlicher VAPID-Schlüssel für die Push-Anmeldung. */
@@ -34,6 +42,12 @@ export interface JoinHouseRequest {
 export interface EnterHouseResponse {
   token: string;
   view: HouseView;
+}
+
+/** Code zum Neu-Verbinden: gilt einmal und bis `expiresAt` (Serverzeit, ISO). */
+export interface RelinkResponse {
+  code: string;
+  expiresAt: string;
 }
 
 export interface SyncRequest {
@@ -68,6 +82,7 @@ export type ApiErrorCode =
   | 'forbidden' // Anfrage kommt nicht von der App-Adresse
   | 'invalid_code' // Kopplungscode unbekannt
   | 'house_full' // dritter Beitritt
+  | 'no_partner' // Neu-Verbinden, bevor der Partner eingezogen ist
   | 'house_limit' // Obergrenze an Häusern erreicht (Schutz des Gratis-Tarifs)
   | 'busy' // gleichzeitige Änderungen, bitte erneut abgleichen
   | 'push_unavailable' // Server hat keine VAPID-Schlüssel

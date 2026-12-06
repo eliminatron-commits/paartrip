@@ -12,6 +12,9 @@ export const LIMITS = {
 export const CODE_ALPHABET = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
 export const CODE_LENGTH = 8;
 
+/** So lange gilt ein Code zum Neu-Verbinden (einmal einlösbar). */
+export const RELINK_HOURS = 24;
+
 /** Vereinheitlicht eine Code-Eingabe: Großbuchstaben, ohne Leerzeichen und Bindestriche. */
 export function normalizeCode(input: string): string {
   return input.toUpperCase().replace(/[^0-9A-Z]/g, '');

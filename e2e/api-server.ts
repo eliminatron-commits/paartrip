@@ -41,7 +41,7 @@ async function forgetHouse(code: string): Promise<boolean> {
   const db = await api.db();
   const house = await load(code);
   if (!house) return false;
-  for (const table of ['push_subscriptions', 'applied_actions', 'devices']) {
+  for (const table of ['push_subscriptions', 'applied_actions', 'relink_codes', 'devices']) {
     await db.prepare(`DELETE FROM ${table} WHERE house_id = ?`).bind(house.id).run();
   }
   await db.prepare('DELETE FROM houses WHERE id = ?').bind(house.id).run();

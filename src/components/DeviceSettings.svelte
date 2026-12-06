@@ -1,9 +1,11 @@
 <script lang="ts">
-  // Einstellungen dieses Geräts: Kopplungsstatus, Mitteilungen, Sichern und Wiederherstellen.
+  // Einstellungen dieses Geräts: Kopplungsstatus, Mitteilungen, Sichern und Wiederherstellen,
+  // dazu der Code, mit dem der Partner nach Verlust seiner App zurückkommt.
   // Teil des Bildschirms "Settings".
   import { otherSlot } from '../../shared/model.ts';
   import { disablePush, enablePush, push, sendTestPush } from '../lib/push.svelte.ts';
   import { exportDevice, session } from '../lib/session.svelte.ts';
+  import PartnerRelink from './PartnerRelink.svelte';
   import RestoreBackup from './RestoreBackup.svelte';
 
   const view = $derived(session.view);
@@ -60,6 +62,10 @@
     </div>
     <p class="problem" role="alert">{saveProblem}</p>
     <RestoreBackup confirm />
+
+    {#if partner}
+      <PartnerRelink partner={partner.name} />
+    {/if}
   </section>
 {/if}
 

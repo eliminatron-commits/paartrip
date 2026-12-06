@@ -15,6 +15,37 @@ Wiedereinstieg: diese Datei, `tests.json`, `git log`. Regeln und Architektur: `C
 - Phase 1 lief auf Fable 5.2 statt Opus 5.5. Ein Review durch `pruefer` fand nicht statt, weil die Subagenten erst nach dem Neustart geladen sind.
 - Commits tragen die anonyme GitHub-Adresse (lokale Git-Einstellung dieses Repos), damit die private E-Mail-Adresse nicht im öffentlichen Repo steht.
 
+## Vor Phase 7: Partner neu verbinden (2026-12-06)
+
+**Nutzer:** „Gibt es die möglichkeit ein Backup zu machen? Was wenn einer von uns ausversehen seine app löscht oder so??? Kann man dann wieder verbinden ohne verlust?“ Antwort: Die Sicherung als Datei gibt es seit Phase 2. Ohne sie gab es bisher keinen Weg zurück. Entschieden: Neu-Verbinden mit einem Code vom Partner, noch vor Phase 7.
+
+**Gebaut:**
+- Route `POST /relink` und Migration `0002_relink.sql`.
+- Einlösen über "I have a code".
+- Abschnitt „If … loses the app“ in Settings (`src/components/PartnerRelink.svelte`), Hinweis auf dem Startbildschirm.
+- `ANLEITUNG.md` Abschnitt 6.
+- Regeln in `CLAUDE.md`, Abschnitt „Neu verbinden“.
+
+**Belegt durch Tests:**
+- `worker/test/relink.test.ts` (12 Tests gegen den echten Worker): gleiche Sicht wie vorher, altes Telefon abgemeldet, nur einmal gültig, 24 Stunden, ein neuer Code ersetzt den vorigen, kein Code ohne Partner bzw. Token, Push-Anmeldung entfernt, gleichzeitiges Einlösen (auch direkt an der Speicherschicht, weil sich zwei HTTP-Anfragen nicht verlässlich verschränken lassen), Code in keiner Antwort, fremde Häuser unberührt.
+- e2e-Test in `e2e/sync.spec.ts`.
+
+**Review:**
+- Unabhängiges Review aus vier Blickwinkeln (Sicherheit, D1, Teststärke, Oberfläche und Regeln), jeder Befund gegengeprüft.
+- Bestätigt und behoben:
+  - Der Hinweistext klang so, als werde das alte Telefon zum Ablauf des Codes abgemeldet. Richtig ist: erst beim Einlösen.
+  - Der Schutz beim Einlösen war ungetestet. Eine Mutationsprobe belegt jetzt, dass der neue Test ihn fängt.
+- Bewusst so gelassen:
+  - Auch ein verlorenes Telefon, das noch ein gültiges Token hat, könnte einen Code ausstellen. Gewollt, siehe CLAUDE.md.
+  - Ein ausgestellter Code ist nach dem Schließen der Einstellungen nicht mehr zu sehen. Ein neuer ersetzt ihn, das sagt der Text.
+
+**Belegt:** Typecheck, Vitest 363/363 und Playwright 60/60.
+- Der Kapitel-Durchlauf in `worker/test/chapter.test.ts` braucht allein knapp 2 s.
+- Im vollen Lauf überschritt er zweimal die üblichen 5 s, weil jede Testdatei ihren eigenen workerd startet und die neue Datei einen weiteren dazubringt.
+- Deshalb hat er jetzt eine eigene Grenze von 30 s; geprüft wird dasselbe wie vorher.
+
+**Nicht hochgeladen.** Beim Hochladen legt der Workflow die neue Tabelle per Migration an, bevor der Worker erneuert wird.
+
 ## Erweiterung: Kapitel 2 „Campingbus-Reise“ – Plan (2026-12-06)
 
 **Nutzer:** „das spiel macht uns spaß … Große erweiterung. Die Rätsel haben uns deutlich weniger spaß gemacht als die fragen und antworten sachen und ab und zu mal aufgaben wie bild senden, notiz schreiben.“ Stand am 2026-12-06: rund 23 von 30 Aufgaben aus Kapitel 1 erledigt.

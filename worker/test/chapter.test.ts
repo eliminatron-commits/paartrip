@@ -81,5 +81,7 @@ describe('Durchlauf des Kapitels', () => {
     // Danach kommt nichts mehr: Die letzte Aufgabe bleibt erledigt stehen.
     expect(end.task).toMatchObject({ taskId: chapter.taskOrder.at(-1), completedAt: expect.any(String) });
     expect(end.nextTaskOn).toBeNull();
-  });
+    // Ein ganzes Kapitel über HTTP: allein knapp 2 s, im vollen Lauf (jede Testdatei startet ihren eigenen
+    // workerd) aber mehr als die üblichen 5 s.
+  }, 30_000);
 });
