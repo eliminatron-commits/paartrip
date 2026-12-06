@@ -2,6 +2,8 @@
   // Das Haus im Querschnitt: Dach (chapter.roof), Galerie der Erinnerungsstücke, die Räume des Kapitels von oben nach unten,
   // darunter, was draußen liegt. Sucht ein Stück seinen Platz (ui.placing), leuchten die passenden freien
   // Plätze; sonst lässt sich ein platziertes Stück antippen und umstellen.
+  // `readonly` ist das Haus eines abgeschlossenen Kapitels: nichts leuchtet, nichts lässt sich umstellen,
+  // ein angetipptes Stück nennt nur seinen Namen.
   import type { Chapter } from '../../../shared/content-schema.ts';
   import type { HouseView } from '../../../shared/model.ts';
   import { moveSpotsFor, placeSpotsFor } from '../../../shared/rules.ts';
@@ -13,30 +15,37 @@
   import MemoryWall from './MemoryWall.svelte';
   import RoomView from './RoomView.svelte';
 
-  let { view, chapter }: { view: HouseView; chapter: Chapter } = $props();
+  interface Props {
+    /** Was in diesem Kapitel gebaut ist: bei einem abgeschlossenen Kapitel ohne Bauzüge (`buildTurns: []`). */
+    built: Pick<HouseView, 'done' | 'placements' | 'milestones' | 'buildTurns'>;
+    chapter: Chapter;
+    players: HouseView['players'];
+    readonly?: boolean;
+  }
+  let { built, chapter, players, readonly = false }: Props = $props();
 
   const pieces = $derived(pieceMap(chapter));
-  const placed = $derived(new Map(view.placements.flatMap((p) => (pieces.has(p.pieceId) ? [[p.spotId, pieces.get(p.pieceId)!] as const] : []))));
+  const placed = $derived(new Map(built.placements.flatMap((p) => (pieces.has(p.pieceId) ? [[p.spotId, pieces.get(p.pieceId)!] as const] : []))));
   const indoor = $derived(chapter.rooms.filter((room) => !room.outdoor));
   const outdoor = $derived(chapter.rooms.filter((room) => room.outdoor));
 
-  const placing = $derived(ui.placing ? (pieces.get(ui.placing.pieceId) ?? null) : null);
+  const placing = $derived(!readonly && ui.placing ? (pieces.get(ui.placing.pieceId) ?? null) : null);
   // Welche Plätze leuchten, sagen die Spielregeln: Ein ausstehendes Dekostück behält seinen Platz, beim Umstellen
   // auch der offene Bauzug.
   const targets = $derived.by(() => {
     if (!placing || !ui.placing) return new Set<string>();
-    const spots = ui.placing.kind === 'turn' ? placeSpotsFor(placing, view, chapter) : moveSpotsFor(placing, view, chapter);
+    const spots = ui.placing.kind === 'turn' ? placeSpotsFor(placing, built, chapter) : moveSpotsFor(placing, built, chapter);
     return new Set(spots.map((spot) => spot.id));
   });
 
   let selectedId = $state<string | null>(null);
   // Nur was noch im Haus steht, kann ausgewählt sein.
-  const selected = $derived(selectedId !== null && view.placements.some((p) => p.pieceId === selectedId) ? (pieces.get(selectedId) ?? null) : null);
+  const selected = $derived(selectedId !== null && built.placements.some((p) => p.pieceId === selectedId) ? (pieces.get(selectedId) ?? null) : null);
 
   let house = $state<HTMLElement | null>(null);
   // Die leuchtenden Plätze können außerhalb des sichtbaren Bereichs liegen: zum ersten hinrollen.
   $effect(() => {
-    if (!ui.placing || !house) return;
+    if (readonly || !ui.placing || !house) return;
     const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     house.querySelector('.target')?.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' });
   });
@@ -61,7 +70,7 @@
 <div class="grounds" bind:this={house}>
   <div class="evening">
     <div class="house">
-      <MemoryWall {view} {chapter} />
+      <MemoryWall done={built.done} {chapter} {players} />
       {#each indoor as room (room.id)}
         <RoomView {room} {placed} {targets} selected={selected?.id ?? null} onspot={place} onpiece={(id) => (selectedId = selectedId === id ? null : id)} />
       {/each}
@@ -96,7 +105,9 @@
       <strong>{selected.name}</strong>
       {#if selected.nameVi}<span class="vi" lang="vi">{selected.nameVi}</span>{/if}
     </p>
-    <button type="button" onclick={() => (ui.placing = { kind: 'move', pieceId: selected.id })}>Move</button>
+    {#if !readonly}
+      <button type="button" onclick={() => (ui.placing = { kind: 'move', pieceId: selected.id })}>Move</button>
+    {/if}
     <button type="button" class="quiet" onclick={() => (selectedId = null)}>Done</button>
   </div>
 {/if}

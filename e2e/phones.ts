@@ -1,6 +1,6 @@
 // Gemeinsame Handgriffe der Zwei-Geräte-Tests: je Gerät ein eigener Browser-Kontext mit eigenem Speicher,
 // alle gegen den lokal gestarteten Worker.
-import { type Browser, type BrowserContext, expect, type Locator, type Page } from '@playwright/test';
+import { type Browser, type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
 export interface Phone {
   context: BrowserContext;
@@ -11,6 +11,12 @@ export interface Phone {
 
 /** Der lokal gestartete Worker (Port wie in playwright.config.ts und e2e/build-versions.ts). */
 export const LOCAL_API = 'http://localhost:8788';
+
+/** Der Worker des laufenden Tests: das Projekt mit dem Testkapitel (playwright.config.ts) hat seinen eigenen. */
+export function localApi(): string {
+  const api = test.info().project.metadata.api as unknown;
+  return typeof api === 'string' ? api : LOCAL_API;
+}
 
 export interface SafeArea {
   top: number;
@@ -172,9 +178,10 @@ export const syncStatus = (page: Page): Locator => page.getByTestId('sync-status
  * Antwort ganz gelesen ist – sonst könnte gerade die letzte in einer Prüfung fehlen.
  */
 export function recordResponses(page: Page): { texts(): Promise<string[]> } {
+  const api = localApi();
   const reading: Promise<string>[] = [];
   page.on('response', (response) => {
-    if (response.url().startsWith(LOCAL_API)) reading.push(response.text().catch(() => ''));
+    if (response.url().startsWith(api)) reading.push(response.text().catch(() => ''));
   });
   return { texts: () => Promise.all(reading) };
 }
@@ -194,9 +201,9 @@ export const giftsForMe = (page: Page): Locator => page.locator('[data-testid="g
 // ---------------------------------------------------------------- Haus
 
 /** Ruft eine Hilfsroute des Testservers für das Haus dieses Geräts auf (e2e/api-server.ts). */
-async function testRoute(phone: Phone, name: string, query = ''): Promise<void> {
+export async function testRoute(phone: Phone, name: string, query = ''): Promise<void> {
   if (!phone.code) throw new Error('Gerät ist nicht gekoppelt');
-  const reply = await phone.page.request.post(`${LOCAL_API}/__test/${name}?code=${phone.code}${query}`);
+  const reply = await phone.page.request.post(`${localApi()}/__test/${name}?code=${phone.code}${query}`);
   expect(reply.status(), `Hilfsroute ${name}`).toBe(204);
 }
 
@@ -262,3 +269,9 @@ export const moveCard = (page: Page): Locator => page.getByTestId('move');
 
 /** Ein Stück, das im Haus steht. */
 export const pieceInHouse = (page: Page, pieceId: string): Locator => page.locator(`svg[data-piece="${pieceId}"]`);
+
+/**
+ * Spielt auf dem Server das laufende Kapitel zu Ende: jede Aufgabe, jeder Bauzug, jedes Dekostück, jede Szene
+ * für beide (Hilfsroute finish-chapter). Die Geräte holen den Stand danach selbst (`returnToApp`, "Refresh").
+ */
+export const finishChapter = (phone: Phone): Promise<void> => testRoute(phone, 'finish-chapter');

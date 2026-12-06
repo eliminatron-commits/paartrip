@@ -5,7 +5,7 @@ import * as z from 'zod/mini';
 import type { Action } from '../../shared/actions.ts';
 import type { HouseView } from '../../shared/model.ts';
 import { actionSchema } from '../../shared/wire.ts';
-import { DEFAULT_SETTINGS, type DeviceRecord, type Stored } from './store.ts';
+import { type CachedView, DEFAULT_SETTINGS, type DeviceRecord, type Stored, upgradeCachedView } from './store.ts';
 
 export const DEVICE_FILE_FORMAT = 'paartrip-device';
 export const DEVICE_FILE_VERSION = 1;
@@ -74,7 +74,7 @@ export function parseDeviceFile(text: string): { stored: Stored; dropped: number
     if (action.success) queue.push(action.data);
   }
   return {
-    stored: { device, view: view as unknown as HouseView, queue, settings: { ...DEFAULT_SETTINGS } },
+    stored: { device, view: upgradeCachedView(view as unknown as CachedView), queue, settings: { ...DEFAULT_SETTINGS } },
     dropped: parsed.data.queue.length - queue.length,
   };
 }

@@ -208,3 +208,116 @@ describe('aufgedeckte Fragen', () => {
     expect(todayWaits(old, g.chapter, [])).toBe(true);
   });
 });
+
+describe('über den Kapitelwechsel', () => {
+  const text = (value: string) => ({ kind: 'text', text: value }) as const;
+  const puzzleTwo: Task = { ...puzzle, id: `t2-${puzzle.id}` };
+  const choiceTwo: Task = { ...choiceQuestion, id: `t2-${choiceQuestion.id}` };
+
+  /** Zwei Kapitel; das erste mit diesen Aufgaben, das zweite mit puzzleTwo und choiceTwo. */
+  function twoChapters(...first: Task[]) {
+    const one: Chapter = { ...real, taskOrder: first.map((t) => t.id), tasks: first };
+    const two: Chapter = { ...real, number: 2, taskOrder: [puzzleTwo.id, choiceTwo.id], tasks: [puzzleTwo, choiceTwo] };
+    const content: Content = { ...full, chapters: [one, two] };
+    const at = (day: string): RuleContext => ({ content, now: `${day}T11:00:00.000Z` });
+    let n = 0;
+    const act = (body: ActionBody, day: string): Action => ({ ...body, id: `tasks-two-${String(++n).padStart(4, '0')}`, at: at(day).now }) as Action;
+    const play = (state: HouseState, slot: Slot, body: ActionBody, day = DAY): HouseState => {
+      const applied = applyAction(state, slot, act(body, day), at(day));
+      expect(applied.result, JSON.stringify(body)).toMatchObject({ outcome: 'applied' });
+      return applied.state;
+    };
+    /** Das erste Kapitel ist gespielt; am nächsten Tag beginnt das zweite, wie advance es täte (startChapter). */
+    function inChapterTwo(): { state: HouseState; day: string } {
+      let state = joinHouse(createHouse('house-1', 'Ada', at(DAY)), 'Bao', at(DAY))!;
+      for (const [i, task] of first.entries()) {
+        const day = i === 0 ? DAY : nextDay(DAY);
+        state = advance(state, at(day));
+        expect(state.task?.taskId).toBe(task.id);
+        if (task.type === 'knowme' && task.answer.kind === 'text') {
+          state = play(state, 'a', { type: 'knowme.submit', taskId: task.id, own: text('Bananas'), guess: text('Rice') }, day);
+          state = play(state, 'b', { type: 'knowme.submit', taskId: task.id, own: text('Rice with egg'), guess: text('Strawberries') }, day);
+        } else {
+          for (const step of stepsToFinish(state.task, one)) state = play(state, step.slot, step.action, day);
+        }
+      }
+      const day = nextDay(nextDay(DAY));
+      const { done, buildTurns, placements, milestones } = state;
+      const switched: HouseState = {
+        ...state,
+        past: [{ number: 1, startedAt: state.chapterStartedAt, endedAt: at(day).now, done, buildTurns, placements, milestones }],
+        chapter: 2,
+        chapterStartedAt: at(day).now,
+        task: null,
+        done: [],
+        buildTurns: [],
+        placements: [],
+        milestones: [],
+      };
+      return { state: advance(switched, at(day)), day };
+    }
+    const view = (state: HouseState, you: Slot, day: string): HouseView => deriveView(state, you, { content, now: at(day).now, pairingCode: 'ABCD2345' });
+    return { one, two, content, inChapterTwo, play, view };
+  }
+
+  it('die letzte Frage des alten Kapitels bleibt zu sehen, solange im neuen noch nichts erledigt ist', () => {
+    if (choiceQuestion.type !== 'knowme') throw new Error('Auswahlfrage erwartet');
+    const g = twoChapters(choiceQuestion);
+    const { state, day } = g.inChapterTwo();
+    const view = g.view(state, 'a', day);
+    expect(view.done).toEqual([]);
+    expect(view.past).toHaveLength(1);
+    expect(reveals(view, g.two, [], g.content)).toMatchObject([{ taskId: choiceQuestion.id, n: 1, question: choiceQuestion.question, myVerdict: 'none' }]);
+    // Ohne die Inhalte des alten Kapitels kennt die Funktion die Frage nicht – sie zeigt dann nichts statt eines Fehlers.
+    expect(reveals(view, g.two, [])).toEqual([]);
+  });
+
+  it('sie weicht, sobald im neuen Kapitel die erste Aufgabe erledigt ist', () => {
+    const g = twoChapters(choiceQuestion);
+    let { state, day } = g.inChapterTwo();
+    for (const step of stepsToFinish(state.task, g.two)) state = g.play(state, step.slot, step.action, day);
+    const view = g.view(state, 'a', day);
+    expect(view.done).toHaveLength(1);
+    expect(reveals(view, g.two, [], g.content)).toEqual([]);
+  });
+
+  it('eine Frage des neuen Kapitels zählt wieder ab 1 und steht über der des alten, solange diese offen ist', () => {
+    const g = twoChapters(textQuestion);
+    let { state, day } = g.inChapterTwo();
+    // Erste Aufgabe (Rätsel) erledigt, dann folgt die Frage am nächsten Tag.
+    for (const step of stepsToFinish(state.task, g.two)) state = g.play(state, step.slot, step.action, day);
+    day = nextDay(day);
+    state = advance(state, { content: g.content, now: `${day}T11:00:00.000Z` });
+    expect(state.task?.taskId).toBe(choiceTwo.id);
+    for (const step of stepsToFinish(state.task, g.two)) state = g.play(state, step.slot, step.action, day);
+    const result = reveals(g.view(state, 'a', day), g.two, [], g.content);
+    // Meine Entscheidung über die frei getippte Antwort aus Kapitel 1 steht noch aus.
+    expect(result.map((r) => [r.taskId, r.n, r.myVerdict])).toEqual([
+      [choiceTwo.id, 2, 'none'],
+      [textQuestion.id, 1, 'open'],
+    ]);
+  });
+
+  it('eine offene Entscheidung über eine frei getippte Antwort aus dem alten Kapitel bleibt sichtbar, bis sie gefallen ist', () => {
+    const g = twoChapters(textQuestion);
+    const { state, day } = g.inChapterTwo();
+    const view = g.view(state, 'a', day);
+    expect(reveals(view, g.two, [], g.content)).toMatchObject([{ taskId: textQuestion.id, myVerdict: 'open' }]);
+    // Unterwegs: noch sichtbar, wartet aber nicht mehr auf mich.
+    const judge: ActionBody = { type: 'knowme.judge', taskId: textQuestion.id, counts: true };
+    const sent = [{ ...judge, id: 'tasks-two-judge', at: `${day}T11:00:00.000Z` } as Action];
+    expect(reveals(view, g.two, sent, g.content)).toMatchObject([{ myVerdict: 'sent' }]);
+
+    // Der Server nimmt die Entscheidung für das alte Kapitel an; danach ist es eine gewöhnliche ältere Frage.
+    const judged = g.play(state, 'a', judge, day);
+    const after = g.view(judged, 'a', day);
+    expect(after.past[0]!.done[0]!.progress).toMatchObject({ judged: ['a'] });
+    expect(reveals(after, g.two, [], g.content)).toMatchObject([{ taskId: textQuestion.id, myVerdict: 'done' }]);
+  });
+
+  it('ohne Frage am Ende des alten Kapitels zeigt das neue nichts auf', () => {
+    const g = twoChapters(choiceQuestion, puzzle);
+    const { state, day } = g.inChapterTwo();
+    expect(reveals(g.view(state, 'a', day), g.two, [], g.content)).toEqual([]);
+  });
+});

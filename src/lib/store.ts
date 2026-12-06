@@ -2,7 +2,7 @@
 // Jede Aktion wird hier gesichert, bevor irgendetwas anderes geschieht – iOS beendet Home-Bildschirm-Apps
 // ohne Vorwarnung. Die Sicht kommt immer vom Server; das Gerät schreibt sie nie selbst um.
 import type { Action } from '../../shared/actions.ts';
-import type { HouseView, Slot } from '../../shared/model.ts';
+import type { CouponView, HouseView, PastChapterView, Slot } from '../../shared/model.ts';
 import type { PuzzleKind } from '../../shared/puzzles/kinds.ts';
 
 /** Was dieses Gerät als Mitspieler ausweist. Das Token ist geheim. */
@@ -36,6 +36,24 @@ export interface Settings {
 }
 
 export const DEFAULT_SETTINGS: Settings = { push: false, sound: true, music: true, introSeen: [], draft: null };
+
+/** Die Sicht, wie eine frühere Version der App sie gespeichert hat: ohne Kapitelliste, Gutscheine ohne Kapitel. */
+export type CachedView = Omit<HouseView, 'past' | 'coupons'> & {
+  past?: PastChapterView[];
+  coupons: (Omit<CouponView, 'chapter'> & { chapter?: number })[];
+};
+
+/**
+ * Bringt eine gespeicherte Sicht auf die heutige Form: Bisher gab es nur das eine laufende Kapitel, also keine
+ * abgeschlossenen, und jeder Gutschein gehört zu ihm. Eine Sicht, die schon passt, bleibt wie sie ist.
+ */
+export function upgradeCachedView(view: CachedView): HouseView {
+  return {
+    ...view,
+    past: view.past ?? [],
+    coupons: view.coupons.map((coupon) => ({ ...coupon, chapter: coupon.chapter ?? view.chapter })),
+  };
+}
 
 export interface Stored {
   device: DeviceRecord | null;
@@ -98,7 +116,7 @@ export async function openStore(name = 'paartrip', factory: IDBFactory = indexed
         result(kv.get('settings') as IDBRequest<Partial<Settings> | undefined>),
         result(tx.objectStore(QUEUE).getAll() as IDBRequest<Action[]>),
       ]);
-      return { device: device ?? null, view: view ?? null, queue, settings: { ...DEFAULT_SETTINGS, ...settings } };
+      return { device: device ?? null, view: view ? upgradeCachedView(view as CachedView) : null, queue, settings: { ...DEFAULT_SETTINGS, ...settings } };
     },
 
     async enter(device, view) {

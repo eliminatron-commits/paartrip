@@ -4,8 +4,11 @@
   import type { Chapter } from '../../../shared/content-schema.ts';
   import { type HouseView, otherSlot } from '../../../shared/model.ts';
   import InviteCode from '../../components/InviteCode.svelte';
-  import { type Move, nextMilestone } from '../../lib/house.ts';
+  import { content } from '../../lib/content.ts';
+  import { type Move, nextMilestone, pastChapters } from '../../lib/house.ts';
+  import { ui } from '../../lib/ui.svelte.ts';
   import House from './House.svelte';
+  import Lanterns from './Lanterns.svelte';
   import MoveCard from './MoveCard.svelte';
 
   let { view, chapter, move }: { view: HouseView; chapter: Chapter; move: Move | null } = $props();
@@ -14,16 +17,7 @@
   const partner = $derived(view.players[otherSlot(view.you)]);
   const done = $derived(view.done.length);
   const upcoming = $derived(nextMilestone(view, chapter));
-
-  /** Breite der Laternen-Zeichnung; die Schnur hängt in der Mitte am tiefsten. */
-  const STRING = 360;
-  const sag = (x: number) => 4 + 28 * (x / STRING) * (1 - x / STRING);
-  const lanterns = $derived(
-    chapter.milestones.map((milestone, index, all) => {
-      const x = (STRING * (index + 0.5)) / all.length;
-      return { milestone, x, y: sag(x), lit: done >= milestone };
-    }),
-  );
+  const past = $derived(pastChapters(view, content));
 </script>
 
 <div class="home">
@@ -39,26 +33,20 @@
           <p class="note" data-testid="progress">
             {done === 0 ? 'No tasks done yet' : `${done} ${done === 1 ? 'task' : 'tasks'} done together`}{#if upcoming !== null}&nbsp;· next gift at {upcoming}{/if}
           </p>
-          <svg class="lanterns" viewBox="0 0 {STRING} 50" aria-hidden="true">
-            <defs>
-              <radialGradient id="ui-lantern-glow">
-                <stop offset="0" stop-color="var(--lantern)" stop-opacity="0.6" />
-                <stop offset="1" stop-color="var(--lantern)" stop-opacity="0" />
-              </radialGradient>
-            </defs>
-            <path class="string" d="M0 4Q{STRING / 2} 32 {STRING} 4" />
-            {#each lanterns as { milestone, x, y, lit } (milestone)}
-              <g class="lantern" class:lit transform="translate({x} {y})">
-                {#if lit}<circle class="glow" cy="19" r="26" />{/if}
-                <path class="hanger" d="M0 0v5" />
-                <rect class="cap" x="-5" y="4.500" width="10" height="3" rx="1" />
-                <ellipse class="body" cy="19" rx="12" ry="12.500" />
-                <path class="rib" d="M-6 8.500q-5 10.500 0 21M6 8.500q5 10.500 0 21" />
-                <rect class="cap" x="-4" y="30.500" width="8" height="2.500" rx="1" />
-                <text y="23.300" text-anchor="middle">{milestone}</text>
-              </g>
-            {/each}
-          </svg>
+          <Lanterns milestones={chapter.milestones} lit={(milestone) => done >= milestone} />
+          {#if past.length > 0}
+            <!-- Erst wenn ein Kapitel abgeschlossen ist, gibt es hier etwas zu besuchen. -->
+            <ul class="past">
+              {#each past as { record, chapter: earlier } (record.number)}
+                <li>
+                  <button type="button" class="plain visit" data-testid="past-chapter" onclick={() => (ui.pastChapter = record.number)}>
+                    <span class="visit-title">{earlier.title}</span>
+                    <span class="visit-sub">{earlier.kind === 'house' ? 'Our old home' : 'Our trip together'}</span>
+                  </button>
+                </li>
+              {/each}
+            </ul>
+          {/if}
         </section>
         {#if move}
           <MoveCard {view} {chapter} {move} />
@@ -68,7 +56,7 @@
       {/if}
     </div>
   </div>
-  <House {view} {chapter} />
+  <House built={view} {chapter} players={view.players} />
 </div>
 
 <style>
@@ -119,66 +107,35 @@
     color: var(--lantern);
   }
 
-  /* Die Meilensteine als Laternen an einer Schnur: erreicht = sie leuchtet. */
-  .lanterns {
-    display: block;
-    width: 100%;
-    margin-top: 6px;
-    overflow: visible;
+  /* Abgeschlossene Kapitel: ein ruhiger Knopf je Kapitel unter den Laternen. */
+  .past {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 12px 0 0;
+    padding: 0;
+    list-style: none;
   }
 
-  .string,
-  .hanger {
-    fill: none;
-    stroke: var(--cream-deep);
-    stroke-width: 1;
-    opacity: 0.7;
+  .visit {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 6px 16px;
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--cream) 12%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cream) 35%, transparent);
+    color: var(--cream);
+    line-height: 1.25;
   }
 
-  .cap {
-    fill: var(--cream-deep);
-    opacity: 0.75;
+  .visit-title {
+    font-weight: 700;
   }
 
-  .body {
-    fill: color-mix(in srgb, var(--cream) 10%, transparent);
-    stroke: var(--cream-deep);
-    stroke-width: 1.2;
-  }
-
-  .rib {
-    fill: none;
-    stroke: var(--cream-deep);
-    stroke-width: 0.7;
-    opacity: 0.4;
-  }
-
-  .lantern text {
-    fill: var(--cream-deep);
-    font-size: 11.5px;
-    font-weight: 800;
-  }
-
-  .glow {
-    fill: url(#ui-lantern-glow);
-  }
-
-  .lit .body {
-    fill: var(--lantern);
-    stroke: var(--cream);
-  }
-
-  .lit .cap {
-    fill: var(--terracotta-soft);
-    opacity: 1;
-  }
-
-  .lit .rib {
-    stroke: var(--terracotta);
-    opacity: 0.35;
-  }
-
-  .lit text {
-    fill: var(--ink);
+  .visit-sub {
+    color: var(--cream-deep);
+    font-size: 0.85rem;
   }
 </style>

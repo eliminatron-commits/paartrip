@@ -4,8 +4,9 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import withNext from '../../generated-next/content-rules.json';
 import type { PushPayload, SyncResponse } from '../../shared/api.ts';
 import type { RulesContent } from '../../shared/content-schema.ts';
-import { type HouseView, otherSlot, type Slot } from '../../shared/model.ts';
-import { activeTurn, moveSpotsFor, placeSpotsFor, unplacedDeco } from '../../shared/rules.ts';
+import { type HouseState, type HouseView, otherSlot, type Slot } from '../../shared/model.ts';
+import { finishingSteps } from '../../shared/autoplay.ts';
+import { activeTurn, advance, hasActed, moveSpotsFor, placeSpotsFor, unplacedDeco } from '../../shared/rules.ts';
 import { nextDay } from '../../shared/time.ts';
 import { action, call, noon, ORIGIN, type Pair, pair, playTask, type Reply, sync } from './client.ts';
 import { type LocalApi, NEXT_CONFIG, startLocalApi } from './local-api.ts';
@@ -16,6 +17,17 @@ const [ONE_CH, TWO_CH] = TWO.chapters as [RulesContent['chapters'][number], Rule
 /** Winter: Kapitel 1 und der Wechsel liegen ganz vor der Zeitumstellung (berlin() rechnet mit +01:00). */
 const START = '2027-01-04';
 const berlin = (day: string, time: string) => new Date(`${day}T${time}+01:00`).toISOString();
+
+/**
+ * Die Speicherschicht des Workers direkt (wie in relink.test.ts): Ihre Typen gelten nur unter worker/tsconfig.json,
+ * deshalb ohne statischen Import, mit dem nötigen Ausschnitt.
+ */
+interface HouseStore {
+  loadHouse(db: unknown, id: string): Promise<{ id: string; code: string; rev: string; state: HouseState } | null>;
+  saveHouse(db: unknown, house: { id: string; code: string; rev: string; state: HouseState }, next: HouseState, slot: Slot, seen: unknown[], now: string): Promise<boolean>;
+}
+const STORE_MODULE = '../src/store.ts';
+const { loadHouse, saveHouse } = (await import(STORE_MODULE)) as HouseStore;
 
 let api: LocalApi;
 let service: FakePushService;
@@ -124,15 +136,47 @@ describe('Kapitelwechsel über die Schnittstelle', () => {
     expect(late.json.view.chapter).toBe(2);
   }, 60_000);
 
-  it('zwei gleichzeitige Abgleiche am Wechseltag ergeben genau einen Wechsel', async () => {
+  it('zwei gleichzeitige Abgleiche am Wechseltag: beide sind in Kapitel 2, es gibt genau einen Wechsel, der Schritt des einen bleibt', async () => {
     const players = await pair(api, undefined, noon(START));
     const last = await finishChapter(players, START);
     const tomorrow = noon(nextDay(last));
-    const replies = await Promise.all([sync(api, players.a.token, [], tomorrow), sync(api, players.b.token, [], tomorrow)]);
-    for (const reply of replies) expect(reply.json.view.chapter).toBe(2);
+    // Der eine tut gleich den ersten Schritt an der ersten Aufgabe von Kapitel 2 (der Worker wechselt vor den Aktionen),
+    // der andere gleichzeitig nur einen leeren Abgleich. Ob sich die beiden Anfragen dabei wirklich verschränken,
+    // lässt sich über HTTP nicht erzwingen – den Schreibschutz selbst belegt der nächste Test an der Speicherschicht.
+    const step = finishingSteps(TWO_CH.taskOrder[0]!, TWO_CH)[0]!;
+    const quiet = otherSlot(step.slot);
+    const [stepped, idle] = await Promise.all([
+      sync(api, players[step.slot].token, [action(step.action)], tomorrow),
+      sync(api, players[quiet].token, [], tomorrow),
+    ]);
+    expect(stepped.json.results.map((r) => r.outcome), stepped.text.slice(0, 300)).toEqual(['applied']);
+    for (const reply of [stepped, idle]) expect(reply.json.view.chapter).toBe(2);
     const view = (await sync(api, players.a.token, [], tomorrow)).json.view;
     expect(view.past).toHaveLength(1);
-    expect(view.task?.taskId).toBe(TWO_CH.tasks[0]!.id);
+    expect(view.task?.taskId).toBe(TWO_CH.taskOrder[0]);
+    // Im gespeicherten Stand (die Sicht filtert den Fortschritt je Spieler) hat der eine seinen Schritt getan.
+    const stored = await loadHouse(await api.db(), players.a.view.houseId);
+    expect(stored!.state.task!.taskId).toBe(TWO_CH.taskOrder[0]);
+    expect(hasActed(stored!.state.task!.progress, step.slot)).toBe(true);
+  }, 60_000);
+
+  it('ein Schreiber mit veraltetem Stand kann den Wechsel nicht zurückdrehen (Schreibschutz über rev)', async () => {
+    // Zwei HTTP-Anfragen verschränken sich im Test nicht verlässlich; deshalb direkt an der Speicherschicht:
+    // Beide lesen Kapitel 1, der erste schreibt den Wechsel, der zweite will danach seinen alten Stand schreiben.
+    const players = await pair(api, undefined, noon(START));
+    const last = await finishChapter(players, START);
+    const tomorrow = noon(nextDay(last));
+    const db = await api.db();
+    const houseId = players.a.view.houseId;
+    const [first, second] = [await loadHouse(db, houseId), await loadHouse(db, houseId)];
+    expect(first!.rev).toBe(second!.rev);
+    const switched = advance(first!.state, { content: TWO, now: tomorrow });
+    expect(switched.chapter).toBe(2);
+    expect(await saveHouse(db, first!, switched, 'a', [], tomorrow)).toBe(true);
+    expect(await saveHouse(db, second!, second!.state, 'b', [], tomorrow)).toBe(false);
+    const stored = await loadHouse(db, houseId);
+    expect(stored!.state.chapter).toBe(2);
+    expect(stored!.state.past).toHaveLength(1);
   }, 60_000);
 
   it('der Morgen-Lauf wechselt das Kapitel, und beide bekommen "neue Aufgabe"', async () => {

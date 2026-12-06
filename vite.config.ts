@@ -1,5 +1,6 @@
 import { execSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 import { VitePWA } from 'vite-plugin-pwa';
 import { loadEnv, type Plugin } from 'vite';
@@ -37,10 +38,35 @@ function startupImages(): Plugin {
   };
 }
 
+/**
+ * NUR FÜR DEN E2E-TEST DES KAPITELWECHSELS (PAARTRIP_CONTENT=next, gesetzt von e2e/build-versions.ts): Die App liest
+ * dann statt generated/ das Bündel aus generated-next/ (npm run content:next, mit Testkapitel). Der Verweis steht
+ * nur hier, in keiner Quelldatei der App; ohne die Umgebungsvariable gibt es dieses Plugin nicht.
+ */
+function testContent(): Plugin {
+  const swap = new Map(['content.json', 'content-rules.json'].map((file) => [resolve('generated', file), resolve('generated-next', file)]));
+  return {
+    name: 'paartrip-test-content',
+    enforce: 'pre',
+    async resolveId(source, importer, options) {
+      if (!importer || !/generated\/content(-rules)?\.json$/.test(source)) return null;
+      const resolved = await this.resolve(source, importer, { ...options, skipSelf: true });
+      const target = resolved && swap.get(resolve(resolved.id));
+      return target ?? null;
+    },
+  };
+}
+
 export default defineConfig(({ command, mode }) => {
+  const env = loadEnv(mode, process.cwd(), 'VITE_');
   // Ohne Adresse des Workers wäre ein veröffentlichter Build nutzlos – lieber gar nicht bauen.
-  if (command === 'build' && !loadEnv(mode, process.cwd(), 'VITE_').VITE_API_URL) {
+  if (command === 'build' && !env.VITE_API_URL) {
     throw new Error('VITE_API_URL fehlt: Adresse des Workers in .env.production eintragen oder als Umgebungsvariable setzen.');
+  }
+  // Ein Build mit Testkapitel darf nie veröffentlicht werden: Er spricht nur mit einem Worker auf diesem Rechner.
+  const nextContent = process.env.PAARTRIP_CONTENT === 'next';
+  if (nextContent && !/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\/?$/.test(env.VITE_API_URL ?? '')) {
+    throw new Error('PAARTRIP_CONTENT=next (Testkapitel) braucht VITE_API_URL auf localhost – so ein Build gehört nie auf einen Server.');
   }
   return {
     base: BASE,
@@ -51,6 +77,7 @@ export default defineConfig(({ command, mode }) => {
       __COMMIT__: JSON.stringify(commit()),
     },
     plugins: [
+      ...(nextContent ? [testContent()] : []),
       svelte(),
       startupImages(),
       // In Vitest wird kein Service Worker gebaut.

@@ -2,12 +2,12 @@ import { describe, expect, it } from 'vitest';
 import generated from '../../generated/content.json';
 import type { Action, ActionBody } from '../../shared/actions.ts';
 import type { Content } from '../../shared/content-schema.ts';
-import { type HouseState, type HouseView, otherSlot, type Slot } from '../../shared/model.ts';
+import { type CouponView, type HouseState, type HouseView, otherSlot, type PastChapterView, type Slot } from '../../shared/model.ts';
 import { stepsToFinish } from '../../shared/autoplay.ts';
 import { advance, applyAction, completeTask, createHouse, freeSpotsFor, joinHouse, type RuleContext } from '../../shared/rules.ts';
 import { nextDay } from '../../shared/time.ts';
 import { deriveView } from '../../shared/view.ts';
-import { awaitsMyConfirm, canDeposit, chapterFor, gifts, memories, myTurn, nextMilestone, nextMove, openMoves, redeemSent, sceneFor, unseenMilestone } from './house.ts';
+import { awaitsMyConfirm, canDeposit, chapterFor, gifts, memories, myTurn, nextMilestone, nextMove, openMoves, pastChapters, redeemSent, sceneFor, unseenMilestone, unwrappedAt } from './house.ts';
 
 // Die Sichten entstehen wie im Betrieb: Regeln anwenden, dann für einen Spieler ableiten.
 const content = generated as unknown as Content;
@@ -221,5 +221,64 @@ describe('Kapitel der Sicht', () => {
   it('findet das Kapitel der Sicht in den Inhalten; ein unbekanntes gibt es nicht', () => {
     expect(chapterFor(viewOf(paired(), 'a'), content)?.number).toBe(chapter.number);
     expect(chapterFor({ chapter: 99999 }, content)).toBeNull();
+  });
+});
+
+describe('abgeschlossene Kapitel', () => {
+  const view = (): HouseView => viewOf(complete(paired(), 3), 'a');
+  const record = (number: number, patch: Partial<PastChapterView> = {}): PastChapterView => ({
+    number,
+    startedAt: '2026-11-11T10:00:00.000Z',
+    endedAt: '2027-01-04T10:00:00.000Z',
+    done: [],
+    placements: [],
+    milestones: [],
+    ...patch,
+  });
+  const coupon = (id: string, chapterNumber: number, milestone: number, patch: Partial<CouponView> = {}): CouponView => ({
+    id,
+    kind: 'fixed',
+    chapter: chapterNumber,
+    from: 'a',
+    to: 'b',
+    milestone,
+    state: 'unlocked',
+    redeemRequestedAt: null,
+    redeemedAt: null,
+    text: id,
+    ...patch,
+  });
+
+  it('pastChapters verbindet jeden Eintrag mit seinem Kapitel und lässt Unbekanntes aus', () => {
+    expect(pastChapters({ past: [] }, content)).toEqual([]);
+    const entries = pastChapters({ past: [record(chapter.number), record(99999)] }, content);
+    expect(entries).toHaveLength(1);
+    expect(entries[0]!.record.number).toBe(chapter.number);
+    expect(entries[0]!.chapter).toBe(chapter);
+  });
+
+  it('Erinnerungsstücke lassen sich auch aus dem Eintrag eines abgeschlossenen Kapitels ableiten', () => {
+    const index = chapter.tasks.findIndex((t) => t.type === 'knowme');
+    const state = complete(paired(), index + 1);
+    const now = viewOf(state, 'a');
+    const asPast = record(chapter.number, { done: now.done });
+    expect(memories(asPast, chapter)).toEqual(memories(now, chapter));
+    expect(memories(asPast, chapter)).toHaveLength(1);
+  });
+
+  it('unwrappedAt nennt nur die offenen Gutscheine dieses Kapitels an diesem Meilenstein', () => {
+    const v: HouseView = {
+      ...view(),
+      coupons: [coupon('old-5', 1, 5), coupon('new-5', 2, 5), coupon('new-5-veiled', 2, 5, { state: 'veiled', text: null }), coupon('new-5-done', 2, 5, { state: 'redeemed' }), coupon('new-10', 2, 10)],
+    };
+    expect(unwrappedAt(v, { number: 2 }, 5).map((c) => c.id)).toEqual(['new-5', 'new-5-done']);
+    expect(unwrappedAt(v, { number: 1 }, 5).map((c) => c.id)).toEqual(['old-5']);
+    expect(unwrappedAt(v, { number: 2 }, 15)).toEqual([]);
+  });
+
+  it('Geschenke stehen nach Kapitel, dann nach Meilenstein – frühere Kapitel zuerst', () => {
+    const v: HouseView = { ...view(), you: 'b', coupons: [coupon('c2-5', 2, 5), coupon('c1-15', 1, 15), coupon('c2-10', 2, 10), coupon('c1-5', 1, 5)] };
+    expect(gifts(v).forMe.map((c) => c.id)).toEqual(['c1-5', 'c1-15', 'c2-5', 'c2-10']);
+    expect(gifts({ ...v, you: 'a' }).fromMe.map((c) => c.id)).toEqual(['c1-5', 'c1-15', 'c2-5', 'c2-10']);
   });
 });

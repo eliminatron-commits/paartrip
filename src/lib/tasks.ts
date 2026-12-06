@@ -2,7 +2,7 @@
 // auf diesen Spieler wartet und welche beantworteten Fragen aufgedeckt zu zeigen sind. Reine Funktionen ohne
 // Svelte. Wartende eigene Aktionen (`queued`) dienen nur dazu, schon Abgeschicktes nicht noch einmal anzubieten.
 import type { Action } from '../../shared/actions.ts';
-import type { Chapter, Task } from '../../shared/content-schema.ts';
+import type { Chapter, Content, Task } from '../../shared/content-schema.ts';
 import { type ActiveTaskView, type HouseView, otherSlot, type Slot } from '../../shared/model.ts';
 import { receiversOf } from '../../shared/rules.ts';
 import { answerText } from './house.ts';
@@ -78,15 +78,23 @@ export interface Reveal {
  * Was "Today" aufgedeckt zeigt: die zuletzt erledigte Aufgabe, wenn sie eine Frage war – sie bleibt stehen,
  * bis die nächste Aufgabe erledigt ist, damit beide das Ergebnis sehen, auch wer erst am nächsten Tag
  * wiederkommt – und jede ältere Frage, bei der meine Entscheidung noch aussteht.
+ *
+ * Das gilt über Kapitelgrenzen hinweg: Am Anfang eines neuen Kapitels ist `view.done` leer, die zuletzt erledigte
+ * Aufgabe ist dann die letzte des jüngsten abgeschlossenen Kapitels. Auch dort offene Entscheidungen (der Server
+ * nimmt `knowme.judge` für frühere Kapitel an) bleiben stehen. Die Aufgaben schlägt `content` über alle Kapitel nach;
+ * ohne Angabe kennt die Funktion nur `chapter`.
  */
-export function reveals(view: HouseView, chapter: Chapter, queued: Action[]): Reveal[] {
+export function reveals(view: HouseView, chapter: Chapter, queued: Action[], content: Pick<Content, 'chapters'> = { chapters: [chapter] }): Reveal[] {
   const you = view.you;
   const other = otherSlot(you);
   const result: Reveal[] = [];
-  view.done.forEach((done, index) => {
+  const specs = new Map(content.chapters.flatMap((c) => c.tasks.map((t) => [t.id, t] as const)));
+  // Alle erledigten Aufgaben in der Reihenfolge, in der sie erledigt wurden; `n` zählt je Kapitel.
+  const timeline = [...view.past, view].flatMap((record) => record.done.map((done, index) => ({ done, n: index + 1 })));
+  timeline.forEach(({ done, n }, position) => {
     const progress = done.progress;
     if (progress.type !== 'knowme') return;
-    const spec = chapter.tasks.find((t) => t.id === done.taskId);
+    const spec = specs.get(done.taskId);
     const mine = progress.submissions[you];
     const theirs = progress.submissions[other];
     if (!spec || spec.type !== 'knowme' || !mine || !theirs) return;
@@ -96,12 +104,12 @@ export function reveals(view: HouseView, chapter: Chapter, queued: Action[]): Re
     // Eine Sicht, die das Gerät noch von einer früheren Version gespeichert hat, kennt `judged` nicht.
     const judged: Slot[] = progress.judged ?? [];
     const myVerdict = !free ? 'none' : judged.includes(you) ? 'done' : sent ? 'sent' : 'open';
-    const latest = index === view.done.length - 1;
+    const latest = position === timeline.length - 1;
     if (!latest && myVerdict !== 'open' && myVerdict !== 'sent') return;
 
     result.push({
       taskId: done.taskId,
-      n: index + 1,
+      n,
       question: spec.question,
       mine: { answer: answerText(spec, mine.own), theirGuess: answerText(spec, theirs.guess) },
       theirs: { answer: answerText(spec, theirs.own), myGuess: answerText(spec, mine.guess) },
@@ -116,6 +124,6 @@ export function reveals(view: HouseView, chapter: Chapter, queued: Action[]): Re
 }
 
 /** Wartet auf "Today" etwas auf diesen Spieler? */
-export function todayWaits(view: HouseView, chapter: Chapter, queued: Action[]): boolean {
-  return myStepOpen(today(view, chapter), view.you, queued) || reveals(view, chapter, queued).some((r) => r.myVerdict === 'open');
+export function todayWaits(view: HouseView, chapter: Chapter, queued: Action[], content?: Pick<Content, 'chapters'>): boolean {
+  return myStepOpen(today(view, chapter), view.you, queued) || reveals(view, chapter, queued, content).some((r) => r.myVerdict === 'open');
 }

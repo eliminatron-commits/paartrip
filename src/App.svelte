@@ -7,7 +7,7 @@
   import TopBar from './components/TopBar.svelte';
   import UpdateBanner from './components/UpdateBanner.svelte';
   import { content } from './lib/content.ts';
-  import { awaitsMyConfirm, chapterFor, myTurn, nextMove, openMoves, unseenMilestone } from './lib/house.ts';
+  import { awaitsMyConfirm, chapterFor, myTurn, nextMove, openMoves, pastChapters, unseenMilestone } from './lib/house.ts';
   import { session } from './lib/session.svelte.ts';
   import { todayWaits } from './lib/tasks.ts';
   import { arrive } from './lib/motion.ts';
@@ -15,6 +15,7 @@
   import { ui } from './lib/ui.svelte.ts';
   import GiftsScreen from './screens/gifts/GiftsScreen.svelte';
   import HomeScreen from './screens/home/HomeScreen.svelte';
+  import PastChapterScreen from './screens/home/PastChapterScreen.svelte';
   import MilestoneScene from './screens/milestone/MilestoneScene.svelte';
   import SettingsScreen from './screens/settings/SettingsScreen.svelte';
   import TodayScreen from './screens/today/TodayScreen.svelte';
@@ -28,8 +29,20 @@
   const milestone = $derived(view ? unseenMilestone(view, session.queued) : null);
   const waiting = $derived({
     home: myTurn(moves),
-    today: view && chapter ? todayWaits(view, chapter, session.queued) : false,
+    today: view && chapter ? todayWaits(view, chapter, session.queued, content) : false,
     gifts: view ? view.coupons.some((c) => awaitsMyConfirm(c, view.you)) : false,
+  });
+
+  /** Das abgeschlossene Kapitel, dessen Haus Home gerade zeigt – falls es dieses Bündel kennt. */
+  const visiting = $derived(view && ui.pastChapter !== null ? (pastChapters(view, content).find((p) => p.record.number === ui.pastChapter) ?? null) : null);
+
+  // Mit einem neuen Kapitel gilt, was ein Stück im alten Haus suchte, nicht mehr. Die Nummer ist ein Wert, kein Objekt:
+  // Der Effekt läuft nur beim Wechsel, nicht bei jedem Abgleich.
+  const chapterNumber = $derived(view?.chapter ?? null);
+  $effect(() => {
+    void chapterNumber;
+    ui.placing = null;
+    ui.pastChapter = null;
   });
 
   // Die Musik folgt dem Bildschirm: bei den Aufgaben ein anderes Lied als im Haus.
@@ -42,6 +55,7 @@
   $effect(() => {
     void ui.tab;
     void ui.settings;
+    void ui.pastChapter;
     main?.scrollTo(0, 0);
   });
 </script>
@@ -52,7 +66,7 @@
 
   <main bind:this={main}>
     <!-- Beim Wechsel des Bildschirms blendet der neue weich auf. -->
-    {#key ui.settings ? 'settings' : ui.tab}
+    {#key ui.settings ? 'settings' : ui.tab === 'home' && visiting ? `past-${visiting.record.number}` : ui.tab}
       <div class="screen" in:arrive>
         {#if ui.settings}
           <SettingsScreen />
@@ -63,7 +77,9 @@
           </div>
           <div class="page"><Pairing /></div>
         {:else if view && chapter}
-          {#if ui.tab === 'home'}
+          {#if ui.tab === 'home' && visiting}
+            <PastChapterScreen {view} entry={visiting} />
+          {:else if ui.tab === 'home'}
             <HomeScreen {view} {chapter} {move} />
           {:else if ui.tab === 'today'}
             <TodayScreen {view} {chapter} {move} />

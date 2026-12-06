@@ -130,7 +130,7 @@
           <button type="submit" disabled={text.trim().length === 0 || busy}>Wrap it up</button>
         </form>
       {:else}
-        <p data-testid="deposit-closed">Every gift of this chapter has been opened. New ones can be wrapped when the next chapter begins.</p>
+        <p data-testid="deposit-closed">Every gift of this chapter has been unwrapped.</p>
       {/if}
     </section>
   {/if}

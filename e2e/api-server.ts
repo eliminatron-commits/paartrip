@@ -1,19 +1,24 @@
-// Startet den Worker lokal auf einem festen Port: node e2e/api-server.ts <Port> <Adresse der App>
+// Startet den Worker lokal auf einem festen Port: node e2e/api-server.ts <Port> <Adresse der App> [next]
+// `next` startet den Worker mit dem Testkapitel (generated-next/, npm run content:next); ohne läuft der echte.
 // Fester Port, weil die Adresse des Workers beim Bauen in die App geschrieben wird; das Test-Geschirr
 // von Wrangler wählt seinen Port selbst, also leitet dieser kleine Server dorthin weiter.
 // Genutzt von den Zwei-Geräte-Tests (Playwright) und von `npm run dev:api`.
 import { readFileSync } from 'node:fs';
 import { createServer, request } from 'node:http';
+import type { ActionBody } from '../shared/actions.ts';
 import { stepsToFinish } from '../shared/autoplay.ts';
 import type { RulesContent } from '../shared/content-schema.ts';
-import type { HouseState } from '../shared/model.ts';
-import { advance, applyAction, chapterOf, type RuleContext } from '../shared/rules.ts';
-import { startLocalApi } from '../worker/test/local-api.ts';
+import type { HouseState, Slot } from '../shared/model.ts';
+import { activeTurn, advance, applyAction, chapterComplete, chapterOf, moveSpotsFor, placeSpotsFor, type RuleContext, unplacedDeco, upcomingTask } from '../shared/rules.ts';
+import { type StoredHouseState, upgradeState } from '../shared/stored-state.ts';
+import { NEXT_CONFIG, startLocalApi } from '../worker/test/local-api.ts';
 
 const port = Number(process.argv[2] ?? 8788);
 const origin = process.argv[3] ?? 'http://localhost:4173';
+const withTestChapter = process.argv[4] === 'next';
+const rulesFile = withTestChapter ? 'generated-next/content-rules.json' : 'generated/content-rules.json';
 
-const api = await startLocalApi({ origin });
+const api = await startLocalApi({ origin, ...(withTestChapter ? { config: NEXT_CONFIG } : {}) });
 const upstream = new URL(api.url);
 
 // ---------------------------------------------------------------- Hilfsrouten
@@ -27,14 +32,14 @@ interface Row {
 
 async function load(code: string): Promise<Row | null> {
   const row = await (await api.db()).prepare('SELECT id, state FROM houses WHERE code = ?').bind(code).first<{ id: string; state: string }>();
-  return row ? { id: row.id, state: JSON.parse(row.state) as HouseState } : null;
+  return row ? { id: row.id, state: upgradeState(JSON.parse(row.state) as StoredHouseState) } : null;
 }
 
 async function save(row: Row, state: HouseState): Promise<void> {
   await (await api.db()).prepare('UPDATE houses SET state = ?, rev = ? WHERE id = ?').bind(JSON.stringify(state), crypto.randomUUID(), row.id).run();
 }
 
-const rules = (): RuleContext => ({ content: JSON.parse(readFileSync('generated/content-rules.json', 'utf8')) as RulesContent, now: new Date().toISOString() });
+const rules = (): RuleContext => ({ content: JSON.parse(readFileSync(rulesFile, 'utf8')) as RulesContent, now: new Date().toISOString() });
 
 /** Lässt den Server ein Haus samt Geräten vergessen, so als wäre die Datenbank zurückgesetzt worden. */
 async function forgetHouse(code: string): Promise<boolean> {
@@ -125,13 +130,78 @@ async function openTask(code: string, params: URLSearchParams): Promise<boolean>
     if (state === finished) return false;
   }
   if (state.task.completedAt !== null) return false;
+  await save(row, seeAllMilestones(state, ctx));
+  return true;
+}
+
+/** Meilenstein-Szenen, die ein Spieler noch nicht gesehen hat, gelten für beide als gesehen. */
+function seeAllMilestones(state: HouseState, ctx: RuleContext): HouseState {
   for (const milestone of state.milestones) {
     for (const slot of ['a', 'b'] as const) {
       if (milestone.seenBy.includes(slot)) continue;
       state = applyAction(state, slot, { type: 'milestone.seen', milestone: milestone.at, id: crypto.randomUUID(), at: ctx.now }, ctx).state;
     }
   }
-  await save(row, state);
+  return state;
+}
+
+/** Wendet eine Aktion über die echten Regeln an und bricht ab, wenn sie abgelehnt wird. */
+function applyOrThrow(state: HouseState, slot: Slot, action: ActionBody, ctx: RuleContext): HouseState {
+  const applied = applyAction(state, slot, { ...action, id: crypto.randomUUID(), at: ctx.now }, ctx);
+  if (applied.result.outcome !== 'applied') throw new Error(`Aktion abgelehnt (${applied.result.reason}): ${JSON.stringify(action)}`);
+  return applied.state;
+}
+
+/**
+ * Spielt das laufende Kapitel zu Ende, über die echten Regeln: jede restliche Aufgabe (ohne Tage zu warten),
+ * jeder Bauzug, jedes Dekostück, jede Szene für beide. Der Kapitelwechsel selbst bleibt der Uhr überlassen –
+ * er kommt am Tag nach der letzten Aufgabe, beim nächsten Abgleich.
+ */
+function finishChapter(state: HouseState, ctx: RuleContext): HouseState {
+  const chapter = chapterOf(state, ctx.content);
+  const piece = (id: string) => {
+    const found = chapter.pieces.find((p) => p.id === id);
+    if (!found) throw new Error(`Stück ${id} fehlt in den Inhalten`);
+    return found;
+  };
+  // Jede Runde bringt einen Schritt weiter; die Grenze schützt nur vor einer Endlosschleife bei Regelfehlern.
+  for (let round = 0; !chapterComplete(state, chapter); round++) {
+    if (round > 1000) throw new Error('Kapitel lässt sich nicht beenden');
+    const turn = activeTurn(state);
+    const deco = unplacedDeco(state)[0];
+    if (turn) {
+      // Der Wählende nimmt das erste Stück des Angebots, das noch Platz hat; der andere stellt es auf.
+      const pieceId = turn.chosen ?? turn.offer.find((id) => placeSpotsFor(piece(id), state, chapter).length > 0);
+      if (!pieceId) throw new Error(`Bauzug ${turn.n}: nichts im Angebot hat Platz`);
+      if (turn.chosen === null) state = applyOrThrow(state, turn.chooser, { type: 'build.choose', turn: turn.n, pieceId }, ctx);
+      const spot = placeSpotsFor(piece(pieceId), state, chapter)[0];
+      if (!spot) throw new Error(`Bauzug ${turn.n}: kein Platz für ${pieceId}`);
+      state = applyOrThrow(state, turn.chooser === 'a' ? 'b' : 'a', { type: 'build.place', turn: turn.n, spotId: spot.id }, ctx);
+    } else if (deco) {
+      const spot = moveSpotsFor(piece(deco), state, chapter)[0];
+      if (!spot) throw new Error(`Dekostück ${deco}: kein Platz`);
+      state = applyOrThrow(state, 'a', { type: 'piece.move', pieceId: deco, spotId: spot.id }, ctx);
+    } else if (state.milestones.some((m) => !m.seenBy.includes('a') || !m.seenBy.includes('b'))) {
+      state = seeAllMilestones(state, ctx);
+    } else {
+      // Aufgabe: die laufende erledigen; ist sie schon erledigt, lässt die Tagesregel (als wäre ein Tag vergangen) die nächste erscheinen.
+      const finished = finish(state, ctx);
+      if (finished) state = finished;
+      else {
+        const moved = nextDay(state, ctx);
+        if (moved === state) throw new Error(`Kapitel steckt fest (nächste Aufgabe: ${upcomingTask(state, chapter)?.id ?? 'keine'})`);
+        state = moved;
+      }
+    }
+  }
+  return state;
+}
+
+/** Beendet das laufende Kapitel (siehe `finishChapter`). Gibt es nichts mehr zu tun, ändert sich nichts. */
+async function finishChapterRoute(code: string): Promise<boolean> {
+  const row = await load(code);
+  if (!row) return false;
+  await save(row, finishChapter(row.state, rules()));
   return true;
 }
 
@@ -141,6 +211,7 @@ const TEST_ROUTES: Record<string, (code: string, params: URLSearchParams) => Pro
   '/__test/next-task': nextTask,
   '/__test/finish-task': finishTask,
   '/__test/open-task': openTask,
+  '/__test/finish-chapter': finishChapterRoute,
 };
 
 createServer((req, res) => {
@@ -166,5 +237,5 @@ createServer((req, res) => {
   forward.on('error', () => res.writeHead(502).end());
   req.pipe(forward);
 }).listen(port, () => {
-  console.log(`Lokaler Worker auf http://localhost:${port} (nimmt Anfragen von ${origin} an)`);
+  console.log(`Lokaler Worker${withTestChapter ? ' mit Testkapitel' : ''} auf http://localhost:${port} (nimmt Anfragen von ${origin} an)`);
 });

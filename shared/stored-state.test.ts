@@ -3,7 +3,9 @@ import { describe, expect, it } from 'vitest';
 import generated from '../generated/content-rules.json';
 import type { RulesContent } from './content-schema.ts';
 import type { HouseState } from './model.ts';
-import { advance, createHouse, joinHouse, type RuleContext } from './rules.ts';
+import { stepsToFinish } from './autoplay.ts';
+import { advance, applyAction, createHouse, joinHouse, type RuleContext } from './rules.ts';
+import { nextDay } from './time.ts';
 import { type StoredHouseState, upgradeState } from './stored-state.ts';
 import { deriveView } from './view.ts';
 import before from './fixtures/house-before-phase7.json';
@@ -103,11 +105,28 @@ describe('Stand von vor Phase 7', () => {
     expect(upgradeState(JSON.parse(JSON.stringify(once)) as StoredHouseState)).toEqual(once);
   });
 
-  it('spielt danach weiter: Die nächste Aufgabe kommt wie vorher', () => {
+  it('spielt danach weiter: Die offene Aufgabe bleibt, nach ihr kommt die nächste wie vorher', () => {
     const state = upgradeState(stored());
-    const tomorrow = advance(state, { content, now: '2026-12-08T11:00:00.000Z' });
+    const chapter = content.chapters[0]!;
+    const ctx = (day: string) => ({ content, now: `${day}T11:00:00.000Z` });
+    // Am Tag danach ist die offene Aufgabe noch dieselbe – unverändert, nichts rückt vor.
+    const open = before.state.task!;
+    const tomorrow = advance(state, ctx(nextDay(open.availableOn)));
     expect(tomorrow.chapter).toBe(1);
     expect(tomorrow.done).toHaveLength(23);
+    expect(tomorrow.task).toEqual(open);
+    // Erledigt, und am nächsten Tag folgt die Aufgabe, die in taskOrder nach den 24 erledigten kommt.
+    let played = tomorrow;
+    for (const step of stepsToFinish(played.task, chapter)) {
+      const applied = applyAction(played, step.slot, { ...step.action, id: `upgrade-${step.slot}`, at: ctx(nextDay(open.availableOn)).now }, ctx(nextDay(open.availableOn)));
+      expect(applied.result.outcome).toBe('applied');
+      played = applied.state;
+    }
+    expect(played.done.map((d) => d.taskId)).toEqual([...before.state.done.map((d) => d.taskId), open.taskId]);
+    const next = advance(played, ctx(nextDay(nextDay(open.availableOn))));
+    const expected = chapter.taskOrder.find((id) => !played.done.some((d) => d.taskId === id));
+    expect(next.task).toMatchObject({ taskId: expected, completedAt: null });
+    expect(next.chapter).toBe(1);
   });
 });
 

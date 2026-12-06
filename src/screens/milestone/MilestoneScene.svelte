@@ -6,7 +6,7 @@
   import { type HouseView, otherSlot, type ReachedMilestone } from '../../../shared/model.ts';
   import PieceArt from '../../components/PieceArt.svelte';
   import { playSound } from '../../lib/audio.ts';
-  import { pieceMap, sceneFor } from '../../lib/house.ts';
+  import { pieceMap, sceneFor, unwrappedAt } from '../../lib/house.ts';
   import { dispatch } from '../../lib/session.svelte.ts';
   import { go, startPlacing } from '../../lib/ui.svelte.ts';
 
@@ -14,7 +14,7 @@
 
   const partner = $derived(view.players[otherSlot(view.you)]?.name ?? 'your partner');
   const scene = $derived(sceneFor(chapter, milestone.at));
-  const unwrapped = $derived(view.coupons.filter((c) => c.milestone === milestone.at && c.state !== 'veiled'));
+  const unwrapped = $derived(unwrappedAt(view, chapter, milestone.at));
   const forMe = $derived(unwrapped.filter((c) => c.to === view.you));
   const fromMe = $derived(unwrapped.filter((c) => c.from === view.you));
   const deco = $derived(milestone.decoPiece ? (pieceMap(chapter).get(milestone.decoPiece) ?? null) : null);

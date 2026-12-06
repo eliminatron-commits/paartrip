@@ -3,7 +3,7 @@
 // wartende eigene Aktionen (`queued`) dienen nur dazu, schon Abgeschicktes nicht noch einmal anzubieten.
 import type { Action } from '../../shared/actions.ts';
 import type { Chapter, Content, Piece, StoryScene, Task } from '../../shared/content-schema.ts';
-import { type BuildTurn, type CouponView, type HouseView, type KnowMeAnswer, otherSlot, type ReachedMilestone, type Slot } from '../../shared/model.ts';
+import { type BuildTurn, type CouponView, type HouseView, type KnowMeAnswer, otherSlot, type PastChapterView, type ReachedMilestone, type Slot } from '../../shared/model.ts';
 import { activeTurn, milestoneForDeposit, unplacedDeco } from '../../shared/rules.ts';
 
 export function chapterFor(view: Pick<HouseView, 'chapter'>, content: Content): Chapter | null {
@@ -12,6 +12,20 @@ export function chapterFor(view: Pick<HouseView, 'chapter'>, content: Content): 
 
 export function pieceMap(chapter: Chapter): Map<string, Piece> {
   return new Map(chapter.pieces.map((p) => [p.id, p]));
+}
+
+/** Ein abgeschlossenes Kapitel, das diese Version der App kennt: was damals erspielt wurde und sein Inhalt. */
+export interface PastEntry {
+  record: PastChapterView;
+  chapter: Chapter;
+}
+
+/** Die abgeschlossenen Kapitel, älteste zuerst. Ein Kapitel, das das Bündel nicht kennt, fehlt (statt eines Fehlers). */
+export function pastChapters(view: Pick<HouseView, 'past'>, content: Pick<Content, 'chapters'>): PastEntry[] {
+  return view.past.flatMap((record) => {
+    const chapter = content.chapters.find((c) => c.number === record.number);
+    return chapter ? [{ record, chapter }] : [];
+  });
 }
 
 // ---------------------------------------------------------------- Der nächste Schritt im Haus
@@ -87,8 +101,14 @@ export interface Gifts {
 }
 
 export function gifts(view: HouseView): Gifts {
-  const sorted = [...view.coupons].sort((x, y) => x.milestone - y.milestone);
+  // Gutscheine gelten für das ganze Haus: die früherer Kapitel zuerst.
+  const sorted = [...view.coupons].sort((x, y) => x.chapter - y.chapter || x.milestone - y.milestone);
   return { forMe: sorted.filter((c) => c.to === view.you), fromMe: sorted.filter((c) => c.from === view.you) };
+}
+
+/** Die Gutscheine dieses Kapitels, die an diesem Meilenstein offen liegen – Meilenstein 5 in Kapitel 2 ist nicht der aus Kapitel 1. */
+export function unwrappedAt(view: Pick<HouseView, 'coupons'>, chapter: Pick<Chapter, 'number'>, at: number): CouponView[] {
+  return view.coupons.filter((c) => c.chapter === chapter.number && c.milestone === at && c.state !== 'veiled');
 }
 
 /** Kann noch ein geheimer Gutschein hinterlegt werden? Nach dem letzten Meilenstein des Kapitels nicht mehr. */
@@ -123,9 +143,10 @@ export function answerText(task: Extract<Task, { type: 'knowme' }>, answer: Know
   return task.answer.kind === 'choice' ? (task.answer.options[answer.option] ?? '') : '';
 }
 
-export function memories(view: HouseView, chapter: Chapter): Memory[] {
+/** Die Erinnerungsstücke eines Kapitels: des laufenden (die Sicht) oder eines abgeschlossenen (sein Eintrag in `past`). */
+export function memories(record: Pick<HouseView, 'done'>, chapter: Chapter): Memory[] {
   const result: Memory[] = [];
-  view.done.forEach((done, index) => {
+  record.done.forEach((done, index) => {
     if (done.progress.type !== 'knowme') return;
     const task = chapter.tasks.find((t) => t.id === done.taskId);
     const { a, b } = done.progress.submissions;

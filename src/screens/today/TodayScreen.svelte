@@ -4,6 +4,7 @@
   // aufgedeckten Antworten der letzten Frage.
   import type { Chapter } from '../../../shared/content-schema.ts';
   import { type HouseView, otherSlot } from '../../../shared/model.ts';
+  import { content } from '../../lib/content.ts';
   import { type Move } from '../../lib/house.ts';
   import { session } from '../../lib/session.svelte.ts';
   import { reveals, today } from '../../lib/tasks.ts';
@@ -18,7 +19,7 @@
   const partner = $derived(view.players[otherSlot(view.you)]);
   const name = $derived(partner?.name ?? 'Your partner');
   const now = $derived(today(view, chapter));
-  const unveiled = $derived(reveals(view, chapter, session.queued));
+  const unveiled = $derived(reveals(view, chapter, session.queued, content));
   const total = $derived(chapter.tasks.length);
   const done = $derived(view.done.length);
 </script>

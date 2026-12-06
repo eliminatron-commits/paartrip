@@ -6,9 +6,9 @@
   import Sheet from '../../components/Sheet.svelte';
   import { memories, type Memory } from '../../lib/house.ts';
 
-  let { view, chapter }: { view: HouseView; chapter: Chapter } = $props();
+  let { done, chapter, players }: { done: HouseView['done']; chapter: Chapter; players: HouseView['players'] } = $props();
 
-  const notes = $derived(memories(view, chapter));
+  const notes = $derived(memories({ done }, chapter));
   let open = $state<Memory | null>(null);
 </script>
 
@@ -41,13 +41,13 @@
     <dl>
       {#each ['a', 'b'] as const as slot (slot)}
         <div>
-          <dt>{view.players[slot]?.name}</dt>
+          <dt>{players[slot]?.name}</dt>
           <dd>{open.answers[slot]}</dd>
         </div>
       {/each}
     </dl>
     {#each open.hearts as slot (slot)}
-      <p class="heart">{view.players[slot]?.name} guessed it right.</p>
+      <p class="heart">{players[slot]?.name} guessed it right.</p>
     {/each}
   </Sheet>
 {/if}

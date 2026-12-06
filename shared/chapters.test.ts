@@ -257,6 +257,10 @@ describe('Im neuen Kapitel', () => {
     const ctx: RuleContext = { content: TWO, now: noon(day) };
     // Ein (künstlich) noch verhüllter geheimer Gutschein aus Kapitel 1 an Meilenstein 5.
     const leftover: Coupon = { kind: 'secret', id: 'old-secret', chapter: 1, from: 'a', to: 'b', milestone: 5, state: 'veiled', redeemRequestedAt: null, redeemedAt: null, text: 'Old' };
+    // Nur dieser Gutschein, sonst keiner: Ohne Kapitelfilter wäre 5 belegt und 10 frei.
+    const alone: HouseState = { ...state, coupons: [leftover] };
+    expect(milestoneForDeposit(alone, chapterOf(alone, TWO))).toBe(5);
+    expect(must(alone, 'b', { type: 'coupon.deposit', text: 'Only one so far' }, ctx).coupons.at(-1)).toMatchObject({ chapter: 2, milestone: 5 });
     let s: HouseState = { ...state, coupons: [...state.coupons, leftover] };
     expect(milestoneForDeposit(s, chapterOf(s, TWO))).toBe(5);
     s = must(s, 'b', { type: 'coupon.deposit', text: 'For milestone five of the new chapter' }, ctx);
