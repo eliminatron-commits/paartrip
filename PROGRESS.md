@@ -44,7 +44,7 @@ Wiedereinstieg: diese Datei, `tests.json`, `git log`. Regeln und Architektur: `C
 - Im vollen Lauf überschritt er zweimal die üblichen 5 s, weil jede Testdatei ihren eigenen workerd startet und die neue Datei einen weiteren dazubringt.
 - Deshalb hat er jetzt eine eigene Grenze von 30 s; geprüft wird dasselbe wie vorher.
 
-**Nicht hochgeladen.** Beim Hochladen legt der Workflow die neue Tabelle per Migration an, bevor der Worker erneuert wird.
+**Hochgeladen** mit Zustimmung des Nutzers am 2026-12-06, live seit Commit `702ffb6`. Der Workflow war grün (Build samt Tests, Worker samt Migration `0002_relink.sql`, Pages). Die Live-Adresse liefert den neuen Stand, und `POST /relink` antwortet ohne Token mit 401. Auf den iPhones noch nicht ausprobiert.
 
 ## Erweiterung: Kapitel 2 „Campingbus-Reise“ – Plan (2026-12-06)
 
