@@ -14,7 +14,7 @@ Wiedereinstieg: diese Datei, `tests.json`, `git log`. Regeln und Architektur: `C
 - **Auf beiden iPhones installiert** (vom Nutzer gemeldet am 2026-11-11, Stand Phase 1). Seitdem erreicht jeder Push auf `main` zwei echte Geräte. Der Update-Ablauf nach einem echten Deploy (`7027c8e` → `50fb2a7`) hat laut Nutzer auf beiden iPhones funktioniert. Noch nicht auf dem Gerät bestätigt: Darstellung unter Uhr und Dynamic Island.
 - Phase 1 lief auf Fable 5.2 statt Opus 5.5. Ein Review durch `pruefer` fand nicht statt, weil die Subagenten erst nach dem Neustart geladen sind.
 - Commits tragen die anonyme GitHub-Adresse (lokale Git-Einstellung dieses Repos), damit die private E-Mail-Adresse nicht im öffentlichen Repo steht.
-- **Phase 7 – Kapitelwechsel | Opus 5.5 (hoch):** abgeschlossen am 2026-12-06, P7-01 bis P7-11 erfüllt. Noch nicht hochgeladen. Nächste Phase: 8 – Frageformate (Plan unten).
+- **Phase 7 – Kapitelwechsel | Opus 5.5 (hoch):** abgeschlossen am 2026-12-06, P7-01 bis P7-11 erfüllt. Live seit Commit `ea4be92`. Nächste Phase: 8 – Frageformate (Plan unten).
 
 ## Phase 7 – Kapitelwechsel: abgeschlossen am 2026-12-06
 
@@ -45,7 +45,7 @@ Wiedereinstieg: diese Datei, `tests.json`, `git log`. Regeln und Architektur: `C
   - „Genau ein Wechsel bei gleichzeitigen Abgleichen“ konnte über HTTP nicht scheitern, weil sich zwei Anfragen im Test nicht verschränken. Neu ist ein Test an der Speicherschicht: Ein Schreiber mit veraltetem Stand kann den Wechsel nicht zurückdrehen (Mutationsprobe am `rev`-Schutz). Den Schreibschutz belegte bis dahin kein Test direkt.
   - Der Altstand-Test prüft jetzt auch, welche Aufgabe als nächste kommt.
 
-**Hochladen:** sicher, solange `content/` nur Kapitel 1 enthält: Dann gibt es keinen Wechsel und keinen sichtbaren Unterschied, außer dass „…when the next chapter begins“ bei Gifts fehlt. Nur mit Zustimmung des Nutzers.
+**Hochgeladen** mit Zustimmung des Nutzers am 2026-12-06, live seit Commit `ea4be92`. Der Workflow war grün (Build samt aller Tests, Worker, Pages). Das Bündel der Live-Adresse trägt den Commit und enthält nichts aus dem Testkapitel. Der Worker antwortet; `/sync` ohne Token gibt 401. Solange `content/` nur Kapitel 1 enthält, gibt es keinen Wechsel und keinen sichtbaren Unterschied, außer dass „…when the next chapter begins“ bei Gifts fehlt.
 
 ## Vor Phase 7: Partner neu verbinden (2026-12-06)
 
