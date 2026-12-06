@@ -1,0 +1,861 @@
+{
+  "houseId": "fixture-house-0001",
+  "you": "b",
+  "players": {
+    "a": {
+      "name": "Mira",
+      "joinedAt": "2026-11-14T11:00:00.000Z"
+    },
+    "b": {
+      "name": "Tom",
+      "joinedAt": "2026-11-14T11:00:00.000Z"
+    }
+  },
+  "pairingCode": null,
+  "today": "2026-12-07",
+  "chapter": 1,
+  "task": {
+    "taskId": "spot-difference-2",
+    "availableOn": "2026-12-07",
+    "completedAt": null,
+    "progress": {
+      "type": "puzzle",
+      "solvedBy": null
+    }
+  },
+  "nextTaskOn": null,
+  "done": [
+    {
+      "taskId": "split-code-1",
+      "completedAt": "2026-11-14T11:00:00.000Z",
+      "progress": {
+        "type": "puzzle",
+        "solvedBy": "a"
+      }
+    },
+    {
+      "taskId": "knowme-sunday-morning",
+      "completedAt": "2026-11-15T11:00:00.000Z",
+      "progress": {
+        "type": "knowme",
+        "submissions": {
+          "a": {
+            "own": {
+              "kind": "choice",
+              "option": 0
+            },
+            "guess": {
+              "kind": "choice",
+              "option": 1
+            }
+          },
+          "b": {
+            "own": {
+              "kind": "choice",
+              "option": 1
+            },
+            "guess": {
+              "kind": "choice",
+              "option": 1
+            }
+          }
+        },
+        "hearts": [
+          "a"
+        ],
+        "judged": []
+      }
+    },
+    {
+      "taskId": "reallife-song",
+      "completedAt": "2026-11-16T11:00:00.000Z",
+      "progress": {
+        "type": "reallife",
+        "confirmedBy": [
+          "b"
+        ]
+      }
+    },
+    {
+      "taskId": "map-legend-1",
+      "completedAt": "2026-11-17T11:00:00.000Z",
+      "progress": {
+        "type": "puzzle",
+        "solvedBy": "b"
+      }
+    },
+    {
+      "taskId": "knowme-everyday-dish",
+      "completedAt": "2026-11-18T11:00:00.000Z",
+      "progress": {
+        "type": "knowme",
+        "submissions": {
+          "a": {
+            "own": {
+              "kind": "text",
+              "text": "Answer 1"
+            },
+            "guess": {
+              "kind": "text",
+              "text": "Answer 2"
+            }
+          },
+          "b": {
+            "own": {
+              "kind": "text",
+              "text": "Answer 2"
+            },
+            "guess": {
+              "kind": "text",
+              "text": "Answer 2"
+            }
+          }
+        },
+        "hearts": [],
+        "judged": []
+      }
+    },
+    {
+      "taskId": "describe-arrange-1",
+      "completedAt": "2026-11-19T11:00:00.000Z",
+      "progress": {
+        "type": "puzzle",
+        "solvedBy": "b"
+      }
+    },
+    {
+      "taskId": "reallife-window-view",
+      "completedAt": "2026-11-20T11:00:00.000Z",
+      "progress": {
+        "type": "reallife",
+        "confirmedBy": [
+          "a",
+          "b"
+        ]
+      }
+    },
+    {
+      "taskId": "knowme-evening-at-home",
+      "completedAt": "2026-11-21T11:00:00.000Z",
+      "progress": {
+        "type": "knowme",
+        "submissions": {
+          "a": {
+            "own": {
+              "kind": "choice",
+              "option": 0
+            },
+            "guess": {
+              "kind": "choice",
+              "option": 1
+            }
+          },
+          "b": {
+            "own": {
+              "kind": "choice",
+              "option": 1
+            },
+            "guess": {
+              "kind": "choice",
+              "option": 1
+            }
+          }
+        },
+        "hearts": [
+          "a"
+        ],
+        "judged": []
+      }
+    },
+    {
+      "taskId": "spot-difference-1",
+      "completedAt": "2026-11-22T11:00:00.000Z",
+      "progress": {
+        "type": "puzzle",
+        "solvedBy": "b"
+      }
+    },
+    {
+      "taskId": "reallife-three-good-things",
+      "completedAt": "2026-11-23T11:00:00.000Z",
+      "progress": {
+        "type": "reallife",
+        "confirmedBy": [
+          "a"
+        ]
+      }
+    },
+    {
+      "taskId": "knowme-hour-alone",
+      "completedAt": "2026-11-24T11:00:00.000Z",
+      "progress": {
+        "type": "knowme",
+        "submissions": {
+          "a": {
+            "own": {
+              "kind": "choice",
+              "option": 0
+            },
+            "guess": {
+              "kind": "choice",
+              "option": 1
+            }
+          },
+          "b": {
+            "own": {
+              "kind": "choice",
+              "option": 1
+            },
+            "guess": {
+              "kind": "choice",
+              "option": 1
+            }
+          }
+        },
+        "hearts": [
+          "a"
+        ],
+        "judged": []
+      }
+    },
+    {
+      "taskId": "sequence-1",
+      "completedAt": "2026-11-25T11:00:00.000Z",
+      "progress": {
+        "type": "puzzle",
+        "solvedBy": "a"
+      }
+    },
+    {
+      "taskId": "knowme-weekend-bag",
+      "completedAt": "2026-11-26T11:00:00.000Z",
+      "progress": {
+        "type": "knowme",
+        "submissions": {
+          "a": {
+            "own": {
+              "kind": "text",
+              "text": "Answer 1"
+            },
+            "guess": {
+              "kind": "text",
+              "text": "Answer 2"
+            }
+          },
+          "b": {
+            "own": {
+              "kind": "text",
+              "text": "Answer 2"
+            },
+            "guess": {
+              "kind": "text",
+              "text": "Answer 2"
+            }
+          }
+        },
+        "hearts": [],
+        "judged": []
+      }
+    },
+    {
+      "taskId": "blind-maze-1",
+      "completedAt": "2026-11-27T11:00:00.000Z",
+      "progress": {
+        "type": "puzzle",
+        "solvedBy": "a"
+      }
+    },
+    {
+      "taskId": "reallife-same-dish",
+      "completedAt": "2026-11-28T11:00:00.000Z",
+      "progress": {
+        "type": "reallife",
+        "confirmedBy": [
+          "a",
+          "b"
+        ]
+      }
+    },
+    {
+      "taskId": "split-code-2",
+      "completedAt": "2026-11-29T11:00:00.000Z",
+      "progress": {
+        "type": "puzzle",
+        "solvedBy": "b"
+      }
+    },
+    {
+      "taskId": "knowme-chore",
+      "completedAt": "2026-11-30T11:00:00.000Z",
+      "progress": {
+        "type": "knowme",
+        "submissions": {
+          "a": {
+            "own": {
+              "kind": "choice",
+              "option": 0
+            },
+            "guess": {
+              "kind": "choice",
+              "option": 1
+            }
+          },
+          "b": {
+            "own": {
+              "kind": "choice",
+              "option": 1
+            },
+            "guess": {
+              "kind": "choice",
+              "option": 1
+            }
+          }
+        },
+        "hearts": [
+          "a"
+        ],
+        "judged": []
+      }
+    },
+    {
+      "taskId": "map-legend-2",
+      "completedAt": "2026-12-01T11:00:00.000Z",
+      "progress": {
+        "type": "puzzle",
+        "solvedBy": "a"
+      }
+    },
+    {
+      "taskId": "reallife-little-note",
+      "completedAt": "2026-12-02T11:00:00.000Z",
+      "progress": {
+        "type": "reallife",
+        "confirmedBy": [
+          "b"
+        ]
+      }
+    },
+    {
+      "taskId": "knowme-childhood-food",
+      "completedAt": "2026-12-03T11:00:00.000Z",
+      "progress": {
+        "type": "knowme",
+        "submissions": {
+          "a": {
+            "own": {
+              "kind": "text",
+              "text": "Answer 1"
+            },
+            "guess": {
+              "kind": "text",
+              "text": "Answer 2"
+            }
+          },
+          "b": {
+            "own": {
+              "kind": "text",
+              "text": "Answer 2"
+            },
+            "guess": {
+              "kind": "text",
+              "text": "Answer 2"
+            }
+          }
+        },
+        "hearts": [],
+        "judged": []
+      }
+    },
+    {
+      "taskId": "describe-arrange-2",
+      "completedAt": "2026-12-04T11:00:00.000Z",
+      "progress": {
+        "type": "puzzle",
+        "solvedBy": "a"
+      }
+    },
+    {
+      "taskId": "knowme-rainy-day",
+      "completedAt": "2026-12-05T11:00:00.000Z",
+      "progress": {
+        "type": "knowme",
+        "submissions": {
+          "a": {
+            "own": {
+              "kind": "choice",
+              "option": 0
+            },
+            "guess": {
+              "kind": "choice",
+              "option": 1
+            }
+          },
+          "b": {
+            "own": {
+              "kind": "choice",
+              "option": 1
+            },
+            "guess": {
+              "kind": "choice",
+              "option": 1
+            }
+          }
+        },
+        "hearts": [
+          "a"
+        ],
+        "judged": []
+      }
+    },
+    {
+      "taskId": "reallife-old-photo",
+      "completedAt": "2026-12-06T11:00:00.000Z",
+      "progress": {
+        "type": "reallife",
+        "confirmedBy": [
+          "a",
+          "b"
+        ]
+      }
+    }
+  ],
+  "buildTurns": [
+    {
+      "n": 1,
+      "chooser": "a",
+      "offer": [
+        "pan-rail",
+        "climbing-roses",
+        "guitar"
+      ],
+      "chosen": "pan-rail",
+      "placedAt": "living-room-wall-1"
+    },
+    {
+      "n": 2,
+      "chooser": "b",
+      "offer": [
+        "grill",
+        "climbing-roses",
+        "string-lights"
+      ],
+      "chosen": "grill",
+      "placedAt": "garden-back-1"
+    },
+    {
+      "n": 3,
+      "chooser": "a",
+      "offer": [
+        "dining-table",
+        "ca-phe-phin",
+        "sofa"
+      ],
+      "chosen": "dining-table",
+      "placedAt": "living-room-floor-1"
+    },
+    {
+      "n": 4,
+      "chooser": "b",
+      "offer": [
+        "beer-mug",
+        "cookbooks",
+        "framed-picture"
+      ],
+      "chosen": "beer-mug",
+      "placedAt": "living-room-shelf-1"
+    },
+    {
+      "n": 5,
+      "chooser": "a",
+      "offer": [
+        "world-map",
+        "guitar",
+        "round-mirror"
+      ],
+      "chosen": "world-map",
+      "placedAt": "living-room-wall-2"
+    },
+    {
+      "n": 6,
+      "chooser": "b",
+      "offer": [
+        "hammock",
+        "flower-bed",
+        "kumquat-tree"
+      ],
+      "chosen": "hammock",
+      "placedAt": "garden-back-2"
+    },
+    {
+      "n": 7,
+      "chooser": "a",
+      "offer": [
+        "radio",
+        "garden-bench",
+        "rice-cooker"
+      ],
+      "chosen": "radio",
+      "placedAt": "living-room-shelf-2"
+    },
+    {
+      "n": 8,
+      "chooser": "b",
+      "offer": [
+        "herb-patch",
+        "framed-picture",
+        "bookshelf"
+      ],
+      "chosen": "herb-patch",
+      "placedAt": "garden-back-3"
+    },
+    {
+      "n": 9,
+      "chooser": "a",
+      "offer": [
+        "wind-chime",
+        "apple-tree",
+        "armchair"
+      ],
+      "chosen": "wind-chime",
+      "placedAt": "living-room-wall-3"
+    },
+    {
+      "n": 10,
+      "chooser": "b",
+      "offer": [
+        "kumquat-tree",
+        "string-lights",
+        "monstera"
+      ],
+      "chosen": "kumquat-tree",
+      "placedAt": "living-room-floor-2"
+    },
+    {
+      "n": 11,
+      "chooser": "a",
+      "offer": [
+        "lacquer-painting",
+        "pinboard",
+        "bread-basket"
+      ],
+      "chosen": "lacquer-painting",
+      "placedAt": "living-room-wall-4"
+    },
+    {
+      "n": 12,
+      "chooser": "b",
+      "offer": [
+        "guitar",
+        "string-lights",
+        "cuckoo-clock"
+      ],
+      "chosen": "guitar",
+      "placedAt": "kitchen-wall-1"
+    },
+    {
+      "n": 13,
+      "chooser": "a",
+      "offer": [
+        "armchair",
+        "little-stool",
+        "climbing-roses"
+      ],
+      "chosen": "armchair",
+      "placedAt": "living-room-floor-3"
+    },
+    {
+      "n": 14,
+      "chooser": "b",
+      "offer": [
+        "monstera",
+        "teapot",
+        "beer-table"
+      ],
+      "chosen": "monstera",
+      "placedAt": "living-room-floor-4"
+    },
+    {
+      "n": 15,
+      "chooser": "a",
+      "offer": [
+        "apple-tree",
+        "flower-bed",
+        "climbing-roses"
+      ],
+      "chosen": "apple-tree",
+      "placedAt": "garden-back-4"
+    },
+    {
+      "n": 16,
+      "chooser": "b",
+      "offer": [
+        "rice-cooker",
+        "lotus-pond",
+        "pinboard"
+      ],
+      "chosen": "rice-cooker",
+      "placedAt": "living-room-shelf-3"
+    },
+    {
+      "n": 17,
+      "chooser": "a",
+      "offer": [
+        "beer-table",
+        "cuckoo-clock",
+        "floor-lamp"
+      ],
+      "chosen": "beer-table",
+      "placedAt": "garden-front-1"
+    },
+    {
+      "n": 18,
+      "chooser": "b",
+      "offer": [
+        "string-lights",
+        "garden-lantern",
+        "fruit-bowl"
+      ],
+      "chosen": "string-lights",
+      "placedAt": "kitchen-wall-2"
+    },
+    {
+      "n": 19,
+      "chooser": "a",
+      "offer": [
+        "cuckoo-clock",
+        "bread-basket",
+        "teapot"
+      ],
+      "chosen": "cuckoo-clock",
+      "placedAt": "kitchen-wall-3"
+    },
+    {
+      "n": 20,
+      "chooser": "b",
+      "offer": [
+        "fruit-bowl",
+        "ca-phe-phin",
+        "garden-lantern"
+      ],
+      "chosen": "fruit-bowl",
+      "placedAt": "living-room-shelf-4"
+    },
+    {
+      "n": 21,
+      "chooser": "a",
+      "offer": [
+        "bird-house",
+        "round-mirror",
+        "garden-gnome"
+      ],
+      "chosen": "bird-house",
+      "placedAt": "garden-fence-1"
+    },
+    {
+      "n": 22,
+      "chooser": "b",
+      "offer": [
+        "lotus-pond",
+        "garden-bench",
+        "garden-lantern"
+      ],
+      "chosen": "lotus-pond",
+      "placedAt": "garden-front-2"
+    },
+    {
+      "n": 23,
+      "chooser": "a",
+      "offer": [
+        "round-mirror",
+        "bookshelf",
+        "framed-picture"
+      ],
+      "chosen": null,
+      "placedAt": null
+    }
+  ],
+  "placements": [
+    {
+      "pieceId": "pan-rail",
+      "spotId": "living-room-wall-1"
+    },
+    {
+      "pieceId": "grill",
+      "spotId": "garden-back-1"
+    },
+    {
+      "pieceId": "dining-table",
+      "spotId": "living-room-floor-1"
+    },
+    {
+      "pieceId": "beer-mug",
+      "spotId": "living-room-shelf-1"
+    },
+    {
+      "pieceId": "world-map",
+      "spotId": "living-room-wall-2"
+    },
+    {
+      "pieceId": "hammock",
+      "spotId": "garden-back-2"
+    },
+    {
+      "pieceId": "radio",
+      "spotId": "living-room-shelf-2"
+    },
+    {
+      "pieceId": "herb-patch",
+      "spotId": "garden-back-3"
+    },
+    {
+      "pieceId": "wind-chime",
+      "spotId": "living-room-wall-3"
+    },
+    {
+      "pieceId": "kumquat-tree",
+      "spotId": "living-room-floor-2"
+    },
+    {
+      "pieceId": "lacquer-painting",
+      "spotId": "living-room-wall-4"
+    },
+    {
+      "pieceId": "guitar",
+      "spotId": "kitchen-wall-1"
+    },
+    {
+      "pieceId": "armchair",
+      "spotId": "living-room-floor-3"
+    },
+    {
+      "pieceId": "monstera",
+      "spotId": "living-room-floor-4"
+    },
+    {
+      "pieceId": "apple-tree",
+      "spotId": "garden-back-4"
+    },
+    {
+      "pieceId": "rice-cooker",
+      "spotId": "living-room-shelf-3"
+    },
+    {
+      "pieceId": "beer-table",
+      "spotId": "garden-front-1"
+    },
+    {
+      "pieceId": "string-lights",
+      "spotId": "kitchen-wall-2"
+    },
+    {
+      "pieceId": "cuckoo-clock",
+      "spotId": "kitchen-wall-3"
+    },
+    {
+      "pieceId": "fruit-bowl",
+      "spotId": "living-room-shelf-4"
+    },
+    {
+      "pieceId": "bird-house",
+      "spotId": "garden-fence-1"
+    },
+    {
+      "pieceId": "lotus-pond",
+      "spotId": "garden-front-2"
+    }
+  ],
+  "milestones": [
+    {
+      "at": 5,
+      "reachedAt": "2026-11-18T11:00:00.000Z",
+      "decoPiece": null,
+      "seenBy": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "at": 10,
+      "reachedAt": "2026-11-23T11:00:00.000Z",
+      "decoPiece": null,
+      "seenBy": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "at": 15,
+      "reachedAt": "2026-11-28T11:00:00.000Z",
+      "decoPiece": null,
+      "seenBy": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "at": 20,
+      "reachedAt": "2026-12-03T11:00:00.000Z",
+      "decoPiece": null,
+      "seenBy": [
+        "a"
+      ]
+    }
+  ],
+  "coupons": [
+    {
+      "kind": "fixed",
+      "id": "fixed-10",
+      "from": "a",
+      "to": "b",
+      "milestone": 10,
+      "state": "unlocked",
+      "redeemRequestedAt": "2026-12-07T11:00:00.000Z",
+      "redeemedAt": null,
+      "text": "I cook dinner for the two of us"
+    },
+    {
+      "kind": "fixed",
+      "id": "fixed-20",
+      "from": "a",
+      "to": "b",
+      "milestone": 20,
+      "state": "redeemed",
+      "redeemRequestedAt": "2026-12-07T11:00:00.000Z",
+      "redeemedAt": "2026-12-07T11:00:00.000Z",
+      "text": "A massage"
+    },
+    {
+      "kind": "fixed",
+      "id": "fixed-30",
+      "from": "a",
+      "to": "b",
+      "milestone": 30,
+      "state": "veiled",
+      "redeemRequestedAt": null,
+      "redeemedAt": null,
+      "text": null
+    },
+    {
+      "kind": "secret",
+      "id": "fixture-action-0006",
+      "from": "a",
+      "to": "b",
+      "milestone": 5,
+      "state": "unlocked",
+      "redeemRequestedAt": null,
+      "redeemedAt": null,
+      "text": "Breakfast on the balcony"
+    },
+    {
+      "kind": "secret",
+      "id": "fixture-action-0010",
+      "from": "b",
+      "to": "a",
+      "milestone": 15,
+      "state": "unlocked",
+      "redeemRequestedAt": null,
+      "redeemedAt": null,
+      "text": "A long walk by the river"
+    }
+  ]
+}
