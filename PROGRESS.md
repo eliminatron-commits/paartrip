@@ -15,6 +15,35 @@ Wiedereinstieg: diese Datei, `tests.json`, `git log`. Regeln und Architektur: `C
 - Phase 1 lief auf Fable 5.2 statt Opus 5.5. Ein Review durch `pruefer` fand nicht statt, weil die Subagenten erst nach dem Neustart geladen sind.
 - Commits tragen die anonyme GitHub-Adresse (lokale Git-Einstellung dieses Repos), damit die private E-Mail-Adresse nicht im öffentlichen Repo steht.
 
+## Erweiterung: Kapitel 2 „Campingbus-Reise“ – Plan (2026-12-06)
+
+**Nutzer:** „das spiel macht uns spaß … Große erweiterung. Die Rätsel haben uns deutlich weniger spaß gemacht als die fragen und antworten sachen und ab und zu mal aufgaben wie bild senden, notiz schreiben.“ Stand am 2026-12-06: rund 23 von 30 Aufgaben aus Kapitel 1 erledigt.
+
+**Entschieden (Auswahl im Gespräch):**
+- **Ort:** ein neuer Ort statt eines weiteren Hauses. Ihr reist im Campingbus, den ihr unterwegs Stück für Stück gemütlich macht (Bauzug wie im Haus, Plätze im und am Bus). Dazu kommt ein Reisetagebuch: An jedem Halt gibt es eine Postkarte bzw. ein Andenken, und die eigenen Fotos und Notizen stehen dort als Seiten. Der Fortschritt ist als Route auf einer gezeichneten Karte zu sehen.
+- **Länge:** 60 Aufgaben, eine pro Tag wie bisher. 12 Halte zu je 5 Aufgaben, Meilenstein mit Geschenk am Ende jedes Halts.
+- **Route** (vom Nutzer abgestimmt; Indien, Türkei und andere Länder, die das Paar nie bereisen will, kommen nicht vor; Ziele immer vorher abstimmen):
+  - Europa: Hamburg (Start) → Alpen (Schweiz/Österreich) → Italien (Gardasee, Toskana) → Frankreich (Provence, Côte d'Azur) → Spanien (Barcelona, Andalusien) → Portugal (Lissabon; dort geht der Bus aufs Schiff nach Asien).
+  - Asien: Japan (Kyoto) → Südkorea (Seoul) → Thailand (Chiang Mai, Inseln) → Kambodscha (Angkor) → Vietnam (Hạ Long, Hội An) → Ziel Đà Nẵng.
+- **Aufgabenmix:** Der Rätselanteil wird halbiert (Kapitel 1: 12 von 30; Kapitel 2: rund 12 von 60, nur die beliebtesten Arten; welche, fragt Phase 11 beim Nutzer nach). Dazu rund 28 Fragen, 12 Aufgaben im echten Leben und 8 mit Notiz oder Foto in der App.
+- **Neu:**
+  - weitere Frageformate
+  - Notizen in der App
+  - Fotos in der App. Das ist eine bewusste Aufhebung von „keine Medien-Uploads“ und „keine Rasterbilder“, gewünscht vom Nutzer am 2026-12-06. Die Fotos werden auf dem Gerät verkleinert und liegen in der bestehenden D1. Nur das Paar sieht sie; es gibt keinen neuen Dienst und keine Kosten.
+- **Das Haus aus Kapitel 1 bleibt** mit allen Erinnerungen erhalten und lässt sich jederzeit ansehen.
+- **Kapitel 2 erscheint erst nach der 30. Aufgabe.** Vorher gibt es in der App keinen Hinweis darauf. Der Update-Hinweis „New version“ zwischendurch ist laut Nutzer in Ordnung. Ist Kapitel 1 fertig, bevor Kapitel 2 live ist, zeigt Today weiter das Kapitelende.
+
+**Phasen** (Akzeptanzpunkte kommen jeweils zu Phasenbeginn in `tests.json`):
+
+| Phase | Inhalt | Modell (Effort) |
+| --- | --- | --- |
+| 7 – Kapitelwechsel | Stand je Kapitel (heute `HouseState.chapter` und Listen ohne Kapitelbezug); `upgradeState` mit Altstand-Test; Kapitelart `house` bzw. `trip` im Schema. Kapitel 2 beginnt über `advance` am Tag nach der letzten Aufgabe von Kapitel 1; vorher nennt keine Sicht und keine Oberfläche etwas daraus. Das Haus aus Kapitel 1 bleibt als Erinnerung erreichbar. Zählung für Bauzug und Meilensteine je Kapitel. | Opus 5.5 (hoch) |
+| 8 – Frageformate | Dies oder das, Wer von uns eher …, Skala 1–10, Satz vollenden, Rangliste: Schema, Regeln, Bausteine, Aufdecken wie bei `knowme`. | Opus 5.5 (hoch) |
+| 9 – Notizen und Fotos | Neuer Aufgabentyp. Fotos werden auf dem Gerät verkleinert (JPEG, unter der Zeilengrenze von D1), der Worker rechnet nicht an Bildern (10 ms CPU). Sie liegen in einer eigenen D1-Tabelle mit Abruf nur mit Token des Hauses und einer Kopie in IndexedDB für offline. Verborgen bis zur eigenen Abgabe wie bei Fragen. CLAUDE.md wird angepasst. | Opus 5.5 (hoch) |
+| 10 – Reise-Oberfläche | Karte mit Route (eigene SVG, keine Kartendienste), Campingbus mit Plätzen innen und außen, Reisetagebuch mit Postkarten, Fotos und Notizen. Stil wie die Optik-Phase, Sichtprüfung per Screenshot. | Opus 5.5 (hoch) |
+| 11 – Inhalte Kapitel 2 | 60 Aufgaben, 12 Halte mit Szenen, Stücke für den Bus, Postkarten, Geschenke und Gutscheine (Ideen von Alex abfragen), `vi-terms.json`. Review durch `pruefer`. | Sonnet 5.5 (hoch) |
+| 12 – Abnahme | Ganzes Kapitel im Test durchspielen, Übergang von einem echten Altstand, ANLEITUNG.md, Hochladen nur mit Zustimmung. | Opus 5.5 (mittel) |
+
 ## Nach der Abnahme: Musik (2026-11-13)
 
 **Nutzer:** "ich würde gerne musik einfügen. die drei lieder habe ich erzeugt. eins ist eher nachts/abend themed." Entschieden (Auswahl im Gespräch): Tag-/Abendlied im Haus, auf Gifts und in den Einstellungen, "Everyday Pulse" bei den Aufgaben; an als Voreinstellung, leise, eigener Schalter "Music"; die Lieder dürfen im öffentlichen Repo liegen.
@@ -245,6 +274,7 @@ Gebaut am 2026-11-11 auf Fable 5.2 ohne Subagenten (sie waren nicht geladen), ei
 
 ## Ideen außerhalb des Umfangs
 
+- **Kapitel 3 (Idee des Nutzers, 2026-12-06):** mit dem Segelboot von Insel zu Insel, Abfahrt mit dem Schiff in Đà Nẵng, wo Kapitel 2 endet.
 - Abendpalette (Indigo, Laternengelb) als zweites Farbschema.
 - Die offene App aktualisiert sich von selbst, sobald die Mitteilung über den Schritt des anderen eintrifft (der Service Worker sagt es der offenen Seite, die gleicht ab). Braucht erlaubte Mitteilungen und berührt "keine Echtzeit-Anzeige" – nur, wenn der Nutzer es will; bis dahin gibt es "Refresh".
 - Kursive Fraunces für die vietnamesischen Zweitnamen (bräuchte die Kursiv-Schriftdateien im Precache).
