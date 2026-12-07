@@ -6,6 +6,7 @@
 import type { ActionOutcome } from '../../shared/actions.ts';
 import type { HouseState, Slot } from '../../shared/model.ts';
 import { CODE_ALPHABET, CODE_LENGTH } from '../../shared/limits.ts';
+import { chunks } from '../../shared/share.ts';
 import { type StoredHouseState, upgradeState } from '../../shared/stored-state.ts';
 import { b64urlEncode, type PushTarget } from './webpush.ts';
 
@@ -189,9 +190,33 @@ export interface SeenAction {
   outcome: ActionOutcome;
 }
 
-/** Speichert den neuen Stand und merkt sich die Aktionen. false: Jemand war schneller (neu laden, neu anwenden). */
-export async function saveHouse(db: D1Database, house: House, next: HouseState, slot: Slot, seen: SeenAction[], now: string): Promise<boolean> {
+/** Ein Foto, das mit diesem Schreibvorgang abgelegt wird: das Bild als base64, so wie das Gerät es schickte. */
+export interface PhotoUpload {
+  id: string;
+  jpeg: string;
+}
+
+/**
+ * Speichert den neuen Stand und merkt sich die Aktionen. `photos`: die Fotos der dabei angewendeten Abgaben –
+ * sie kommen in Stücken (D1 erlaubt je Anweisung höchstens 100 KB) in denselben Stapel und hängen wie die
+ * Aktionsliste an der neuen `rev`: Verliert der Schreibversuch, wird auch kein Stück geschrieben.
+ * Ein Stapel zählt als eine Unteranfrage, gleich wie viele Stücke er enthält.
+ * false: Jemand war schneller (neu laden, neu anwenden).
+ */
+export async function saveHouse(
+  db: D1Database,
+  house: House,
+  next: HouseState,
+  slot: Slot,
+  seen: SeenAction[],
+  now: string,
+  photos: PhotoUpload[] = [],
+): Promise<boolean> {
   const rev = crypto.randomUUID();
+  const insertPart = db.prepare(
+    `INSERT OR IGNORE INTO photos (house_id, id, part, data, created_at)
+     SELECT ?1, ?2, ?3, ?4, ?5 WHERE EXISTS (SELECT 1 FROM houses WHERE id = ?1 AND rev = ?6)`,
+  );
   const [update] = await db.batch([
     db.prepare('UPDATE houses SET state = ?, rev = ?, updated_at = ? WHERE id = ? AND rev = ?').bind(JSON.stringify(next), rev, now, house.id, house.rev),
     db
@@ -201,8 +226,15 @@ export async function saveHouse(db: D1Database, house: House, next: HouseState, 
          WHERE EXISTS (SELECT 1 FROM houses WHERE id = ?1 AND rev = ?5)`,
       )
       .bind(house.id, slot, now, JSON.stringify(seen), rev),
+    ...photos.flatMap((photo) => chunks(photo.jpeg).map((data, part) => insertPart.bind(house.id, photo.id, part, data, now, rev))),
   ]);
   return update?.meta.changes === 1;
+}
+
+/** Das Foto eines Hauses als base64 (aus den Stücken zusammengefügt), null wenn es keines mit dieser id gibt. */
+export async function loadPhoto(db: D1Database, houseId: string, id: string): Promise<string | null> {
+  const { results } = await db.prepare('SELECT data FROM photos WHERE house_id = ? AND id = ? ORDER BY part').bind(houseId, id).all<{ data: string }>();
+  return results.length > 0 ? results.map((row) => row.data).join('') : null;
 }
 
 // ---------------------------------------------------------------- Push-Anmeldungen

@@ -3,8 +3,10 @@
 // Netz zurück ist und nach jeder eigenen Aktion.
 import type { ActionBody } from '../../shared/actions.ts';
 import type { RelinkResponse } from '../../shared/api.ts';
+import type { HouseView } from '../../shared/model.ts';
 import { ApiFailure, createTransport, type Transport } from './api.ts';
 import { deviceFileName } from './device-file.ts';
+import { linkPhotos } from './photos.svelte.ts';
 import { openStore, type Settings } from './store.ts';
 import { INITIAL_SNAPSHOT, type Snapshot, SyncEngine } from './sync-engine.ts';
 
@@ -13,6 +15,13 @@ export const session = $state<Snapshot & { storageFailed: boolean }>({ ...INITIA
 export const transport: Transport = createTransport(import.meta.env.VITE_API_URL);
 
 let engine: SyncEngine | null = null;
+
+/** Fotos: wer dieses Gerät ist und wie ein Foto geholt wird; gemeldet werden neue Sichten und Rollenwechsel. */
+const photoSession = linkPhotos({
+  identity: () => (engine?.token && engine.houseId ? { houseId: engine.houseId, token: engine.token } : null),
+  fetchPhoto: (token, id) => transport.photo(token, id),
+});
+let photoView: HouseView | null = null;
 
 function ready(): SyncEngine {
   if (!engine) throw new Error('Sitzung ist noch nicht bereit');
@@ -27,7 +36,23 @@ function syncSoon(): void {
 export async function initSession(): Promise<void> {
   try {
     const store = await openStore();
-    engine = new SyncEngine(store, transport, (snapshot) => Object.assign(session, snapshot));
+    engine = new SyncEngine(
+      store,
+      transport,
+      (snapshot) => {
+        Object.assign(session, snapshot);
+        // Fehlende Fotos nachholen, sobald eine neue Sicht da ist (auch die aus der lokalen Kopie beim Start).
+        if (snapshot.view && snapshot.view !== photoView) {
+          photoView = snapshot.view;
+          photoSession.viewChanged(snapshot.view);
+        }
+      },
+      undefined,
+      () => {
+        photoView = null;
+        return photoSession.deviceSwitched();
+      },
+    );
     await engine.load();
   } catch (error) {
     // Ohne lokalen Speicher (z. B. privater Modus) kann die App keinen Stand halten.

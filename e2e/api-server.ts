@@ -10,6 +10,7 @@ import { stepsToFinish } from '../shared/autoplay.ts';
 import type { RulesContent } from '../shared/content-schema.ts';
 import type { HouseState, Slot } from '../shared/model.ts';
 import { activeTurn, advance, applyAction, chapterComplete, chapterOf, moveSpotsFor, placeSpotsFor, type RuleContext, unplacedDeco, upcomingTask } from '../shared/rules.ts';
+import { chunks } from '../shared/share.ts';
 import { type StoredHouseState, upgradeState } from '../shared/stored-state.ts';
 import { NEXT_CONFIG, startLocalApi } from '../worker/test/local-api.ts';
 
@@ -35,8 +36,24 @@ async function load(code: string): Promise<Row | null> {
   return row ? { id: row.id, state: upgradeState(JSON.parse(row.state) as StoredHouseState) } : null;
 }
 
-async function save(row: Row, state: HouseState): Promise<void> {
-  await (await api.db()).prepare('UPDATE houses SET state = ?, rev = ? WHERE id = ?').bind(JSON.stringify(state), crypto.randomUUID(), row.id).run();
+/** Ein Foto, das eine über die Regeln angewendete Abgabe mitbrachte; der Stand trägt nur den Verweis. */
+interface Photo {
+  id: string;
+  jpeg: string;
+}
+
+/** Schreibt den Stand und – wie der Worker beim Abgleich – die Bilder der angewendeten Abgaben in Stücken in photos. */
+async function save(row: Row, state: HouseState, photos: Photo[] = []): Promise<void> {
+  const db = await api.db();
+  await db.prepare('UPDATE houses SET state = ?, rev = ? WHERE id = ?').bind(JSON.stringify(state), crypto.randomUUID(), row.id).run();
+  for (const photo of photos) {
+    for (const [part, data] of chunks(photo.jpeg).entries()) {
+      await db
+        .prepare('INSERT OR IGNORE INTO photos (house_id, id, part, data, created_at) VALUES (?, ?, ?, ?, ?)')
+        .bind(row.id, photo.id, part, data, new Date().toISOString())
+        .run();
+    }
+  }
 }
 
 const rules = (): RuleContext => ({ content: JSON.parse(readFileSync(rulesFile, 'utf8')) as RulesContent, now: new Date().toISOString() });
@@ -46,7 +63,7 @@ async function forgetHouse(code: string): Promise<boolean> {
   const db = await api.db();
   const house = await load(code);
   if (!house) return false;
-  for (const table of ['push_subscriptions', 'applied_actions', 'relink_codes', 'devices']) {
+  for (const table of ['push_subscriptions', 'applied_actions', 'relink_codes', 'photos', 'devices']) {
     await db.prepare(`DELETE FROM ${table} WHERE house_id = ?`).bind(house.id).run();
   }
   await db.prepare('DELETE FROM houses WHERE id = ?').bind(house.id).run();
@@ -82,13 +99,14 @@ function nextDay(state: HouseState, ctx: RuleContext): HouseState {
   return moved.task?.taskId === state.task.taskId ? state : moved;
 }
 
-/** Beide erledigen die laufende Aufgabe, über die echten Regeln. Liefert null, wenn keine offen ist. */
-function finish(state: HouseState, ctx: RuleContext): HouseState | null {
+/** Beide erledigen die laufende Aufgabe, über die echten Regeln. Liefert null, wenn keine offen ist. Mitgebrachte Fotos landen in `photos`. */
+function finish(state: HouseState, ctx: RuleContext, photos: Photo[]): HouseState | null {
   const steps = stepsToFinish(state.task, chapterOf(state, ctx.content));
   if (steps.length === 0) return null;
   for (const step of steps) {
     const applied = applyAction(state, step.slot, { ...step.action, id: crypto.randomUUID(), at: ctx.now }, ctx);
     if (applied.result.outcome !== 'applied') throw new Error(`Schritt abgelehnt: ${JSON.stringify(step.action)}`);
+    if (step.action.type === 'share.submit' && step.action.photo) photos.push({ id: step.action.photo.id, jpeg: step.action.photo.jpeg });
     state = applied.state;
   }
   return state;
@@ -107,9 +125,10 @@ async function finishTask(code: string): Promise<boolean> {
   const row = await load(code);
   if (!row) return false;
   const ctx = rules();
-  const finished = finish(nextDay(row.state, ctx), ctx);
+  const photos: Photo[] = [];
+  const finished = finish(nextDay(row.state, ctx), ctx, photos);
   if (!finished) return false;
-  await save(row, finished);
+  await save(row, finished, photos);
   return true;
 }
 
@@ -122,15 +141,16 @@ async function openTask(code: string, params: URLSearchParams): Promise<boolean>
   const wanted = params.get('task');
   if (!row || !wanted) return false;
   const ctx = rules();
+  const photos: Photo[] = [];
   let state = nextDay(row.state, ctx);
   while (state.task?.taskId !== wanted) {
-    const finished = finish(state, ctx);
+    const finished = finish(state, ctx, photos);
     if (!finished) return false;
     state = nextDay(finished, ctx);
     if (state === finished) return false;
   }
   if (state.task.completedAt !== null) return false;
-  await save(row, seeAllMilestones(state, ctx));
+  await save(row, seeAllMilestones(state, ctx), photos);
   return true;
 }
 
@@ -157,7 +177,7 @@ function applyOrThrow(state: HouseState, slot: Slot, action: ActionBody, ctx: Ru
  * jeder Bauzug, jedes Dekostück, jede Szene für beide. Der Kapitelwechsel selbst bleibt der Uhr überlassen –
  * er kommt am Tag nach der letzten Aufgabe, beim nächsten Abgleich.
  */
-function finishChapter(state: HouseState, ctx: RuleContext): HouseState {
+function finishChapter(state: HouseState, ctx: RuleContext, photos: Photo[]): HouseState {
   const chapter = chapterOf(state, ctx.content);
   const piece = (id: string) => {
     const found = chapter.pieces.find((p) => p.id === id);
@@ -185,7 +205,7 @@ function finishChapter(state: HouseState, ctx: RuleContext): HouseState {
       state = seeAllMilestones(state, ctx);
     } else {
       // Aufgabe: die laufende erledigen; ist sie schon erledigt, lässt die Tagesregel (als wäre ein Tag vergangen) die nächste erscheinen.
-      const finished = finish(state, ctx);
+      const finished = finish(state, ctx, photos);
       if (finished) state = finished;
       else {
         const moved = nextDay(state, ctx);
@@ -201,7 +221,9 @@ function finishChapter(state: HouseState, ctx: RuleContext): HouseState {
 async function finishChapterRoute(code: string): Promise<boolean> {
   const row = await load(code);
   if (!row) return false;
-  await save(row, finishChapter(row.state, rules()));
+  const photos: Photo[] = [];
+  const finished = finishChapter(row.state, rules(), photos);
+  await save(row, finished, photos);
   return true;
 }
 

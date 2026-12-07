@@ -30,13 +30,13 @@ export default defineConfig({
   projects: [
     {
       name: 'webkit-iphone',
-      testIgnore: ['chapters.spec.ts', 'question-formats.spec.ts'],
+      testIgnore: ['chapters.spec.ts', 'question-formats.spec.ts', 'share.spec.ts'],
       use: IPHONE,
     },
     {
-      // Kapitelwechsel und Frageformate mit Testkapitel: eigener Build, eigener Worker (metadata.api sagt e2e/phones.ts, wohin die Hilfsrouten gehen).
+      // Kapitelwechsel, Frageformate, Notizen und Fotos mit Testkapitel: eigener Build, eigener Worker (metadata.api sagt e2e/phones.ts, wohin die Hilfsrouten gehen).
       name: 'webkit-chapters',
-      testMatch: ['chapters.spec.ts', 'question-formats.spec.ts'],
+      testMatch: ['chapters.spec.ts', 'question-formats.spec.ts', 'share.spec.ts'],
       metadata: { api: `http://localhost:${NEXT_API_PORT}` },
       use: { ...IPHONE, baseURL: NEXT_URL },
     },

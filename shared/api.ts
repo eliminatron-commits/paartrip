@@ -18,6 +18,11 @@ export const ROUTES = {
   relink: { method: 'POST', path: '/relink' },
   /** Abgleich: wartende Aktionen einreichen (auch keine) und die aktuelle Sicht abholen. */
   sync: { method: 'POST', path: '/sync' },
+  /**
+   * Ein Foto abrufen (seit Phase 9): GET /photos/<id>. Nur Fotos, die die eigene Sicht nennt; alles andere –
+   * verborgen, ausgedacht, aus einem fremden Haus – beantwortet der Worker gleich mit 404 not_found.
+   */
+  photo: { method: 'GET', path: '/photos/' },
   /** Öffentlicher VAPID-Schlüssel für die Push-Anmeldung. */
   pushKey: { method: 'GET', path: '/push/key' },
   /** Push-Anmeldung dieses Geräts speichern bzw. löschen. */
@@ -109,4 +114,10 @@ export interface PushPayload {
   kind: PushKind;
   title: string;
   body: string;
+}
+
+/** Antwort auf GET /photos/<id>: das JPEG als base64, so wie es abgeschickt wurde. */
+export interface PhotoResponse {
+  id: string;
+  jpeg: string;
 }

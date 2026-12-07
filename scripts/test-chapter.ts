@@ -4,8 +4,9 @@
 // scripts/production-content.test.ts wacht darüber, dass nichts aus src/, shared/ oder worker/src/ es importiert.
 //
 // Absichtlich dieselben Meilenstein-Nummern wie in Kapitel 1 (5 und 10): So fällt auf, wo ein Kapitelfilter fehlt.
-// Vorne stehen je eine Frage jeder Antwortart, die Kapitel 1 nicht hat (Phase 8), danach Aufgaben aus Kapitel 1.
-import type { Chapter, Content, KnowMeTask, SvgArt } from '../shared/content-schema.ts';
+// Vorne stehen je eine Frage jeder Antwortart, die Kapitel 1 nicht hat (Phase 8), dann eine Foto-Aufgabe für beide
+// und eine Notiz für einen (Phase 9), danach Aufgaben aus Kapitel 1.
+import type { Chapter, Content, KnowMeTask, ShareTask, SvgArt } from '../shared/content-schema.ts';
 
 export const TEST_PREFIX = 't2-';
 const TASKS = 10;
@@ -21,6 +22,12 @@ export const FORMAT_QUESTIONS: KnowMeTask[] = [
   { id: renamed('knowme-sentence'), type: 'knowme', question: 'The perfect Sunday starts with …', answer: { kind: 'sentence', maxLength: 80 } },
 ];
 
+/** Notiz und Foto (Phase 9): ein Foto von beiden, eine Notiz nur von a. */
+export const SHARE_TASKS: ShareTask[] = [
+  { id: renamed('photo-sky'), type: 'share', kind: 'photo', doer: 'both', title: 'The sky right now', prompt: 'Take a photo of the sky above you, wherever you are.' },
+  { id: renamed('note-wish'), type: 'share', kind: 'note', doer: 'a', title: 'A small wish', prompt: 'Write down one small thing you would love to do together this month.' },
+];
+
 /** Zeichnungs-ids der Datei `fileId` bekommen das Präfix – auch jeder Verweis darauf (url(#…), href="#…"). */
 function renameArt(art: SvgArt, fileId: string): SvgArt {
   const escaped = fileId.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -32,7 +39,8 @@ export function withTestChapter(content: Content): Content {
   if (!first) throw new Error('Kapitel 1 fehlt');
   const number = content.chapters.length + 1;
 
-  const tasks = [...FORMAT_QUESTIONS, ...first.tasks.slice(0, TASKS - FORMAT_QUESTIONS.length).map((task) => ({ ...task, id: renamed(task.id) }))];
+  const own = [...FORMAT_QUESTIONS, ...SHARE_TASKS];
+  const tasks = [...own, ...first.tasks.slice(0, TASKS - own.length).map((task) => ({ ...task, id: renamed(task.id) }))];
   const rooms = first.rooms.map((room) => ({
     ...room,
     id: renamed(room.id),

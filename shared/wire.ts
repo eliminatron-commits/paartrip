@@ -7,6 +7,7 @@ import * as z from 'zod/mini';
 import type { Action } from './actions.ts';
 import type { CreateHouseRequest, JoinHouseRequest, PushSubscribeRequest, SyncRequest } from './api.ts';
 import { RANK_ITEMS, SCALE_MAX } from './knowme.ts';
+import { looksLikeJpeg, PHOTO_MAX_SIDE } from './share.ts';
 import { LIMITS } from './limits.ts';
 import type { KnowMeAnswer } from './model.ts';
 
@@ -23,6 +24,17 @@ const knowMeAnswer: z.ZodMiniType<KnowMeAnswer> = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('rank'), order: z.array(z.int().check(z.gte(0), z.lte(9))).check(z.maxLength(RANK_ITEMS)) }),
 ]);
 
+// Ein Foto in share.submit. Nur billige Prüfungen (10 ms CPU): Maße, Länge, JPEG-Anfang – siehe looksLikeJpeg.
+const photoUpload = z.strictObject({
+  id: z.string().check(z.regex(/^[A-Za-z0-9-]{8,64}$/)),
+  width: z.int().check(z.gte(1), z.lte(PHOTO_MAX_SIDE)),
+  height: z.int().check(z.gte(1), z.lte(PHOTO_MAX_SIDE)),
+  jpeg: z.string().check(
+    z.maxLength(LIMITS.photoChars),
+    z.refine((jpeg) => looksLikeJpeg(jpeg), 'kein JPEG'),
+  ),
+});
+
 // Jede Aktion trägt ihre auf dem Gerät erzeugte id und die Gerätezeit.
 const meta = {
   id: z.string().check(z.regex(/^[A-Za-z0-9-]{8,64}$/)),
@@ -34,6 +46,7 @@ export const actionSchema: z.ZodMiniType<Action> = z.discriminatedUnion('type', 
   z.strictObject({ ...meta, type: z.literal('knowme.submit'), taskId: ref, own: knowMeAnswer, guess: knowMeAnswer }),
   z.strictObject({ ...meta, type: z.literal('knowme.judge'), taskId: ref, counts: z.boolean() }),
   z.strictObject({ ...meta, type: z.literal('reallife.confirm'), taskId: ref }),
+  z.strictObject({ ...meta, type: z.literal('share.submit'), taskId: ref, text: z.nullable(trimmed(LIMITS.noteLength)), photo: z.nullable(photoUpload) }),
   z.strictObject({ ...meta, type: z.literal('build.choose'), turn: count, pieceId: ref }),
   z.strictObject({ ...meta, type: z.literal('build.place'), turn: count, spotId: ref }),
   z.strictObject({ ...meta, type: z.literal('piece.move'), pieceId: ref, spotId: ref }),

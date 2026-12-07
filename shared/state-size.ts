@@ -1,0 +1,70 @@
+// NUR FÜR TESTS: ein Stand in Höchstgröße – zwei voll gespielte Kapitel (Kapitel 1 wie gespielt, Kapitel 2 nach
+// dem Plan in PROGRESS.md), jeder frei getippte Text in Höchstlänge. Daran misst shared/share.test.ts, ob der
+// Stand als eine gebundene Zeichenkette in D1 noch sicher unter der Grenze einer Anweisung bleibt.
+import { LIMITS } from './limits.ts';
+import type { BuildTurn, Coupon, DoneTask, HouseState, Placement, ReachedMilestone, Slot } from './model.ts';
+
+interface ChapterPlan {
+  number: number;
+  /** Fragen mit frei getippter Antwort (der größte Fall). */
+  questions: number;
+  /** Notiz- oder Foto-Aufgaben, die beide machen, jeweils mit Notiz in Höchstlänge (größer als jede Bildunterschrift). */
+  notes: number;
+  puzzles: number;
+  reallife: number;
+  milestones: number;
+  spots: number;
+}
+
+/** Kapitel 1 (gespielt) und Kapitel 2 (Plan: 60 Aufgaben, 12 Halte, ~28 Fragen, 8 Notizen/Fotos, 12 Rätsel, 12 echtes Leben). */
+export const PLANS: ChapterPlan[] = [
+  { number: 1, questions: 10, notes: 0, puzzles: 12, reallife: 8, milestones: 6, spots: 34 },
+  { number: 2, questions: 28, notes: 8, puzzles: 12, reallife: 12, milestones: 12, spots: 70 },
+];
+
+const AT = '2027-01-04T11:00:00.000Z';
+
+export function largestHouse(char: string): HouseState {
+  const fill = (n: number) => char.repeat(n);
+  const both: Slot[] = ['a', 'b'];
+  let photo = 0;
+  const chapters = PLANS.map((plan) => {
+    const done: DoneTask[] = [];
+    const add = (progress: DoneTask['progress']) => done.push({ taskId: `c${plan.number}-task-${String(done.length + 1).padStart(2, '0')}-with-a-name`, completedAt: AT, progress });
+    for (let i = 0; i < plan.questions; i++) {
+      const text = { kind: 'text', text: fill(LIMITS.knowMeTextLength) } as const;
+      add({ type: 'knowme', submissions: { a: { own: text, guess: text }, b: { own: text, guess: text } }, hearts: both, judged: both });
+    }
+    for (let i = 0; i < plan.notes; i++) {
+      const entry = () => ({ text: fill(LIMITS.noteLength), photo: { id: `photo-${String(++photo).padStart(4, '0')}-0000-4000-8000-000000000000`, width: 1600, height: 1200 }, at: AT });
+      add({ type: 'share', contributors: both, entries: { a: entry(), b: entry() } });
+    }
+    for (let i = 0; i < plan.puzzles; i++) add({ type: 'puzzle', solvedBy: 'a' });
+    for (let i = 0; i < plan.reallife; i++) add({ type: 'reallife', confirmedBy: both });
+    const buildTurns: BuildTurn[] = done.map((_, i) => ({ n: i + 1, chooser: both[i % 2]!, offer: ['piece-one-name', 'piece-two-name', 'piece-three-name'], chosen: 'piece-one-name', placedAt: AT }));
+    const placements: Placement[] = Array.from({ length: plan.spots }, (_, i) => ({ pieceId: `c${plan.number}-piece-${i}-name`, spotId: `c${plan.number}-room-spot-${i}` }));
+    const milestones: ReachedMilestone[] = Array.from({ length: plan.milestones }, (_, i) => ({ at: (i + 1) * 5, reachedAt: AT, decoPiece: null, seenBy: both }));
+    return { number: plan.number, done, buildTurns, placements, milestones };
+  });
+  const [first, second] = chapters as [(typeof chapters)[number], (typeof chapters)[number]];
+  // Ein geheimer Gutschein je Meilenstein und Richtung, Text in Höchstlänge, dazu die festen.
+  const coupons: Coupon[] = chapters.flatMap((c) =>
+    c.milestones.flatMap((m) =>
+      both.map((from): Coupon => ({ kind: 'secret', id: `coupon-${c.number}-${m.at}-${from}-0000-4000-8000-000000000000`, chapter: c.number, from, to: from === 'a' ? 'b' : 'a', milestone: m.at, state: 'redeemed', redeemRequestedAt: AT, redeemedAt: AT, text: fill(LIMITS.couponTextLength) })),
+    ),
+  );
+  return {
+    id: 'house-0000-4000-8000-000000000000',
+    createdAt: AT,
+    players: { a: { name: fill(LIMITS.nameLength), joinedAt: AT }, b: { name: fill(LIMITS.nameLength), joinedAt: AT } },
+    chapter: second.number,
+    chapterStartedAt: AT,
+    task: null,
+    done: second.done,
+    buildTurns: second.buildTurns,
+    placements: second.placements,
+    milestones: second.milestones,
+    past: [{ number: first.number, startedAt: AT, endedAt: AT, done: first.done, buildTurns: first.buildTurns, placements: first.placements, milestones: first.milestones }],
+    coupons,
+  };
+}

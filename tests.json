@@ -144,6 +144,22 @@
         { "id": "P8-08", "criterion": "Die vorige App-Version kommt mit dem neuen Worker zurecht: Die Sicht wächst nur, neue Antwortarten kommen nur in Aufgaben vor, die die vorige App nicht kennt; ihre Aktionen werden weiter angenommen", "check": "shared/compat.test.ts, Wire-Test", "status": "passed" },
         { "id": "P8-09", "criterion": "Typecheck, Vitest und Playwright grün; Review durch unabhängige Prüfer ohne offene Mängel", "check": "npm run typecheck, npm test, npm run test:e2e; Review", "status": "passed" }
       ]
+    },
+    {
+      "phase": 9,
+      "name": "Notizen und Fotos",
+      "tests": [
+        { "id": "P9-01", "criterion": "Das Schema kennt den Aufgabentyp share (kind photo oder note, doer a, b oder both, title, prompt); Kapitel 1 enthält keine solche Aufgabe", "check": "shared/content-schema.test.ts, shared/compat.test.ts", "status": "passed" },
+        { "id": "P9-02", "criterion": "Regeln: nur Beitragende geben ab, jeder einmal und endgültig; eine Foto-Aufgabe braucht ein Foto (Bildunterschrift optional, begrenzt), eine Notiz Text ohne Foto; eine schon benutzte Foto-id wird abgelehnt; erledigt, wenn alle Beitragenden abgegeben haben; das Bild selbst steht nie im Stand; wer nicht beiträgt, bekommt kein \"new_task\" und keinen Punkt am Reiter", "check": "shared/share.test.ts, src/lib/tasks.test.ts", "status": "passed" },
+        { "id": "P9-03", "criterion": "Geheimhaltung: Vor dem Abschluss enthält keine Antwort an das andere Gerät Text, Foto-id oder Bild des anderen; GET /photos/:id antwortet für ein verborgenes Foto, eine ausgedachte id und ein Foto eines fremden Hauses gleich; ohne Token 401", "check": "shared/share.test.ts, worker/test/share.test.ts", "status": "passed" },
+        { "id": "P9-04", "criterion": "Speicherung: Fotos liegen in D1 in Stücken unter 100 KB, geschrieben im selben Stapel und mit derselben rev-Prüfung wie der Stand; eine doppelte Aktion schreibt nichts; ein Haus mit zwei voll gespielten Kapiteln und allen Texten in Höchstlänge bleibt unter der Größengrenze einer Anweisung", "check": "worker/test/share.test.ts, shared/share.test.ts", "status": "passed" },
+        { "id": "P9-05", "criterion": "Gerät: Fotos werden auf höchstens 1600 px und höchstens die Byte-Grenze als JPEG neu kodiert (ohne EXIF); gewähltes Foto und Text überstehen einen Neustart; offline Abgeschicktes bleibt in der Warteschlange; nach einer Ablehnung erscheint die Eingabe samt Foto wieder", "check": "src/lib/photo.test.ts, Playwright mit Testkapitel (e2e/share.spec.ts)", "status": "passed" },
+        { "id": "P9-06", "criterion": "Abgleich: eine Aktion mit Foto reist allein und mit eigener, längerer Zeitgrenze; scheitert sie, holt das Gerät trotzdem die neue Sicht; die Oberfläche bekommt das Bild nicht über die Warteschlange", "check": "src/lib/sync-engine.test.ts, src/lib/api.test.ts", "status": "passed" },
+        { "id": "P9-07", "criterion": "Offline: Fotos, die die Sicht nennt, werden nachgeladen und je Haus in IndexedDB gehalten und sind offline zu sehen; Gerätewechsel und Neuanfang leeren sie, ein Foto eines anderen Hauses erscheint nie", "check": "src/lib/photo-cache.test.ts, src/lib/photo-store.test.ts, Playwright mit Testkapitel (e2e/share.spec.ts)", "status": "passed" },
+        { "id": "P9-08", "criterion": "Zwei Geräte spielen eine Foto-Aufgabe für beide und eine Notiz für einen über die Oberfläche; Sichtprüfung von Eingabe, Warten und Ergebnis bei 440×956 ohne Text oder Bedienbares in den Rändern und mit Tap-Zielen ab 44 px", "check": "Playwright mit Testkapitel (e2e/share.spec.ts)", "status": "passed" },
+        { "id": "P9-09", "criterion": "Verträglichkeit: Die vorige App-Version kommt mit dem neuen Worker zurecht (Sicht wächst nur, alte Aktionen werden angenommen); ein Altstand bleibt gültig; eine Sicherungsdatei mit wartender Foto-Aktion übersteht Export und Import", "check": "shared/compat.test.ts, Altstand-Tests, src/lib/store.test.ts", "status": "passed" },
+        { "id": "P9-10", "criterion": "Typecheck, Vitest und Playwright grün; Review durch unabhängige Prüfer ohne offene Mängel", "check": "npm run typecheck, npm test, npm run test:e2e; Review", "status": "passed" }
+      ]
     }
   ]
 }

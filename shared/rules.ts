@@ -18,6 +18,7 @@ import {
   type TaskProgress,
 } from './model.ts';
 import { fits, hit, isFree } from './knowme.ts';
+import { allIn, contributorsOf, photoIdsOf, shareEntry } from './share.ts';
 import { canSolve, type PuzzleRole } from './puzzles/kinds.ts';
 import { dayKey, nextDay } from './time.ts';
 
@@ -103,6 +104,8 @@ function freshProgress(task: RulesTask): TaskProgress {
       return { type: 'knowme', submissions: {}, hearts: [], judged: [] };
     case 'reallife':
       return { type: 'reallife', confirmedBy: [] };
+    case 'share':
+      return { type: 'share', contributors: contributorsOf(task), entries: {} };
   }
 }
 
@@ -219,6 +222,9 @@ export function hasActed(progress: TaskProgress, slot: Slot): boolean {
       return progress.submissions[slot] !== undefined;
     case 'reallife':
       return progress.confirmedBy.includes(slot);
+    // Wer nicht beiträgt, hat nichts zu tun – er bekommt weder "new_task" noch gilt sein Schritt als offen.
+    case 'share':
+      return !progress.contributors.includes(slot) || progress.entries[slot] !== undefined;
   }
 }
 
@@ -649,6 +655,23 @@ function applyRule(state: HouseState, slot: Slot, action: Action, ctx: RuleConte
       if (!receivers.every((receiver) => progress.confirmedBy.includes(receiver))) {
         return apply({ ...state, task: { ...open.task, progress } }, effects);
       }
+      const finished = finishTask(state, open.task, progress, ctx);
+      return apply(finished.state, [...effects, ...finished.effects]);
+    }
+
+    // Notiz oder Foto: jeder Beitragende einmal, endgültig. Das Bild bleibt außerhalb des Stands (der Worker legt
+    // es im selben Schreibvorgang in die Tabelle photos); hier zählt nur der Verweis.
+    case 'share.submit': {
+      const open = openTask(state, chapter, action.taskId, 'share');
+      if (typeof open === 'string') return reject(open);
+      if (!open.progress.contributors.includes(slot)) return reject('forbidden');
+      if (open.progress.entries[slot]) return reject('stale');
+      const entry = shareEntry(open.spec, action.text, action.photo, ctx.now);
+      if (!entry) return reject('invalid');
+      if (entry.photo && photoIdsOf(state).has(entry.photo.id)) return reject('invalid');
+      const progress = { ...open.progress, entries: { ...open.progress.entries, [slot]: entry } };
+      const effects: PushEffect[] = [{ to: otherSlot(slot), kind: 'partner_done' }];
+      if (!allIn(progress)) return apply({ ...state, task: { ...open.task, progress } }, effects);
       const finished = finishTask(state, open.task, progress, ctx);
       return apply(finished.state, [...effects, ...finished.effects]);
     }

@@ -277,6 +277,21 @@ export const pieceInHouse = (page: Page, pieceId: string): Locator => page.locat
  */
 export const finishChapter = (phone: Phone): Promise<void> => testRoute(phone, 'finish-chapter');
 
+/**
+ * Zwei gekoppelte Geräte (mit Safe Area), Kapitel 1 auf dem Server zu Ende gespielt, der Tag danach: Beide stehen
+ * am Anfang von Kapitel 2, auf Today. Nur im Projekt mit Testkapitel (playwright.config.ts) sinnvoll.
+ */
+export async function chapterTwo(browser: Browser): Promise<{ a: Phone; b: Phone }> {
+  const { a, b } = await pair(browser, { safeArea: SAFE_AREA });
+  await finishChapter(a);
+  await tomorrow([a, b]);
+  for (const { page } of [a, b]) {
+    await refresh(page);
+    await openTab(page, 'Today');
+  }
+  return { a, b };
+}
+
 /** Stellt die Uhr des Servers auf morgen Mittag (UTC – in Berlin derselbe Kalendertag). */
 export async function tomorrow(phones: Phone[]): Promise<void> {
   await setClock(phones, `${nextDay(dayKey(new Date().toISOString()))}T12:00:00Z`);

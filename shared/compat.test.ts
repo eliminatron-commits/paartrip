@@ -48,11 +48,18 @@ interface OldHouseView {
 }
 
 /**
- * Die eine erlaubte Erweiterung seit Phase 8: neue Antwortarten (who, scale, rank). Sie stehen nur in Aufgaben späterer
- * Kapitel; die vorige App liest Antworten ausschließlich über die Aufgaben ihres eigenen Bündels und kennt solche
- * Aufgaben nicht. Dass Kapitel 1 nur choice und text nutzt, belegt der Test unten.
+ * Die erlaubten Erweiterungen: neue Antwortarten (who, scale, rank; Phase 8) und der Fortschritt von Notiz- und
+ * Foto-Aufgaben (share; Phase 9). Beide stehen nur in Aufgaben späterer Kapitel; die vorige App liest Fortschritt
+ * und Antworten ausschließlich über die Aufgaben ihres eigenen Bündels und kennt solche Aufgaben nicht. Dass
+ * Kapitel 1 nur choice und text nutzt und keine share-Aufgabe hat, belegen die Tests unten.
  */
-type OldAnswers<T> = T extends CurrentAnswer ? Extract<T, { kind: 'choice' | 'text' }> : T extends object ? { [K in keyof T]: OldAnswers<T[K]> } : T;
+type OldAnswers<T> = T extends CurrentAnswer
+  ? Extract<T, { kind: 'choice' | 'text' }>
+  : T extends { type: 'share' }
+    ? never
+    : T extends object
+      ? { [K in keyof T]: OldAnswers<T[K]> }
+      : T;
 
 /** Kompiliert nur, solange die heutige Sicht alles enthält, was die vorige App erwartet. */
 const asOld = (view: OldAnswers<HouseView>): OldHouseView => view;
@@ -69,4 +76,11 @@ it('Fragen in Kapitel 1 nutzen nur die Antwortarten, die die vorige App-Version 
   const kinds = content.chapters.filter((c) => c.number === 1).flatMap((c) => c.tasks.flatMap((t) => (t.type === 'knowme' ? [t.answer.kind] : [])));
   expect(kinds.length).toBeGreaterThan(0);
   expect(new Set(kinds)).toEqual(new Set(['choice', 'text']));
+});
+
+it('Kapitel 1 hat keine Notiz- oder Foto-Aufgabe – deren Fortschritt sieht die vorige App-Version nie', () => {
+  const content = generated as unknown as RulesContent;
+  const types = new Set(content.chapters.filter((c) => c.number === 1).flatMap((c) => c.tasks.map((t) => t.type)));
+  expect(types.has('share')).toBe(false);
+  expect(types).toEqual(new Set(['puzzle', 'knowme', 'reallife']));
 });

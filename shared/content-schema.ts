@@ -144,11 +144,25 @@ const realLifeTask = z.strictObject({
   doer: z.enum(['a', 'b', 'both']),
 });
 
-export const taskSchema = z.union([puzzleTask, knowMeTask, realLifeTask]);
+// Notiz oder Foto (seit Phase 9): Wer beiträgt (doer), schickt ein Foto mit optionaler Bildunterschrift bzw. eine
+// Notiz. Bei "both" sieht jeder den Beitrag des anderen, wenn beide abgeschickt haben; sonst sieht ihn der andere
+// nach dem Abschicken. Längen: shared/limits.ts; was eine gültige Abgabe ist: shared/share.ts.
+const shareTask = z.strictObject({
+  id,
+  type: z.literal('share'),
+  kind: z.enum(['photo', 'note']),
+  title: text,
+  /** Was fotografiert bzw. geschrieben werden soll. */
+  prompt: text,
+  doer: z.enum(['a', 'b', 'both']),
+});
+
+export const taskSchema = z.union([puzzleTask, knowMeTask, realLifeTask, shareTask]);
 export type Task = z.infer<typeof taskSchema>;
 export type PuzzleTask = Extract<Task, { type: 'puzzle' }>;
 export type KnowMeTask = Extract<Task, { type: 'knowme' }>;
 export type RealLifeTask = Extract<Task, { type: 'reallife' }>;
+export type ShareTask = Extract<Task, { type: 'share' }>;
 
 // ---------------------------------------------------------------- Haus und Katalog
 

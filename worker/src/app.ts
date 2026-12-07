@@ -3,12 +3,13 @@
 // Die Inhalte kommen von außen (createWorker): index.ts gibt die echten aus content/ hinein, die Tests des
 // Kapitelwechsels ein Bündel mit Testkapitel (worker/test/next/) – das nie veröffentlicht wird.
 import type { ActionResult } from '../../shared/actions.ts';
-import type { ApiError, ApiErrorCode, EnterHouseResponse, OkResponse, PushKeyResponse, RelinkResponse, SyncResponse } from '../../shared/api.ts';
+import { type ApiError, type ApiErrorCode, type EnterHouseResponse, type OkResponse, type PhotoResponse, type PushKeyResponse, type RelinkResponse, ROUTES, type SyncResponse } from '../../shared/api.ts';
 import type { RulesContent } from '../../shared/content-schema.ts';
 import { type HouseState, otherSlot } from '../../shared/model.ts';
 import { advance, announceTask, applyAction, createHouse, joinHouse, type PushEffect, type RuleContext } from '../../shared/rules.ts';
 import { deriveView, type ViewContext } from '../../shared/view.ts';
-import { CODE_LENGTH, normalizeCode, RELINK_HOURS } from '../../shared/limits.ts';
+import { CODE_LENGTH, LIMITS, normalizeCode, RELINK_HOURS } from '../../shared/limits.ts';
+import { visiblePhotoIds } from '../../shared/share.ts';
 import { createHouseSchema, joinHouseSchema, pushSubscribeSchema, syncSchema } from '../../shared/wire.ts';
 import { deliver, pushKeys, sendTest } from './push.ts';
 import {
@@ -25,8 +26,10 @@ import {
   insertHouse,
   knownActionIds,
   loadHouse,
+  loadPhoto,
   newCode,
   newToken,
+  type PhotoUpload,
   putRelinkCode,
   putSubscription,
   saveHouse,
@@ -63,6 +66,10 @@ function pauseBeforeRetry(): Promise<void> {
   return new Promise((done) => setTimeout(done, 5 + Math.random() * 25));
 }
 const MAX_BODY_CHARS = 100_000;
+/** Ein Abgleich darf ein Foto tragen (base64) und dazu, was sonst in einen Abgleich passt. */
+const MAX_SYNC_BODY_CHARS = LIMITS.photoChars + 100_000;
+/** Ein UTF-16-Zeichen belegt in UTF-8 höchstens 3 Bytes. */
+const MAX_UTF8_PER_CHAR = 3;
 
 class HttpError extends Error {
   status: number;
@@ -78,9 +85,16 @@ function json(body: unknown, status: number, headers: Record<string, string>): R
   return new Response(JSON.stringify(body), { status, headers: { ...headers, 'Content-Type': 'application/json; charset=utf-8' } });
 }
 
-async function readBody<T>(request: Request, schema: { safeParse(input: unknown): { success: true; data: T } | { success: false } }): Promise<T> {
+async function readBody<T>(
+  request: Request,
+  schema: { safeParse(input: unknown): { success: true; data: T } | { success: false } },
+  maxChars = MAX_BODY_CHARS,
+): Promise<T> {
+  // Steht die Länge im Kopf und ist sie schon in Bytes zu groß, wird der Körper gar nicht erst gelesen.
+  const declared = Number(request.headers.get('Content-Length'));
+  if (declared > maxChars * MAX_UTF8_PER_CHAR) throw new HttpError(413, 'bad_request', 'Request too large.');
   const text = await request.text();
-  if (text.length > MAX_BODY_CHARS) throw new HttpError(413, 'bad_request', 'Request too large.');
+  if (text.length > maxChars) throw new HttpError(413, 'bad_request', 'Request too large.');
   let raw: unknown;
   try {
     raw = JSON.parse(text);
@@ -187,7 +201,7 @@ async function claimRelinkCode(env: Env, code: string, rules: RuleContext): Prom
 
 async function handleSync(request: Request, env: Env, ctx: ExecutionContext, rules: RuleContext): Promise<SyncResponse> {
   const device = await requireDevice(request, env);
-  const { actions } = await readBody(request, syncSchema);
+  const { actions } = await readBody(request, syncSchema, MAX_SYNC_BODY_CHARS);
 
   for (let attempt = 0; attempt < WRITE_ATTEMPTS; attempt++) {
     const house = await loadHouse(env.DB, device.houseId);
@@ -203,6 +217,8 @@ async function handleSync(request: Request, env: Env, ctx: ExecutionContext, rul
     const results: ActionResult[] = [];
     const seen: SeenAction[] = [];
     const effects: PushEffect[] = [];
+    // Die Bilder der angewendeten Abgaben; sie kommen mit dem Stand in die Datenbank, nie in den Stand selbst.
+    const photos: PhotoUpload[] = [];
     for (const action of actions) {
       // Jede id wird höchstens einmal angewendet – auch wenn sie nach einem Abbruch erneut ankommt.
       if (known.has(action.id)) {
@@ -215,13 +231,14 @@ async function handleSync(request: Request, env: Env, ctx: ExecutionContext, rul
       results.push(applied.result);
       seen.push({ id: action.id, outcome: applied.result.outcome });
       effects.push(...applied.effects);
+      if (applied.result.outcome === 'applied' && action.type === 'share.submit' && action.photo) photos.push({ id: action.photo.id, jpeg: action.photo.jpeg });
     }
     // Hat eine Aktion das Kapitel abgeschlossen (letztes Stück, letzte Szene gesehen) und ist der Tag dafür
     // schon da, beginnt das nächste gleich – wie eine Aufgabe nach einer Pause sofort nachrückt.
     if (seen.length > 0) state = advance(state, rules);
 
     const unchanged = seen.length === 0 && state === house.state;
-    const saved = unchanged || (await saveHouse(env.DB, house, state, device.slot, seen, rules.now));
+    const saved = unchanged || (await saveHouse(env.DB, house, state, device.slot, seen, rules.now, photos));
     if (saved) {
       if (effects.length > 0) ctx.waitUntil(deliver(env, state, effects));
       // Die Sicht ist das Einzige, was das Gerät vom Stand erfährt.
@@ -230,6 +247,28 @@ async function handleSync(request: Request, env: Env, ctx: ExecutionContext, rul
     await pauseBeforeRetry();
   }
   throw new HttpError(503, 'busy', 'Please try again.');
+}
+
+// ---------------------------------------------------------------- Fotos
+
+const PHOTO_ID = /^[A-Za-z0-9-]{8,64}$/;
+
+/**
+ * Ein Foto abrufen: nur eines, das die eigene Sicht nennt (die Sicht filtert, was verborgen ist). Ein verborgenes
+ * Foto, eine ausgedachte id und das Foto eines fremden Hauses bekommen dieselbe Antwort – wer rät, erfährt nichts.
+ * Der Worker rechnet nie am Bild; er reicht den Text durch.
+ */
+async function handlePhoto(request: Request, env: Env, rules: RuleContext, id: string): Promise<PhotoResponse> {
+  const device = await requireDevice(request, env);
+  const missing = new HttpError(404, 'not_found', 'No such photo.');
+  if (!PHOTO_ID.test(id)) throw missing;
+  const house = await loadHouse(env.DB, device.houseId);
+  if (!house) throw missing;
+  const view = deriveView(house.state, device.slot, viewContext(rules, house.code));
+  if (!visiblePhotoIds(view).has(id)) throw missing;
+  const jpeg = await loadPhoto(env.DB, house.id, id);
+  if (jpeg === null) throw missing;
+  return { id, jpeg };
 }
 
 // ---------------------------------------------------------------- Push
@@ -289,6 +328,9 @@ async function route(request: Request, env: Env, ctx: ExecutionContext, content:
   const { pathname } = new URL(request.url);
   const rules: RuleContext = { content, now: serverNow(request, env) };
   const key = `${request.method} ${pathname}`;
+  if (request.method === ROUTES.photo.method && pathname.startsWith(ROUTES.photo.path)) {
+    return { status: 200, body: await handlePhoto(request, env, rules, pathname.slice(ROUTES.photo.path.length)) };
+  }
   switch (key) {
     case 'POST /houses':
       return { status: 201, body: await handleCreateHouse(request, env, rules) };
@@ -329,7 +371,12 @@ export function createWorker(content: RulesContent): ExportedHandler<Env> {
       if (request.headers.get('Origin') !== env.ALLOWED_ORIGIN) {
         return json({ error: 'forbidden', message: 'Requests are only accepted from the app.' } satisfies ApiError, 403, {});
       }
-      const cors = { 'Access-Control-Allow-Origin': env.ALLOWED_ORIGIN, Vary: 'Origin' };
+      // Fotos nie zwischenspeichern: Ob eines sichtbar ist, hängt vom Stand ab und ändert sich mit der Abgabe des anderen.
+      const cors = {
+        'Access-Control-Allow-Origin': env.ALLOWED_ORIGIN,
+        Vary: 'Origin',
+        ...(pathname.startsWith(ROUTES.photo.path) ? { 'Cache-Control': 'no-store' } : {}),
+      };
       if (request.method === 'OPTIONS') {
         return new Response(null, {
           status: 204,

@@ -76,6 +76,16 @@ describe('Aufgaben-Schema', () => {
     expect(taskSchema.safeParse({ id: 'r', type: 'reallife', title: 'T', text: 'Call.', doer: 'a' }).success).toBe(true);
   });
 
+  it('Notiz oder Foto: nimmt beide Arten mit jedem Beitragenden an und lehnt Unstimmiges ab', () => {
+    const share = (patch: Record<string, unknown>) => taskSchema.safeParse({ id: 's', type: 'share', kind: 'photo', doer: 'both', title: 'T', prompt: 'P', ...patch }).success;
+    for (const kind of ['photo', 'note']) for (const doer of ['a', 'b', 'both']) expect(share({ kind, doer }), `${kind}/${doer}`).toBe(true);
+    expect(share({ kind: 'video' })).toBe(false);
+    expect(share({ doer: 'c' })).toBe(false);
+    expect(share({ prompt: undefined })).toBe(false);
+    expect(share({ title: undefined })).toBe(false);
+    expect(share({ maxLength: 10 })).toBe(false);
+  });
+
   it('Frageformate: nimmt jede Antwortart an und lehnt Unstimmiges ab', () => {
     const q = (answer: unknown) => taskSchema.safeParse({ id: 'q', type: 'knowme', question: 'Q?', answer }).success;
     expect(q({ kind: 'text', maxLength: 60 })).toBe(true);

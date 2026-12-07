@@ -5,9 +5,12 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import generated from '../../generated/content-rules.json';
 import type { SyncRequest, SyncResponse } from '../../shared/api.ts';
 import type { RulesContent } from '../../shared/content-schema.ts';
+import { type PhotoUpload } from '../../shared/actions.ts';
+import { TEST_JPEG } from '../../shared/autoplay.ts';
 import { LIMITS } from '../../shared/limits.ts';
 import type { HouseState, Slot } from '../../shared/model.ts';
 import { applyAction, createHouse, joinHouse } from '../../shared/rules.ts';
+import { PHOTO_TIMEOUT_MS } from '../../shared/share.ts';
 import { deriveView } from '../../shared/view.ts';
 import { syncSchema } from '../../shared/wire.ts';
 import { ApiFailure, type Transport } from './api.ts';
@@ -30,6 +33,10 @@ class FakeServer {
   /** Wird aufgerufen, während eine Abgleich-Anfrage unterwegs ist. */
   duringSync: (() => void) | null = null;
   syncRequests: SyncRequest[] = [];
+  /** Zeitgrenze, mit der jede Abgleich-Anfrage kam (undefined: die übliche). Parallel zu `syncRequests`. */
+  syncTimeouts: (number | undefined)[] = [];
+  /** Abgleiche mit Foto (also mit der langen Zeitgrenze) laufen in die Zeitgrenze, ohne dass der Server sie anwendet. */
+  failPhotoUploads = false;
 
   private view(slot: Slot) {
     return deriveView(this.state!, slot, { content, now: NOW, pairingCode: CODE });
@@ -59,13 +66,15 @@ class FakeServer {
         this.state = next;
         return this.enter('b');
       },
-      sync: async (token, body): Promise<SyncResponse> => {
+      sync: async (token, body, options): Promise<SyncResponse> => {
         reach();
+        if (this.failPhotoUploads && body.actions.some((a) => a.type === 'share.submit' && a.photo)) throw new ApiFailure('offline', 'No connection.');
         const slot = this.tokens.get(token);
         if (!slot || !this.state) throw new ApiFailure('unauthorized', 'This device is not linked to a house.');
         // Wie der Worker: Was nicht dem Schema entspricht, wird als Ganzes abgewiesen.
         if (!syncSchema.safeParse(body).success) throw new ApiFailure('bad_request', 'Request does not match the expected shape.');
         this.syncRequests.push(structuredClone(body));
+        this.syncTimeouts.push(options?.timeoutMs);
         const results = body.actions.map((action) => {
           if (this.seen.has(action.id)) return { id: action.id, outcome: 'duplicate' as const };
           this.seen.add(action.id);
@@ -102,13 +111,13 @@ beforeEach(() => {
  * Ein Gerät: eigener Speicher (Name der Datenbank), eigener Abgleich. Derselbe Name = dasselbe Gerät nach Neustart.
  * `wrap` hängt sich in den Speicher, um Abläufe mitten im Schreiben nachzustellen.
  */
-async function device(name: string, wrap: (store: LocalStore) => LocalStore = (store) => store) {
+async function device(name: string, wrap: (store: LocalStore) => LocalStore = (store) => store, onSwitched?: () => Promise<void> | void) {
   const snapshots: Snapshot[] = [];
   const store = wrap(await openStore(name, idb));
   const engine = new SyncEngine(store, server.transport(), (s) => snapshots.push(s), {
     now: () => new Date(NOW),
     id: () => `action-${name}-${String(++ids).padStart(4, '0')}`,
-  });
+  }, onSwitched);
   await engine.load();
   return { engine, store, snapshots, get last() { return snapshots.at(-1)!; } };
 }
@@ -406,5 +415,173 @@ describe('Einstellungen des Geräts', () => {
     const expected = { introSeen: ['sequence'], draft: { taskId: 'some-task', value: [2, 0, 1] }, sound: false };
     expect(phone.last.settings).toMatchObject(expected);
     expect((await device('phone-a')).last.settings).toMatchObject(expected);
+  });
+});
+
+describe('Foto in der Warteschlange', () => {
+  const photo = (id: string, patch: Partial<PhotoUpload> = {}): PhotoUpload => ({ id, width: 8, height: 6, jpeg: TEST_JPEG, ...patch });
+  const submitPhoto = (id: string, patch: Partial<PhotoUpload> = {}) => ({ type: 'share.submit' as const, taskId: 'some-task', text: null, photo: photo(id, patch) });
+  const deposit = (text: string) => ({ type: 'coupon.deposit' as const, text });
+  /** Was in einer Anfrage steckt: Typ und, bei Fotos, die id. */
+  const shape = (request: SyncRequest) => request.actions.map((a) => (a.type === 'share.submit' ? `photo:${a.photo?.id}` : a.type));
+
+  it('eine Aktion mit Foto reist allein mit der langen Zeitgrenze; was davor wartet, geht vorher in eigenen Teilen, was danach, im Anschluss', async () => {
+    const { a } = await pairedDevices();
+    server.online = false;
+    await a.engine.dispatch(deposit('one'));
+    await a.engine.dispatch(deposit('two'));
+    await a.engine.dispatch(submitPhoto('photo-0001'));
+    await a.engine.dispatch(deposit('three'));
+    await a.engine.dispatch(submitPhoto('photo-0002'));
+
+    server.online = true;
+    server.syncRequests = [];
+    server.syncTimeouts = [];
+    await a.engine.sync();
+    expect(server.syncRequests.map(shape)).toEqual([['coupon.deposit', 'coupon.deposit'], ['photo:photo-0001'], ['coupon.deposit'], ['photo:photo-0002']]);
+    expect(server.syncTimeouts).toEqual([undefined, PHOTO_TIMEOUT_MS, undefined, PHOTO_TIMEOUT_MS]);
+    expect(a.last).toMatchObject({ pending: 0, offline: false, error: null });
+    expect(server.secretTexts()).toEqual(['one', 'two', 'three']);
+  });
+
+  it('ein Foto an erster Stelle geht sofort allein raus', async () => {
+    const { a } = await pairedDevices();
+    server.syncRequests = [];
+    server.syncTimeouts = [];
+    await a.engine.dispatch(submitPhoto('photo-0001'));
+    expect(server.syncRequests.map(shape)).toEqual([['photo:photo-0001']]);
+    expect(server.syncTimeouts).toEqual([PHOTO_TIMEOUT_MS]);
+  });
+
+  it('Aktionen ohne Foto gehen weiter mit der üblichen Zeitgrenze', async () => {
+    const { a } = await pairedDevices();
+    server.syncTimeouts = [];
+    await a.engine.dispatch(deposit('plain'));
+    expect(server.syncTimeouts).toEqual([undefined]);
+  });
+
+  it('ein Foto, das den Server nicht erreicht, hält die Sicht nicht auf: ein leerer Abgleich holt sie trotzdem', async () => {
+    const { a, b } = await pairedDevices();
+    await b.engine.dispatch(deposit('from Bao'));
+    expect(a.last.view?.coupons.filter((c) => c.kind === 'secret')).toHaveLength(0);
+
+    server.failPhotoUploads = true;
+    server.syncRequests = [];
+    await a.engine.dispatch(submitPhoto('photo-0001'));
+    // Das Foto wartet weiter, das Gerät gilt als offline – aber die Sicht ist frisch (Bao hat etwas hinterlegt).
+    expect(a.last).toMatchObject({ pending: 1, offline: true });
+    expect(a.last.view?.coupons.filter((c) => c.kind === 'secret')).toEqual([expect.objectContaining({ from: 'b', state: 'veiled' })]);
+    expect(server.syncRequests.map(shape)).toEqual([[]]);
+    expect(server.syncTimeouts.at(-1)).toBeUndefined();
+    // Die Sicht ist auch gesichert, nicht nur im Speicher.
+    expect((await a.store.load()).view?.coupons.filter((c) => c.kind === 'secret')).toHaveLength(1);
+    expect((await a.store.load()).queue.map((x) => x.type)).toEqual(['share.submit']);
+
+    server.failPhotoUploads = false;
+    await a.engine.sync();
+    expect(a.last).toMatchObject({ pending: 0, offline: false });
+  });
+
+  it('scheitert das Foto, bleibt die Reihenfolge: spätere Aktionen warten hinter ihm und gehen danach in dieser Reihenfolge raus', async () => {
+    const { a } = await pairedDevices();
+    server.failPhotoUploads = true;
+    await a.engine.dispatch(deposit('before'));
+    await a.engine.dispatch(submitPhoto('photo-0001'));
+    await a.engine.dispatch(deposit('after'));
+    expect(a.last.queued.map((x) => x.type)).toEqual(['share.submit', 'coupon.deposit']);
+    // Nichts hinter dem Foto wurde vorgezogen.
+    expect(server.secretTexts()).toEqual(['before']);
+
+    server.failPhotoUploads = false;
+    server.syncRequests = [];
+    await a.engine.sync();
+    expect(server.syncRequests.map(shape)).toEqual([['photo:photo-0001'], ['coupon.deposit']]);
+    expect(server.secretTexts()).toEqual(['before', 'after']);
+    expect(a.last.pending).toBe(0);
+  });
+
+  it('ist das Foto angekommen und nur die Antwort verloren, geht es nicht doppelt ein', async () => {
+    const { a } = await pairedDevices();
+    server.loseNextResponse = true;
+    await a.engine.dispatch(submitPhoto('photo-0001'));
+    expect(a.last).toMatchObject({ pending: 1, offline: true });
+
+    await a.engine.sync();
+    expect(a.last).toMatchObject({ pending: 0, offline: false });
+    // Dieselbe Aktion (gleiche id) wurde zweimal gesendet und nur einmal angewendet.
+    const photoIds = server.syncRequests.filter((r) => r.actions.length > 0).map((r) => r.actions[0]!.id);
+    expect(photoIds).toHaveLength(2);
+    expect(new Set(photoIds).size).toBe(1);
+  });
+
+  it('ein Foto, das der Server als fehlerhaft abweist, wird verworfen wie jede andere Aktion – die übrigen kommen durch', async () => {
+    const { a } = await pairedDevices();
+    server.online = false;
+    await a.engine.dispatch(deposit('first'));
+    await a.engine.dispatch(submitPhoto('photo-bad-1', { width: 0 }));
+    await a.engine.dispatch(deposit('last'));
+
+    server.online = true;
+    await a.engine.sync();
+    expect(a.last).toMatchObject({ pending: 0, rejected: 1, error: null, offline: false });
+    expect(server.secretTexts()).toEqual(['first', 'last']);
+    expect((await a.store.load()).queue).toEqual([]);
+  });
+
+  it('die Sicht der Oberfläche enthält nur Verweis und Maße, die Warteschlange im Speicher das ganze Bild', async () => {
+    const { a } = await pairedDevices();
+    server.online = false;
+    await a.engine.dispatch(submitPhoto('photo-0001'));
+    await a.engine.dispatch(deposit('note'));
+
+    const [queuedPhoto] = a.last.queued;
+    expect(queuedPhoto).toMatchObject({ type: 'share.submit', taskId: 'some-task', photo: { id: 'photo-0001', width: 8, height: 6, jpeg: '' } });
+    expect(JSON.stringify(a.last.queued)).not.toContain(TEST_JPEG.slice(0, 60));
+    for (const snapshot of a.snapshots) expect(JSON.stringify(snapshot.queued)).not.toContain(TEST_JPEG.slice(0, 60));
+
+    // Gesichert ist das ganze Bild: im Speicher, nach einem Neustart und in der Sicherungsdatei.
+    const stored = (await a.store.load()).queue[0];
+    expect(stored).toMatchObject({ type: 'share.submit', photo: { jpeg: TEST_JPEG } });
+    const restarted = await device('phone-a');
+    expect(restarted.last.queued[0]).toMatchObject({ photo: { id: 'photo-0001', jpeg: '' } });
+    expect((await restarted.engine.exportDevice()).queue[0]).toMatchObject({ photo: { jpeg: TEST_JPEG } });
+
+    // Und abgeschickt wird das ganze Bild.
+    server.online = true;
+    server.syncRequests = [];
+    await restarted.engine.sync();
+    expect(server.syncRequests[0]?.actions[0]).toMatchObject({ type: 'share.submit', photo: { jpeg: TEST_JPEG } });
+  });
+});
+
+describe('Rollenwechsel meldet sich', () => {
+  it('Import und Neuanfang rufen den Rückruf auf – bevor die neue Sicht gemeldet wird', async () => {
+    const { a } = await pairedDevices();
+    const file = JSON.stringify(await a.engine.exportDevice());
+    const calls: string[] = [];
+    let phoneRef: Awaited<ReturnType<typeof device>> | null = null;
+    const phone = await device('phone-new', undefined, () => {
+      // Zu diesem Zeitpunkt hat die Oberfläche die neue Sicht noch nicht gesehen.
+      calls.push(`switched (view of ${phoneRef?.last.view?.houseId ?? 'none'})`);
+    });
+    phoneRef = phone;
+
+    await phone.engine.importDevice(file);
+    expect(calls).toEqual(['switched (view of none)']);
+    expect(phone.last.view?.houseId).toBe('house-1');
+    expect(phone.engine.houseId).toBe('house-1');
+
+    await phone.engine.reset();
+    expect(calls).toHaveLength(2);
+    expect(phone.engine.houseId).toBeNull();
+  });
+
+  it('der Rückruf läuft nicht, wenn die Datei abgelehnt wird', async () => {
+    let calls = 0;
+    const phone = await device('phone-new', undefined, () => {
+      calls += 1;
+    });
+    await expect(phone.engine.importDevice('not json')).rejects.toBeInstanceOf(DeviceFileError);
+    expect(calls).toBe(0);
   });
 });

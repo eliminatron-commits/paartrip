@@ -5,8 +5,13 @@ import type { ActionBody } from './actions.ts';
 import type { RulesChapter } from './content-schema.ts';
 import { type ActiveTask, type KnowMeAnswer, otherSlot, type Slot } from './model.ts';
 import { WHO_PICKS } from './knowme.ts';
+import { contributorsOf } from './share.ts';
 import { canSolve } from './puzzles/kinds.ts';
 import { hasActed, receiversOf } from './rules.ts';
+
+/** Ein winziges, echtes JPEG (8×6, im Test-Browser erzeugt) – für Testserver und Tests, die eine Foto-Aufgabe abschließen. */
+export const TEST_JPEG = '/9j/4AAQSkZJRgABAQAAAQABAAD/4gHYSUNDX1BST0ZJTEUAAQEAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADb/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAAGAAgDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAP/xAAZEAEAAgMAAAAAAAAAAAAAAAAAAgUGIjH/xAAVAQEBAAAAAAAAAAAAAAAAAAAFBv/EABoRAAAHAAAAAAAAAAAAAAAAAAABAgMEEyH/2gAMAwEAAhEDEQA/AI4xWw04AnJjirD0KxG01lg//9k=';
+export const TEST_JPEG_SIZE = { width: 8, height: 6 } as const;
 
 export interface Step {
   slot: Slot;
@@ -53,6 +58,18 @@ export function finishingSteps(taskId: string, chapter: RulesChapter, acted: Slo
       return receiversOf(spec)
         .filter((slot) => !acted.includes(slot))
         .map((slot): Step => ({ slot, action: { type: 'reallife.confirm', taskId } }));
+    case 'share':
+      return contributorsOf(spec)
+        .filter((slot) => !acted.includes(slot))
+        .map(
+          (slot): Step => ({
+            slot,
+            action:
+              spec.kind === 'note'
+                ? { type: 'share.submit', taskId, text: `A note from ${slot}`, photo: null }
+                : { type: 'share.submit', taskId, text: null, photo: { id: `${taskId}-${slot}`, width: TEST_JPEG_SIZE.width, height: TEST_JPEG_SIZE.height, jpeg: TEST_JPEG } },
+          }),
+        );
   }
 }
 

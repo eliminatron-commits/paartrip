@@ -2,14 +2,15 @@
 // Zwei Spieler spielen Kapitel 1 zu Ende, am Tag danach beginnt Kapitel 2 – beim Abgleich oder im Morgen-Lauf.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import withNext from '../../generated-next/content-rules.json';
-import type { PushPayload, SyncResponse } from '../../shared/api.ts';
+import type { PushPayload } from '../../shared/api.ts';
 import type { RulesContent } from '../../shared/content-schema.ts';
-import { type HouseState, type HouseView, type KnowMeAnswer, otherSlot, type Slot } from '../../shared/model.ts';
+import { type HouseState, type KnowMeAnswer, otherSlot, type Slot } from '../../shared/model.ts';
 import { FORMAT_QUESTIONS } from '../../scripts/test-chapter.ts';
 import { finishingSteps } from '../../shared/autoplay.ts';
-import { activeTurn, advance, hasActed, moveSpotsFor, placeSpotsFor, unplacedDeco } from '../../shared/rules.ts';
+import { activeTurn, advance, hasActed } from '../../shared/rules.ts';
 import { nextDay } from '../../shared/time.ts';
-import { action, call, noon, ORIGIN, type Pair, pair, playTask, type Reply, sync } from './client.ts';
+import { action, call, noon, ORIGIN, type Pair, pair, playTask, sync } from './client.ts';
+import { applied, finishChapter as playChapter } from './chapter-play.ts';
 import { type LocalApi, NEXT_CONFIG, startLocalApi } from './local-api.ts';
 import { decryptPush, type FakePushService, newDeviceKeys, startFakePushService } from './receive.ts';
 
@@ -40,48 +41,7 @@ afterAll(async () => {
   await Promise.all([api.close(), service.close()]);
 });
 
-async function applied(reply: Promise<Reply<SyncResponse>>, what: string): Promise<HouseView> {
-  const { json, text } = await reply;
-  expect(json.results, `${what}: ${text.slice(0, 300)}`).toMatchObject([{ outcome: 'applied' }]);
-  return json.view;
-}
-
-/**
- * Spielt das laufende Kapitel über die Schnittstelle zu Ende: jede Aufgabe (eine pro Tag), jeder Bauzug, jedes
- * Dekostück, jede Szene. `keepScene` lässt die letzte Szene für b ungesehen. Liefert den Tag der letzten Aufgabe.
- */
-async function finishChapter(players: Pair, day: string, keepScene = false): Promise<string> {
-  let view = (await sync(api, players.a.token, [], noon(day))).json.view;
-  const chapter = TWO.chapters.find((c) => c.number === view.chapter)!;
-  let last = day;
-  while (view.done.length < chapter.tasks.length) {
-    const now = noon(day);
-    await playTask(api, players, now, 'b', TWO);
-    view = (await sync(api, players.a.token, [], now)).json.view;
-    const turn = activeTurn(view);
-    if (turn) {
-      const pieceId = turn.offer[0]!;
-      await applied(sync(api, players[turn.chooser].token, [action({ type: 'build.choose', turn: turn.n, pieceId })], now), `wählen ${turn.n}`);
-      view = (await sync(api, players.a.token, [], now)).json.view;
-      const spot = placeSpotsFor(chapter.pieces.find((p) => p.id === pieceId)!, view, chapter)[0]!;
-      view = await applied(sync(api, players[otherSlot(turn.chooser)].token, [action({ type: 'build.place', turn: turn.n, spotId: spot.id })], now), `platzieren ${turn.n}`);
-    }
-    for (const deco of unplacedDeco(view)) {
-      const spot = moveSpotsFor(chapter.pieces.find((p) => p.id === deco)!, view, chapter)[0]!;
-      view = await applied(sync(api, players.a.token, [action({ type: 'piece.move', pieceId: deco, spotId: spot.id })], now), `Dekostück ${deco}`);
-    }
-    const finalTask = view.done.length === chapter.tasks.length;
-    for (const m of view.milestones) {
-      for (const slot of ['a', 'b'] as Slot[]) {
-        if (m.seenBy.includes(slot) || (finalTask && keepScene && slot === 'b')) continue;
-        view = await applied(sync(api, players[slot].token, [action({ type: 'milestone.seen', milestone: m.at })], now), `Szene ${m.at} für ${slot}`);
-      }
-    }
-    last = day;
-    day = nextDay(day);
-  }
-  return last;
-}
+const finishChapter = (players: Pair, day: string, keepScene = false) => playChapter(api, TWO, players, day, keepScene);
 
 describe('Kapitelwechsel über die Schnittstelle', () => {
   it('am Tag nach der letzten Aufgabe beginnt Kapitel 2; Kapitel 1 steht vollständig in past, die Antwort bleibt klein', async () => {

@@ -3,7 +3,7 @@
 // Svelte. Wartende eigene Aktionen (`queued`) dienen nur dazu, schon Abgeschicktes nicht noch einmal anzubieten.
 import type { Action } from '../../shared/actions.ts';
 import type { Chapter, Content, Task } from '../../shared/content-schema.ts';
-import { type ActiveTaskView, type HouseView, type KnowMeAnswer, otherSlot, type Slot } from '../../shared/model.ts';
+import { type ActiveTaskView, type HouseView, type KnowMeAnswer, otherSlot, type PhotoRef, type Slot } from '../../shared/model.ts';
 import { receiversOf } from '../../shared/rules.ts';
 import { isFree, samePlaces } from '../../shared/knowme.ts';
 import { answerText, namesOf } from './house.ts';
@@ -47,6 +47,9 @@ export function myStepOpen(now: Today | null, you: Slot, queued: Action[]): bool
       return progress.mine === null && !taskSent(queued, 'knowme.submit', task.taskId);
     case 'reallife':
       return spec.type === 'reallife' && confirms(spec, you) && !progress.confirmedBy.includes(you) && !taskSent(queued, 'reallife.confirm', task.taskId);
+    // Notiz oder Foto: nur wer beiträgt, und nur bis er abgeschickt hat.
+    case 'share':
+      return progress.contributors.includes(you) && progress.mine === null && !taskSent(queued, 'share.submit', task.taskId);
   }
 }
 
@@ -140,4 +143,42 @@ export function reveals(view: HouseView, chapter: Chapter, queued: Action[], con
 /** Wartet auf "Today" etwas auf diesen Spieler? */
 export function todayWaits(view: HouseView, chapter: Chapter, queued: Action[], content?: Pick<Content, 'chapters'>): boolean {
   return myStepOpen(today(view, chapter), view.you, queued) || reveals(view, chapter, queued, content).some((r) => r.myVerdict === 'open');
+}
+
+// ---------------------------------------------------------------- Notiz oder Foto, erledigt
+
+/** Ein Beitrag zu einer erledigten Notiz- oder Foto-Aufgabe, mit dem Namen dessen, der ihn geschickt hat. */
+export interface SharedEntry {
+  slot: Slot;
+  name: string;
+  text: string | null;
+  photo: PhotoRef | null;
+}
+
+/** Die zuletzt erledigte Aufgabe, wenn sie eine Notiz oder ein Foto war – mit allen Beiträgen. */
+export interface Shared {
+  taskId: string;
+  kind: 'photo' | 'note';
+  title: string;
+  entries: SharedEntry[];
+}
+
+/**
+ * Was "Today" unter der Aufgabe zeigt: die zuletzt erledigte Aufgabe, wenn sie eine Notiz oder ein Foto war. Wie
+ * aufgedeckte Fragen bleibt sie stehen, bis die nächste Aufgabe erledigt ist – auch über eine Kapitelgrenze. Die
+ * Aufgaben schlägt `content` über alle Kapitel nach; was diese Version der App nicht kennt, zeigt sie nicht.
+ */
+export function lastShared(view: HouseView, content: Pick<Content, 'chapters'>): Shared | null {
+  const latest = [...view.past, view].flatMap((record) => record.done).at(-1);
+  if (!latest || latest.progress.type !== 'share') return null;
+  const spec = content.chapters.flatMap((c) => c.tasks).find((t) => t.id === latest.taskId);
+  if (!spec || spec.type !== 'share') return null;
+  const names = namesOf(view.players);
+  // Der eigene Beitrag zuerst.
+  const order: Slot[] = [view.you, otherSlot(view.you)];
+  const entries = order.flatMap((slot) => {
+    const entry = latest.progress.type === 'share' ? latest.progress.entries[slot] : undefined;
+    return entry ? [{ slot, name: names[slot], text: entry.text, photo: entry.photo }] : [];
+  });
+  return { taskId: latest.taskId, kind: spec.kind, title: spec.title, entries };
 }

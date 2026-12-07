@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import generated from '../../generated/content.json';
 import type { Action, ActionBody } from '../../shared/actions.ts';
-import { stepsToFinish } from '../../shared/autoplay.ts';
+import { stepsToFinish, TEST_JPEG, TEST_JPEG_SIZE } from '../../shared/autoplay.ts';
 import type { Chapter, Content, Task } from '../../shared/content-schema.ts';
 import { type HouseState, type HouseView, type KnowMeAnswer, otherSlot, type Slot } from '../../shared/model.ts';
 import { advance, applyAction, createHouse, joinHouse, type RuleContext } from '../../shared/rules.ts';
 import { nextDay } from '../../shared/time.ts';
-import { FORMAT_QUESTIONS } from '../../scripts/test-chapter.ts';
+import { FORMAT_QUESTIONS, SHARE_TASKS } from '../../scripts/test-chapter.ts';
 import { deriveView } from '../../shared/view.ts';
-import { myStepOpen, reveals, taskSent, today, todayWaits } from './tasks.ts';
+import { lastShared, myStepOpen, reveals, taskSent, today, todayWaits } from './tasks.ts';
 
 // Die Sichten entstehen wie im Betrieb: Regeln anwenden, dann für einen Spieler ableiten.
 const full = generated as unknown as Content;
@@ -379,5 +379,56 @@ describe('Frageformate aufgedeckt', () => {
     expect(todayWaits(g.view(state, 'a'), g.chapter, [])).toBe(true);
     state = g.play(state, 'a', { type: 'knowme.judge', taskId: sentence.id, counts: true });
     expect(reveals(g.view(state, 'a'), g.chapter, [])).toMatchObject([{ myVerdict: 'done', theirHeart: true }]);
+  });
+});
+
+describe('Notiz oder Foto', () => {
+  const [photoTask, noteTask] = SHARE_TASKS as [Task, Task];
+  const shareSubmit = (taskId: string, text: string | null, photo: { id: string } | null): ActionBody => ({
+    type: 'share.submit',
+    taskId,
+    text,
+    photo: photo ? { id: photo.id, width: TEST_JPEG_SIZE.width, height: TEST_JPEG_SIZE.height, jpeg: TEST_JPEG } : null,
+  });
+
+  it('der Punkt am Reiter: bei beiden für jeden bis zur eigenen Abgabe, bei einem nur für ihn', () => {
+    const both = game(photoTask, noteTask);
+    const start = both.start();
+    for (const you of ['a', 'b'] as const) expect(myStepOpen(today(both.view(start, you), both.chapter), you, [])).toBe(true);
+    const half = both.play(start, 'a', shareSubmit(photoTask.id, null, { id: 'photo-dot-a-0001' }));
+    expect(myStepOpen(today(both.view(half, 'a'), both.chapter), 'a', [])).toBe(false);
+    expect(myStepOpen(today(both.view(half, 'b'), both.chapter), 'b', [])).toBe(true);
+    // Unterwegs zählt als getan.
+    const sent: Action[] = both.queued(shareSubmit(photoTask.id, null, { id: 'photo-dot-b-0001' }));
+    expect(myStepOpen(today(both.view(half, 'b'), both.chapter), 'b', sent)).toBe(false);
+
+    const one = game(noteTask, photoTask);
+    const open = one.start();
+    expect(myStepOpen(today(one.view(open, 'a'), one.chapter), 'a', [])).toBe(true);
+    expect(myStepOpen(today(one.view(open, 'b'), one.chapter), 'b', [])).toBe(false);
+    expect(todayWaits(one.view(open, 'b'), one.chapter, [])).toBe(false);
+  });
+
+  it('erledigt zeigt Today die Beiträge, der eigene zuerst – bis die nächste Aufgabe erledigt ist', () => {
+    const g = game(photoTask, puzzle);
+    let state = g.play(g.start(), 'a', shareSubmit(photoTask.id, 'The river', { id: 'photo-card-a-0001' }));
+    // Vor dem Abschluss gibt es keine Karte.
+    expect(lastShared(g.view(state, 'b'), { chapters: [g.chapter] })).toBeNull();
+    state = g.play(state, 'b', shareSubmit(photoTask.id, null, { id: 'photo-card-b-0001' }));
+    const forB = lastShared(g.view(state, 'b'), { chapters: [g.chapter] });
+    expect(forB).toMatchObject({ taskId: photoTask.id, kind: 'photo', title: photoTask.type === 'share' ? photoTask.title : '' });
+    expect(forB?.entries.map((e) => [e.slot, e.name, e.text, e.photo?.id])).toEqual([
+      ['b', 'Bao', null, 'photo-card-b-0001'],
+      ['a', 'Ada', 'The river', 'photo-card-a-0001'],
+    ]);
+    const next = g.finish(advance(state, { content: { ...full, chapters: [g.chapter] }, now: `${nextDay(DAY)}T11:00:00.000Z` }), nextDay(DAY));
+    expect(lastShared(g.view(next, 'a', nextDay(nextDay(DAY))), { chapters: [g.chapter] })).toBeNull();
+  });
+
+  it('eine Aufgabe, die diese Version nicht kennt, ergibt keine Karte', () => {
+    const g = game(noteTask, puzzle);
+    const state = g.play(g.start(), 'a', shareSubmit(noteTask.id, 'A picnic', null));
+    expect(lastShared(g.view(state, 'b'), { chapters: [g.chapter] })).toMatchObject({ entries: [{ slot: 'a', text: 'A picnic' }] });
+    expect(lastShared(g.view(state, 'b'), { chapters: [] })).toBeNull();
   });
 });

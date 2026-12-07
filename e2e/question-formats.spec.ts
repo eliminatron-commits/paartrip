@@ -5,7 +5,7 @@
 import { readFile } from 'node:fs/promises';
 import { expect, type Page, test } from '@playwright/test';
 import type { Content, KnowMeTask } from '../shared/content-schema.ts';
-import { closePhones, finishChapter, nextTask, openTab, openTabPastMilestone, openTask, pair, type Phone, refresh, SAFE_AREA, taskCard, tomorrow } from './phones.ts';
+import { chapterTwo, closePhones, nextTask, openTab, openTabPastMilestone, openTask, type Phone, refresh, taskCard } from './phones.ts';
 import { checkScreen } from './screen-checks.ts';
 
 test.afterEach(closePhones);
@@ -39,18 +39,6 @@ async function answer(page: Page, own: Fill, guess: Fill, screenshot?: string): 
   await guess(page.getByTestId('knowme-guess'));
   if (screenshot) await checkScreen(page, screenshot);
   await page.getByRole('button', { name: 'Lock it in' }).click();
-}
-
-/** Beide Geräte stehen am Anfang von Kapitel 2, auf Today. */
-async function chapterTwo(browser: Parameters<typeof pair>[0]): Promise<{ a: Phone; b: Phone }> {
-  const { a, b } = await pair(browser, { safeArea: SAFE_AREA });
-  await finishChapter(a);
-  await tomorrow([a, b]);
-  for (const { page } of [a, b]) {
-    await refresh(page);
-    await openTab(page, 'Today');
-  }
-  return { a, b };
 }
 
 /** Lässt die nächste Aufgabe erscheinen und holt sie auf beide Geräte. */

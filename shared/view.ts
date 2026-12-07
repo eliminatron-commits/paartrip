@@ -20,11 +20,13 @@ import {
   type PastChapterView,
   type Placement,
   type ReachedMilestone,
+  type ShareEntry,
   type Slot,
   type TaskProgress,
   type TaskProgressView,
 } from './model.ts';
 import { chapterOf, chapterOpensOn, upcomingTask } from './rules.ts';
+import { allIn, photoRef } from './share.ts';
 import { dayKey, nextDay } from './time.ts';
 
 export interface ViewContext {
@@ -33,6 +35,11 @@ export interface ViewContext {
   now: IsoTime;
   /** Kopplungscode des Hauses; in die Sicht kommt er nur für a und nur, solange b fehlt. */
   pairingCode: string;
+}
+
+/** Ein Beitrag Feld für Feld: nie mehr als Text, Verweis aufs Foto und Zeit. */
+function entryView(entry: ShareEntry): ShareEntry {
+  return { text: entry.text, photo: entry.photo ? photoRef(entry.photo) : null, at: entry.at };
 }
 
 /** Feld für Feld kopiert: In die Sicht kommt nur, was zur Antwortart gehört. */
@@ -62,6 +69,14 @@ function doneProgressView(progress: TaskProgress): TaskProgress {
       return { type: 'puzzle', solvedBy: progress.solvedBy };
     case 'reallife':
       return { type: 'reallife', confirmedBy: [...progress.confirmedBy] };
+    case 'share': {
+      const entries: Partial<Record<Slot, ShareEntry>> = {};
+      for (const slot of ['a', 'b'] as const) {
+        const entry = progress.entries[slot];
+        if (entry) entries[slot] = entryView(entry);
+      }
+      return { type: 'share', contributors: [...progress.contributors], entries };
+    }
     case 'knowme': {
       const submissions: Partial<Record<Slot, KnowMeSubmission>> = {};
       for (const slot of ['a', 'b'] as const) {
@@ -79,6 +94,19 @@ function progressView(progress: TaskProgress, you: Slot): TaskProgressView {
       return { type: 'puzzle', solvedBy: progress.solvedBy };
     case 'reallife':
       return { type: 'reallife', confirmedBy: [...progress.confirmedBy] };
+    case 'share': {
+      // Der Beitrag des anderen erst, wenn alle Beitragenden abgegeben haben – bei einem Beitragenden also,
+      // sobald er abgeschickt hat. Vorher nur die Tatsache, dass er abgegeben hat.
+      const mine = progress.entries[you];
+      const theirs = progress.entries[otherSlot(you)];
+      return {
+        type: 'share',
+        contributors: [...progress.contributors],
+        mine: mine ? entryView(mine) : null,
+        theirsSubmitted: theirs !== undefined,
+        theirs: theirs && allIn(progress) ? entryView(theirs) : null,
+      };
+    }
     case 'knowme': {
       const mine = submissionView(progress.submissions[you]);
       const theirs = submissionView(progress.submissions[otherSlot(you)]);

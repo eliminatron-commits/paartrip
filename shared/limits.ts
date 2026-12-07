@@ -4,6 +4,14 @@ export const LIMITS = {
   nameLength: 24,
   couponTextLength: 200,
   knowMeTextLength: 120,
+  /** Notiz-Aufgabe (Phase 9). Der Stand trägt jede Notiz dauerhaft – shared/share.test.ts prüft die Größe des Stands. */
+  noteLength: 600,
+  /** Bildunterschrift einer Foto-Aufgabe. */
+  captionLength: 140,
+  /** Ein Foto als JPEG höchstens so groß (Ziel: PHOTO_TARGET_BYTES in shared/share.ts). */
+  photoBytes: 450_000,
+  /** Dasselbe als base64: 4 Zeichen je 3 Bytes. */
+  photoChars: 600_000,
   /** Aktionen je Abgleich; das Gerät reicht eine längere Warteschlange in Teilen ein. */
   actionsPerSync: 50,
 } as const;

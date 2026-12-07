@@ -41,6 +41,22 @@ export interface KnowMeSubmission {
   guess: KnowMeAnswer;
 }
 
+/** Verweis auf ein Foto (seit Phase 9). Das Bild selbst liegt in D1 (Tabelle photos) bzw. auf dem Gerät in IndexedDB. */
+export interface PhotoRef {
+  id: string;
+  width: number;
+  height: number;
+}
+
+/** Ein Beitrag zu einer Notiz- oder Foto-Aufgabe: Foto mit optionaler Bildunterschrift oder eine Notiz. */
+export interface ShareEntry {
+  /** Bildunterschrift (Foto, darf fehlen) bzw. die Notiz selbst. */
+  text: string | null;
+  photo: PhotoRef | null;
+  /** Serverzeit der Abgabe – Reihenfolge im Reisetagebuch. */
+  at: IsoTime;
+}
+
 /** Fortschritt je Aufgabentyp; daraus ergibt sich, wann die Aufgabe für beide erledigt ist. */
 export type TaskProgress =
   | { type: 'puzzle'; solvedBy: Slot | null }
@@ -59,6 +75,12 @@ export type TaskProgress =
       type: 'reallife';
       /** Empfänger, die den Erhalt bestätigt haben. */
       confirmedBy: Slot[];
+    }
+  | {
+      type: 'share';
+      /** Wer beiträgt – beim Erscheinen aus den Inhalten übernommen, damit Regeln und Sicht nicht nachschlagen müssen. */
+      contributors: Slot[];
+      entries: Partial<Record<Slot, ShareEntry>>;
     };
 
 /** Die eine aktuelle Aufgabe. Bleibt nach dem Erledigen stehen, bis die nächste erscheint. */
@@ -169,7 +191,7 @@ export interface HouseState extends ChapterProgress {
 
 /** Kennst-du-mich aus Sicht eines Spielers: die Antwort des anderen fehlt, bis beide abgegeben haben. */
 export type TaskProgressView =
-  | Exclude<TaskProgress, { type: 'knowme' }>
+  | Exclude<TaskProgress, { type: 'knowme' | 'share' }>
   | {
       type: 'knowme';
       mine: KnowMeSubmission | null;
@@ -177,6 +199,14 @@ export type TaskProgressView =
       theirs: KnowMeSubmission | null;
       hearts: Slot[];
       judged: Slot[];
+    }
+  | {
+      /** Notiz oder Foto: der Beitrag des anderen erst, wenn alle Beitragenden abgegeben haben. */
+      type: 'share';
+      contributors: Slot[];
+      mine: ShareEntry | null;
+      theirsSubmitted: boolean;
+      theirs: ShareEntry | null;
     };
 
 export interface ActiveTaskView extends Omit<ActiveTask, 'progress'> {

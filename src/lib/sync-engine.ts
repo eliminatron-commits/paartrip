@@ -5,9 +5,10 @@
 //
 // Ohne Svelte und ohne Browser-Ereignisse geschrieben, damit Vitest die Logik prüfen kann.
 import type { Action, ActionBody } from '../../shared/actions.ts';
-import type { EnterHouseResponse } from '../../shared/api.ts';
+import type { EnterHouseResponse, SyncResponse } from '../../shared/api.ts';
 import { LIMITS } from '../../shared/limits.ts';
 import type { HouseView } from '../../shared/model.ts';
+import { PHOTO_TIMEOUT_MS } from '../../shared/share.ts';
 import { ApiFailure, type FailureCode, type Transport } from './api.ts';
 import { buildDeviceFile, type DeviceFile, parseDeviceFile } from './device-file.ts';
 import { DEFAULT_SETTINGS, type DeviceRecord, type LocalStore, type Settings, type Stored } from './store.ts';
@@ -18,7 +19,11 @@ export interface Snapshot {
   view: HouseView | null;
   /** Eigene Aktionen, die der Server noch nicht bestätigt hat. */
   pending: number;
-  /** Dieselben Aktionen im Einzelnen – damit die Oberfläche zeigen kann, was schon unterwegs ist, statt es noch einmal anzubieten. */
+  /**
+   * Dieselben Aktionen im Einzelnen – damit die Oberfläche zeigen kann, was schon unterwegs ist, statt es noch einmal anzubieten.
+   * Ein Foto trägt hier nur Verweis und Maße (`jpeg` ist leer): Die Oberfläche prüft Typ und Aufgabe, und ein Bild von 400 KB
+   * gehört nicht in den reaktiven Zustand. Die Warteschlange selbst (Speicher, IndexedDB) behält das ganze Bild.
+   */
   queued: Action[];
   syncing: boolean;
   /** Der letzte Abgleich hat den Server nicht erreicht. */
@@ -42,6 +47,16 @@ export const INITIAL_SNAPSHOT: Snapshot = {
   settings: { ...DEFAULT_SETTINGS },
 };
 
+/** Eine Aktion, die ein Foto mitträgt: Sie reist immer allein (siehe `nextBatch`). */
+function carriesPhoto(action: Action): boolean {
+  return action.type === 'share.submit' && action.photo !== null;
+}
+
+/** Die Aktion für die Oberfläche: ohne die Bilddaten. */
+function withoutImage(action: Action): Action {
+  return action.type === 'share.submit' && action.photo ? { ...action, photo: { ...action.photo, jpeg: '' } } : action;
+}
+
 export interface Clock {
   now(): Date;
   id(): string;
@@ -58,6 +73,8 @@ export class SyncEngine {
   private transport: Pick<Transport, 'createHouse' | 'joinHouse' | 'sync'>;
   private onChange: (snapshot: Snapshot) => void;
   private clock: Clock;
+  /** Wird aufgerufen, sobald das Gerät seine Rolle gewechselt hat (Import, Neuanfang) – etwa um Fotos des alten Hauses zu löschen. */
+  private onSwitched: () => Promise<void> | void;
 
   private device: DeviceRecord | null = null;
   private queue: Action[] = [];
@@ -68,11 +85,17 @@ export class SyncEngine {
   private switching = false;
   private settingsChange: Promise<void> = Promise.resolve();
 
-  constructor(store: LocalStore, transport: Pick<Transport, 'createHouse' | 'joinHouse' | 'sync'>, onChange: (snapshot: Snapshot) => void, clock: Clock = systemClock) {
+  constructor(store: LocalStore, transport: Pick<Transport, 'createHouse' | 'joinHouse' | 'sync'>, onChange: (snapshot: Snapshot) => void, clock: Clock = systemClock, onSwitched: () => Promise<void> | void = () => undefined) {
     this.store = store;
     this.transport = transport;
     this.onChange = onChange;
     this.clock = clock;
+    this.onSwitched = onSwitched;
+  }
+
+  /** Haus dieses Geräts, wenn es gekoppelt ist. */
+  get houseId(): string | null {
+    return this.device?.houseId ?? null;
   }
 
   /** Geheimes Token dieses Geräts, für die Push-Routen. */
@@ -81,7 +104,7 @@ export class SyncEngine {
   }
 
   private emit(patch: Partial<Snapshot>): void {
-    this.snapshot = { ...this.snapshot, ...patch, pending: this.queue.length, queued: [...this.queue] };
+    this.snapshot = { ...this.snapshot, ...patch, pending: this.queue.length, queued: this.queue.map(withoutImage) };
     this.onChange(this.snapshot);
   }
 
@@ -144,9 +167,10 @@ export class SyncEngine {
       let more = true;
       while (more) {
         this.again = false;
-        const batch = this.queue.slice(0, chunk);
+        const batch = this.nextBatch(chunk);
+        const withPhoto = batch.some(carriesPhoto);
         try {
-          const response = await this.transport.sync(device.token, { actions: batch });
+          const response = await this.transport.sync(device.token, { actions: batch }, withPhoto ? { timeoutMs: PHOTO_TIMEOUT_MS } : undefined);
           const settled = response.results.map((r) => r.id);
           await this.store.commitSync(response.view, settled);
           this.queue = this.queue.filter((a) => !settled.includes(a.id));
@@ -168,6 +192,12 @@ export class SyncEngine {
             }
             continue;
           }
+          // Der Foto-Abgleich hat den Server nicht erreicht oder zu lange gebraucht (mobiles Netz): Die Sicht holt das
+          // Gerät trotzdem noch einmal ohne Aktionen, sonst bliebe "Refresh" an einem hängenden Upload hängen. Das Foto bleibt
+          // vorn in der Warteschlange – hat der Server es doch angenommen, antwortet er beim nächsten Mal mit "duplicate".
+          if (withPhoto && error instanceof ApiFailure && error.code === 'offline') {
+            await this.refreshView(device);
+          }
           // Beide Geräte haben im selben Moment geschrieben: kurz warten und noch einmal.
           if (error instanceof ApiFailure && error.code === 'busy' && busyRetries > 0) {
             busyRetries -= 1;
@@ -184,6 +214,32 @@ export class SyncEngine {
     } finally {
       this.emit({ syncing: false });
     }
+  }
+
+  /**
+   * Der nächste Teil der Warteschlange. Eine Aktion mit Foto reist immer allein: Ihr Abgleich hat eine längere
+   * Zeitgrenze und soll nicht an anderen hängen; Aktionen davor gehen vorher in eigenen Teilen raus. Die Reihenfolge
+   * bleibt dabei erhalten – spätere Aktionen warten hinter dem Foto, denn sie können vom Ergebnis abhängen
+   * (etwa wird die Aufgabe mit dem Foto erst damit erledigt, und die nächste Aktion gehört schon zur folgenden).
+   */
+  private nextBatch(chunk: number): Action[] {
+    const photo = this.queue.findIndex(carriesPhoto);
+    const end = photo === 0 ? 1 : photo > 0 ? Math.min(chunk, photo) : chunk;
+    return this.queue.slice(0, end);
+  }
+
+  /** Holt die Sicht mit einem leeren Abgleich (übliche Zeitgrenze). Scheitert das auch, bleibt es beim alten Stand. */
+  private async refreshView(device: DeviceRecord): Promise<void> {
+    let response: SyncResponse;
+    try {
+      response = await this.transport.sync(device.token, { actions: [] });
+    } catch (error) {
+      // Kein Netz oder abgewiesen: Der Fehler des Foto-Abgleichs bleibt der, den das Gerät meldet.
+      if (error instanceof ApiFailure) return;
+      throw error;
+    }
+    await this.store.commitSync(response.view, []);
+    this.emit({ view: response.view });
   }
 
   /** Hinweis auf abgelehnte Aktionen schließen. */
@@ -221,6 +277,7 @@ export class SyncEngine {
       await this.store.replaceAll(stored);
       this.device = stored.device;
       this.queue = stored.queue;
+      await this.onSwitched();
       this.emit({ view: stored.view, settings: stored.settings, offline: false, error: null, rejected: 0, ...patch });
     } finally {
       this.switching = false;

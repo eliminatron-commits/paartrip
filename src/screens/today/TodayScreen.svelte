@@ -7,12 +7,14 @@
   import { content } from '../../lib/content.ts';
   import { type Move, namesOf } from '../../lib/house.ts';
   import { session } from '../../lib/session.svelte.ts';
-  import { reveals, today } from '../../lib/tasks.ts';
+  import { lastShared, reveals, today } from '../../lib/tasks.ts';
   import { go } from '../../lib/ui.svelte.ts';
   import KnowMeTask from './KnowMeTask.svelte';
   import PuzzleTask from './PuzzleTask.svelte';
   import RealLifeTask from './RealLifeTask.svelte';
   import Reveal from './Reveal.svelte';
+  import SharedCard from './SharedCard.svelte';
+  import ShareTask from './ShareTask.svelte';
 
   let { view, chapter, move }: { view: HouseView; chapter: Chapter; move: Move | null } = $props();
 
@@ -20,6 +22,7 @@
   const name = $derived(partner?.name ?? 'Your partner');
   const now = $derived(today(view, chapter));
   const unveiled = $derived(reveals(view, chapter, session.queued, content));
+  const shared = $derived(lastShared(view, content));
   const total = $derived(chapter.tasks.length);
   const done = $derived(view.done.length);
 </script>
@@ -43,6 +46,8 @@
           <PuzzleTask spec={now.spec} you={view.you} partner={name} />
         {:else if now.spec.type === 'knowme'}
           <KnowMeTask task={now.task} spec={now.spec} you={view.you} names={namesOf(view.players)} />
+        {:else if now.spec.type === 'share'}
+          <ShareTask task={now.task} spec={now.spec} you={view.you} partner={name} />
         {:else}
           <RealLifeTask task={now.task} spec={now.spec} you={view.you} partner={name} />
         {/if}
@@ -75,6 +80,10 @@
           <button type="button" class="quiet" onclick={() => go('home')}>Go to the house</button>
         </div>
       </section>
+    {/if}
+
+    {#if shared}
+      <SharedCard {shared} you={view.you} />
     {/if}
 
     {#each unveiled as reveal (reveal.taskId)}

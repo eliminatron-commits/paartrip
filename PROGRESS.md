@@ -15,7 +15,64 @@ Wiedereinstieg: diese Datei, `tests.json`, `git log`. Regeln und Architektur: `C
 - Phase 1 lief auf Fable 5.2 statt Opus 5.5. Ein Review durch `pruefer` fand nicht statt, weil die Subagenten erst nach dem Neustart geladen sind.
 - Commits tragen die anonyme GitHub-Adresse (lokale Git-Einstellung dieses Repos), damit die private E-Mail-Adresse nicht im öffentlichen Repo steht.
 - **Phase 7 – Kapitelwechsel | Opus 5.5 (hoch):** abgeschlossen am 2026-12-06, P7-01 bis P7-11 erfüllt. Live seit Commit `ea4be92`.
-- **Phase 8 – Frageformate | Opus 5.5 (hoch):** abgeschlossen am 2026-12-06, P8-01 bis P8-09 erfüllt. Live seit Commit `6943024`. Nächste Phase: 9 – Notizen und Fotos (Plan unten).
+- **Phase 8 – Frageformate | Opus 5.5 (hoch):** abgeschlossen am 2026-12-06, P8-01 bis P8-09 erfüllt. Live seit Commit `6943024`.
+- **Phase 9 – Notizen und Fotos | Opus 5.5 (hoch):** abgeschlossen am 2026-12-07, P9-01 bis P9-10 erfüllt. Noch nicht hochgeladen. Nächste Phase: 10 – Reise-Oberfläche (Plan unten).
+
+## Phase 9 – Notizen und Fotos: abgeschlossen am 2026-12-07
+
+**Mit dem Nutzer abgestimmt** (jeweils die Empfehlung):
+- Wer beiträgt, legt die Aufgabe fest: einer oder beide.
+- Eine Foto-Aufgabe ist ein Foto plus optionaler Satz. Eine Notiz ist reiner Text.
+- Abgeschickt ist endgültig.
+- Fotos mit längster Seite 1600 px, rund 300 KB.
+
+**Entwurf:** Drei unabhängige Entwürfe, zwei Gutachter. Beide wählten „schlank“:
+- Das Foto reist als Teil derselben Aktion durch die bestehende Warteschlange und wird im selben Schreibvorgang wie der Stand gespeichert. Es gibt keine zweite Warteschlange und keine verwaisten Fotos.
+- Übernommen aus den anderen Entwürfen:
+  - Ein Foto reist allein und mit 90 s Zeitgrenze. Scheitert es, kommt die Sicht trotzdem.
+  - Der Entwurf bleibt bis zur Bestätigung stehen.
+  - Fotos liegen in einer eigenen IndexedDB je Haus; die bestehende Datenbank wird nicht umgebaut.
+  - Beitragende werden beim Erscheinen festgehalten.
+  - Größentest für den Stand.
+
+**D1-Grenze geklärt:**
+- Die Dokumentation ließ offen, ob gebundene Werte zur 100-KB-Grenze einer Anweisung zählen. Lokal nachgeprüft: Ein gebundener Wert von 500 KB geht, ein SQL-Text von 150 KB nicht („statement too long“). Die Grenze gilt also dem SQL-Text; ein Wert darf bis 2 MB groß sein.
+- Der größtmögliche Stand zweier Kapitel (jeder Text in Höchstlänge, auch mit vietnamesischen Zeichen) misst 155 KB. `shared/share.test.ts` hält ihn unter 1 MB.
+- Fotos liegen trotzdem in Stücken unter 100 KB, das ist in jedem Fall sicher.
+
+**Gebaut:**
+- Kern `shared/share.ts` (Hauptagent).
+- Worker: Tabelle `photos`, Route `GET /photos/<id>` (builder).
+- Gerät: Verkleinern, Fotospeicher, Nachladen, Abgleich (builder).
+- Oberfläche: `ShareTask`, `SharedCard`, `Photo` (Hauptagent).
+- Testkapitel mit einer Foto-Aufgabe für beide und einer Notiz für einen.
+
+**Belegt:**
+- Typecheck grün.
+- Vitest: 507/507 in 36 Dateien.
+- Playwright: 69/69, darunter 3 neue Tests zu Foto und Notiz:
+  - verkleinert auf 1600 × 1067 unter der Byte-Grenze,
+  - Foto und Text überstehen einen Neustart,
+  - verborgen bis beide abgeschickt haben,
+  - offline nachgereicht und offline sichtbar,
+  - nach einer Ablehnung ist die Eingabe samt Foto wieder da,
+  - „Start over“ leert den Fotospeicher.
+- Worker-Test über die echte Schnittstelle: Stücke unter 100 KB, Zugriff nur mit eigener Sicht, gleiche 404 für verborgen, ausgedacht und fremd, keine Bilder im Stand.
+
+**Review:**
+- Sechs Blickwinkel, jeder Befund gegengeprüft. Geheimhaltung, Daten und Verträglichkeit fanden nichts.
+- Behoben:
+  - „Send“ ließ sich während des Einreihens zweimal tippen.
+  - Der Hinweistext folgt jetzt den festgehaltenen Beitragenden.
+  - Das Herunterladen eines Fotos hatte nur 15 s Zeit.
+  - Eine abgebrochene Antwort wurde still zu „nichts“ und beendete das Nachladen aller Fotos.
+  - Dazu fehlende Belege: Ablehnung, Neuanfang, Foto-id über Aufgaben und Kapitel, Schema-Fall, Abruf erledigter Fotos, Verweise in `tests.json`.
+
+**Bewusst offen:**
+- Ob der echte Worker mit einem 400-KB-Foto unter 10 ms CPU bleibt, lässt sich lokal nicht messen. Der Worker rechnet nicht am Bild, er zerlegt es nur. Nach dem Hochladen beobachten, sobald es echte Fotos gibt (Phase 11).
+- Ob Safari die EXIF-Drehung richtig übernimmt, zeigt nur das iPhone.
+- Nach einem gescheiterten Foto-Upload zeigt der Streifen „Offline“, obwohl die Sicht frisch ist. Das Foto ist ja tatsächlich noch unterwegs.
+- Idee: Dieselbe Sperre gegen Doppeltippen auch für „Lock it in“ bei Fragen. Dort würde ein zweites Tippen nur abgelehnt.
 
 ## Phase 8 – Frageformate: abgeschlossen am 2026-12-06
 
