@@ -15,7 +15,7 @@ Wiedereinstieg: diese Datei, `tests.json`, `git log`. Regeln und Architektur: `C
 - Phase 1 lief auf Fable 5.2 statt Opus 5.5. Ein Review durch `pruefer` fand nicht statt, weil die Subagenten erst nach dem Neustart geladen sind.
 - Commits tragen die anonyme GitHub-Adresse (lokale Git-Einstellung dieses Repos), damit die private E-Mail-Adresse nicht im öffentlichen Repo steht.
 - **Phase 7 – Kapitelwechsel | Opus 5.5 (hoch):** abgeschlossen am 2026-12-06, P7-01 bis P7-11 erfüllt. Live seit Commit `ea4be92`.
-- **Phase 8 – Frageformate | Opus 5.5 (hoch):** abgeschlossen am 2026-12-06, P8-01 bis P8-09 erfüllt. Noch nicht hochgeladen. Nächste Phase: 9 – Notizen und Fotos (Plan unten).
+- **Phase 8 – Frageformate | Opus 5.5 (hoch):** abgeschlossen am 2026-12-06, P8-01 bis P8-09 erfüllt. Live seit Commit `6943024`. Nächste Phase: 9 – Notizen und Fotos (Plan unten).
 
 ## Phase 8 – Frageformate: abgeschlossen am 2026-12-06
 
@@ -46,6 +46,8 @@ Wiedereinstieg: diese Datei, `tests.json`, `git log`. Regeln und Architektur: `C
   - `answerText` zeigt jetzt auch bei wer/Skala/Text nichts, wenn die Antwort nicht zur Frage passt.
   - Ein Typfehler in einem Test, den Vitest nicht bemerkt.
   - Der fehlende Worker-Beleg für abgelehnte Abgaben und `knowme.judge`.
+
+**Hochgeladen** mit Zustimmung des Nutzers am 2026-12-07, live seit Commit `6943024`. Der Workflow war grün (Build samt aller Tests, Worker, Pages). Das Bündel der Live-Adresse trägt den Commit und enthält nichts aus dem Testkapitel. Der Worker antwortet; `/sync` ohne Token gibt 401. Für Kapitel 1 ändert sich nichts Sichtbares.
 
 ## Phase 7 – Kapitelwechsel: abgeschlossen am 2026-12-06
 
