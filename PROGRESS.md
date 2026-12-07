@@ -16,7 +16,7 @@ Wiedereinstieg: diese Datei, `tests.json`, `git log`. Regeln und Architektur: `C
 - Commits tragen die anonyme GitHub-Adresse (lokale Git-Einstellung dieses Repos), damit die private E-Mail-Adresse nicht im öffentlichen Repo steht.
 - **Phase 7 – Kapitelwechsel | Opus 5.5 (hoch):** abgeschlossen am 2026-12-06, P7-01 bis P7-11 erfüllt. Live seit Commit `ea4be92`.
 - **Phase 8 – Frageformate | Opus 5.5 (hoch):** abgeschlossen am 2026-12-06, P8-01 bis P8-09 erfüllt. Live seit Commit `6943024`.
-- **Phase 9 – Notizen und Fotos | Opus 5.5 (hoch):** abgeschlossen am 2026-12-07, P9-01 bis P9-10 erfüllt. Noch nicht hochgeladen. Nächste Phase: 10 – Reise-Oberfläche (Plan unten).
+- **Phase 9 – Notizen und Fotos | Opus 5.5 (hoch):** abgeschlossen am 2026-12-07, P9-01 bis P9-10 erfüllt. Live seit Commit `ca9d0d2`. Nächste Phase: 10 – Reise-Oberfläche (Plan unten).
 
 ## Phase 9 – Notizen und Fotos: abgeschlossen am 2026-12-07
 
@@ -67,6 +67,12 @@ Wiedereinstieg: diese Datei, `tests.json`, `git log`. Regeln und Architektur: `C
   - Das Herunterladen eines Fotos hatte nur 15 s Zeit.
   - Eine abgebrochene Antwort wurde still zu „nichts“ und beendete das Nachladen aller Fotos.
   - Dazu fehlende Belege: Ablehnung, Neuanfang, Foto-id über Aufgaben und Kapitel, Schema-Fall, Abruf erledigter Fotos, Verweise in `tests.json`.
+
+**Hochgeladen** mit Zustimmung des Nutzers am 2026-12-07, live seit Commit `ca9d0d2`.
+- Der Workflow war grün (Build samt aller Tests, Worker, Pages), die Migration `0003_photos.sql` wurde auf der echten D1 angewendet.
+- Das Bündel der Live-Adresse trägt den Commit und enthält nichts aus dem Testkapitel, auch kein Test-Foto.
+- `/sync` und `/photos/<id>` antworten ohne Token mit 401.
+- Für Kapitel 1 ändert sich nichts Sichtbares.
 
 **Bewusst offen:**
 - Ob der echte Worker mit einem 400-KB-Foto unter 10 ms CPU bleibt, lässt sich lokal nicht messen. Der Worker rechnet nicht am Bild, er zerlegt es nur. Nach dem Hochladen beobachten, sobald es echte Fotos gibt (Phase 11).
