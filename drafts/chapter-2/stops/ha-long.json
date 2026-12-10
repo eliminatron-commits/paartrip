@@ -1,0 +1,18 @@
+{
+  "id": "ha-long",
+  "name": "Hạ Long",
+  "region": "Vietnam",
+  "map": "asia",
+  "x": 116,
+  "y": 147,
+  "label": "left",
+  "postcard": {
+    "crop": {
+      "x": 60,
+      "y": 0,
+      "width": 660,
+      "height": 440
+    },
+    "text": "Limestone islands rising out of the mist, a wooden boat, and grilled squid for dinner right on deck. Almost there now."
+  }
+}

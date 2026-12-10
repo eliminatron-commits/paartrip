@@ -1,12 +1,17 @@
 <script lang="ts">
   // Das Haus eines abgeschlossenen Kapitels, nur zum Anschauen: alle Laternen leuchten, die Erinnerungsstücke
   // hängen noch unter dem Dach. Ersetzt Home, solange es offen ist – nie liegen zwei Häuser zugleich im DOM.
+  // Eine abgeschlossene Reise zeigt ihre Karte ganz gefahren, den Bus vor der Landschaft des letzten Halts und
+  // führt ins Tagebuch.
+  import { isTrip } from '../../../shared/content-schema.ts';
   import type { HouseView } from '../../../shared/model.ts';
   import { dayKey } from '../../../shared/time.ts';
   import type { PastEntry } from '../../lib/house.ts';
+  import { currentLeg, type TripRecord } from '../../lib/trip.ts';
   import { ui } from '../../lib/ui.svelte.ts';
   import House from './House.svelte';
   import Lanterns from './Lanterns.svelte';
+  import TripMap from './TripMap.svelte';
 
   let { view, entry }: { view: HouseView; entry: PastEntry } = $props();
   const { record, chapter } = $derived(entry);
@@ -20,6 +25,12 @@
 
   const count = $derived(record.done.length);
   const span = $derived(`${day(record.startedAt)} – ${day(record.endedAt)}`);
+
+  const trip = $derived(isTrip(chapter) ? chapter : null);
+  // Ganz gefahren: Alle Halte sind besucht; hinter dem Bus liegt die Landschaft des letzten (currentLeg).
+  const traveled = $derived<TripRecord>({ ...record, ended: true });
+  const last = $derived(trip ? currentLeg(traveled, trip) : null);
+  const openJournal = (stop: number) => (ui.journal = { chapter: record.number, stop });
 </script>
 
 <div class="home">
@@ -31,11 +42,22 @@
           <span class="eyebrow">Chapter {chapter.number}</span> · {chapter.title} · <span class="vi" lang="vi">{chapter.titleVi}</span>
         </h2>
         <p class="note" data-testid="past-progress">{count} {count === 1 ? 'task' : 'tasks'} together · {span}</p>
-        <Lanterns milestones={chapter.milestones} lit={() => true} />
+        {#if trip}
+          <div class="row">
+            <button type="button" class="outline" data-testid="journal-button" onclick={() => last && openJournal(last.index)} disabled={!last}>Our travel journal</button>
+          </div>
+        {:else}
+          <Lanterns milestones={chapter.milestones} lit={() => true} />
+        {/if}
       </section>
     </div>
+    {#if trip}
+      <div class="chart-wrap">
+        <TripMap chapter={trip} record={traveled} onstop={openJournal} />
+      </div>
+    {/if}
   </div>
-  <House built={{ ...record, buildTurns: [] }} {chapter} players={view.players} readonly />
+  <House built={{ ...record, buildTurns: [] }} {chapter} players={view.players} readonly backdrop={last?.stop.art ?? null} stop={last?.stop.id ?? null} />
 </div>
 
 <style>
@@ -83,5 +105,17 @@
 
   .intro .vi {
     color: var(--lantern);
+  }
+
+  .outline {
+    margin-top: 8px;
+    background: transparent;
+    color: var(--cream);
+    box-shadow: inset 0 0 0 2px var(--cream-deep);
+  }
+
+  /* Die Karte liegt als Blatt auf dem Abendhimmel. */
+  .chart-wrap {
+    padding: 8px calc(var(--safe-right) + 20px) 26px calc(var(--safe-left) + 20px);
   }
 </style>

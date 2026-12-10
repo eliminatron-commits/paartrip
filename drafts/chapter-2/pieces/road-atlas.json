@@ -1,0 +1,7 @@
+{
+  "id": "road-atlas",
+  "name": "Road atlas with compass",
+  "fits": [
+    "surface"
+  ]
+}

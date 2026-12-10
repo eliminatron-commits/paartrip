@@ -1,0 +1,118 @@
+{
+  "id": "bus-inside",
+  "name": "Inside the camper",
+  "spots": [
+    {
+      "id": "bus-inside-wall-1",
+      "kind": "wall",
+      "x": 278,
+      "y": 61,
+      "size": 52
+    },
+    {
+      "id": "bus-inside-wall-2",
+      "kind": "wall",
+      "x": 372,
+      "y": 60,
+      "size": 52
+    },
+    {
+      "id": "bus-inside-wall-3",
+      "kind": "wall",
+      "x": 436,
+      "y": 62,
+      "size": 52
+    },
+    {
+      "id": "bus-inside-wall-4",
+      "kind": "wall",
+      "x": 680,
+      "y": 61,
+      "size": 52
+    },
+    {
+      "id": "bus-inside-wall-5",
+      "kind": "wall",
+      "x": 754,
+      "y": 60,
+      "size": 52
+    },
+    {
+      "id": "bus-inside-bunk-1",
+      "kind": "surface",
+      "x": 140,
+      "y": 50,
+      "size": 44
+    },
+    {
+      "id": "bus-inside-bench-1",
+      "kind": "surface",
+      "x": 277,
+      "y": 132,
+      "size": 44
+    },
+    {
+      "id": "bus-inside-table-1",
+      "kind": "surface",
+      "x": 321,
+      "y": 108,
+      "size": 44
+    },
+    {
+      "id": "bus-inside-bench-2",
+      "kind": "surface",
+      "x": 365,
+      "y": 132,
+      "size": 44
+    },
+    {
+      "id": "bus-inside-counter-1",
+      "kind": "surface",
+      "x": 488,
+      "y": 96,
+      "size": 44
+    },
+    {
+      "id": "bus-inside-bed-1",
+      "kind": "surface",
+      "x": 714,
+      "y": 126,
+      "size": 44
+    },
+    {
+      "id": "bus-inside-floor-1",
+      "kind": "floor",
+      "x": 321,
+      "y": 190,
+      "size": 52
+    },
+    {
+      "id": "bus-inside-floor-2",
+      "kind": "floor",
+      "x": 440,
+      "y": 190,
+      "size": 52
+    },
+    {
+      "id": "bus-inside-floor-3",
+      "kind": "floor",
+      "x": 502,
+      "y": 190,
+      "size": 52
+    },
+    {
+      "id": "bus-inside-floor-4",
+      "kind": "floor",
+      "x": 572,
+      "y": 190,
+      "size": 52
+    },
+    {
+      "id": "bus-inside-floor-5",
+      "kind": "floor",
+      "x": 663,
+      "y": 190,
+      "size": 52
+    }
+  ]
+}

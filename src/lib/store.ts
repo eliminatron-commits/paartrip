@@ -33,9 +33,11 @@ export interface Settings {
    * und iOS beendet die App dabei ohne Vorwarnung. Was schon gelegt oder getippt ist, soll das überstehen.
    */
   draft: Draft | null;
+  /** Postkarten der Reise, die dieses Gerät schon geöffnet hat (src/lib/trip.ts, postcardKey). */
+  postcardsSeen: string[];
 }
 
-export const DEFAULT_SETTINGS: Settings = { push: false, sound: true, music: true, introSeen: [], draft: null };
+export const DEFAULT_SETTINGS: Settings = { push: false, sound: true, music: true, introSeen: [], draft: null, postcardsSeen: [] };
 
 /** Die Sicht, wie eine frühere Version der App sie gespeichert hat: ohne Kapitelliste, Gutscheine ohne Kapitel. */
 export type CachedView = Omit<HouseView, 'past' | 'coupons'> & {

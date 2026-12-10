@@ -57,3 +57,14 @@ describe('Sicht aus einer früheren Version der App', () => {
     for (const coupon of stored.view!.coupons) expect(coupon.chapter).toBe(before.chapter);
   });
 });
+
+describe('Einstellungen aus einer früheren Version der App', () => {
+  it('ohne Merker für Postkarten (vor Phase 10) startet die App mit einer leeren Liste', async () => {
+    const store = await openStore('settings-test', new IDBFactory());
+    const { postcardsSeen: _gone, ...before10 } = DEFAULT_SETTINGS;
+    await store.saveSettings({ ...before10, music: false } as never);
+    const { settings } = await store.load();
+    expect(settings.postcardsSeen).toEqual([]);
+    expect(settings.music).toBe(false);
+  });
+});

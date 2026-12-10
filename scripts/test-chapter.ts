@@ -6,9 +6,24 @@
 // Absichtlich dieselben Meilenstein-Nummern wie in Kapitel 1 (5 und 10): So fällt auf, wo ein Kapitelfilter fehlt.
 // Vorne stehen je eine Frage jeder Antwortart, die Kapitel 1 nicht hat (Phase 8), dann eine Foto-Aufgabe für beide
 // und eine Notiz für einen (Phase 9), danach Aufgaben aus Kapitel 1.
-import type { Chapter, Content, KnowMeTask, ShareTask, SvgArt } from '../shared/content-schema.ts';
+//
+// Seit Phase 10 kommen zwei weitere Kapitel dazu, wenn es einen Entwurf für die Reise gibt (drafts/chapter-2):
+// Kapitel 3 "Test Trip" (t3-) ist eine Reise mit Bus, Karten und Halten aus dem Entwurf und eigenen, kurzen Halten;
+// Kapitel 4 (t4-) ist ein winziges Haus danach – nur damit sich die abgeschlossene Reise ansehen lässt.
+import type { Chapter, Content, KnowMeTask, Piece, Route, ShareTask, SvgArt, Task } from '../shared/content-schema.ts';
 
 export const TEST_PREFIX = 't2-';
+export const TRIP_PREFIX = 't3-';
+export const EPILOGUE_PREFIX = 't4-';
+/** Alle Präfixe der Testkapitel; nichts davon darf in generated/ stehen. */
+export const TEST_PREFIXES = [TEST_PREFIX, TRIP_PREFIX, EPILOGUE_PREFIX];
+
+/** Was das Reise-Testkapitel aus drafts/chapter-2 übernimmt. */
+export interface TripDraft {
+  rooms: Chapter['rooms'];
+  route: Route;
+  pieces: Piece[];
+}
 const TASKS = 10;
 
 const renamed = (id: string) => `${TEST_PREFIX}${id}`;
@@ -29,12 +44,12 @@ export const SHARE_TASKS: ShareTask[] = [
 ];
 
 /** Zeichnungs-ids der Datei `fileId` bekommen das Präfix – auch jeder Verweis darauf (url(#…), href="#…"). */
-function renameArt(art: SvgArt, fileId: string): SvgArt {
+function renameArt(art: SvgArt, fileId: string, prefix = TEST_PREFIX): SvgArt {
   const escaped = fileId.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  return { ...art, body: art.body.replace(new RegExp(`(id="|#)${escaped}-`, 'g'), `$1${TEST_PREFIX}${fileId}-`) };
+  return { ...art, body: art.body.replace(new RegExp(`(id="|#)${escaped}-`, 'g'), `$1${prefix}${fileId}-`) };
 }
 
-export function withTestChapter(content: Content): Content {
+export function withTestChapter(content: Content, draft?: TripDraft): Content {
   const first = content.chapters[0];
   if (!first) throw new Error('Kapitel 1 fehlt');
   const number = content.chapters.length + 1;
@@ -75,5 +90,118 @@ export function withTestChapter(content: Content): Content {
     // Andersherum als in Kapitel 1: b schenkt a.
     coupons: [{ id: renamed('fixed-10'), milestone: 10, from: 'b', to: 'a', text: 'Breakfast in bed on a slow morning' }],
   };
-  return { ...content, chapters: [...content.chapters, chapter] };
+  const withHouse: Content = { ...content, chapters: [...content.chapters, chapter] };
+  if (!draft) return withHouse;
+  const trip = testTrip(first, draft, number + 1);
+  return { ...withHouse, chapters: [...withHouse.chapters, trip, epilogue(first, number + 2)] };
+}
+
+// ---------------------------------------------------------------- Kapitel 3: Reise
+
+/** Halte zu je zwei Aufgaben: kurz genug für schnelle Tests, Meilenstein 10 trifft trotzdem den aus Kapitel 1 und 2. */
+const TRIP_LEG = 2;
+
+/** Stücke aus Kapitel 1 für den Bus: was am Zaun hing, hängt jetzt unter der Markise; Bodenstücke gehen auch aufs Dach. */
+const BUS_FITS: Record<string, string[]> = { fence: ['awning'], ground: ['ground', 'roof'], wall: ['wall'], surface: ['surface'], floor: ['floor'] };
+
+function renamedRoom(room: Chapter['rooms'][number], prefix: string): Chapter['rooms'][number] {
+  return {
+    ...room,
+    id: `${prefix}${room.id}`,
+    art: renameArt(room.art, room.id, prefix),
+    ...(room.front ? { front: renameArt(room.front, room.id, prefix) } : {}),
+    spots: room.spots.map((spot) => ({ ...spot, id: `${prefix}${spot.id}` })),
+  };
+}
+
+function testTrip(first: Chapter, draft: TripDraft, number: number): Chapter {
+  const p = TRIP_PREFIX;
+  const stops = draft.route.stops;
+  const total = stops.length * TRIP_LEG;
+  // Je Halt zwei Aufgaben. Vorne die, die ins Tagebuch gehören (Foto, Frage, Notiz, Frage), dazwischen eine Aufgabe im
+  // echten Leben und ein Rätsel – die gehören nicht hinein.
+  const own: Task[] = [SHARE_TASKS[0], FORMAT_QUESTIONS[0], SHARE_TASKS[1], FORMAT_QUESTIONS[1]].flatMap((task) => (task ? [{ ...task, id: `${p}${task.id.slice(TEST_PREFIX.length)}` }] : []));
+  const borrowed = first.tasks.slice(0, total - own.length).map((task) => ({ ...task, id: `${p}${task.id}` }));
+  const tasks = [...own, ...borrowed];
+  const milestones = stops.map((_, i) => (i + 1) * TRIP_LEG);
+
+  const rooms = draft.rooms.map((room) => renamedRoom(room, p));
+  const kinds = new Set(rooms.flatMap((room) => room.spots.map((spot) => spot.kind)));
+  const deco = first.pieces.find((piece) => piece.milestone === 5);
+  if (!deco) throw new Error('Kapitel 1 hat kein Dekostück an Meilenstein 5');
+  const busFits = (fits: string[]) => [...new Set(fits.flatMap((kind) => BUS_FITS[kind] ?? []))].filter((kind) => kinds.has(kind));
+  const pieces: Piece[] = [
+    ...first.pieces.filter((piece) => piece.milestone === undefined).map((piece) => ({ ...piece, id: `${p}${piece.id}`, fits: busFits(piece.fits), art: renameArt(piece.art, piece.id, p) })),
+    ...draft.pieces.map((piece) => ({ ...piece, id: `${p}${piece.id}`, art: renameArt(piece.art, piece.id, p) })),
+    // Ein Dekostück am ersten Halt, damit auch im Bus eines auf seinen Platz wartet.
+    { ...deco, id: `${p}${deco.id}`, fits: busFits(deco.fits), milestone: TRIP_LEG, art: renameArt(deco.art, deco.id, p) },
+  ].filter((piece) => piece.fits.length > 0);
+
+  const route: Route = {
+    maps: draft.route.maps.map((map) => ({
+      ...map,
+      id: `${p}${map.id}`,
+      art: renameArt(map.art, map.id, p),
+      ...(map.ferryArt ? { ferryArt: renameArt(map.ferryArt, map.id, p) } : {}),
+    })),
+    stops: stops.map((stop) => ({ ...stop, id: `${p}${stop.id}`, map: `${p}${stop.map}`, art: renameArt(stop.art, stop.id, p) })),
+  };
+  // Zwölf Szenen aus den sechs von Kapitel 1, jede zweimal.
+  const story = milestones.map((milestone, i) => {
+    const scene = first.story[i % first.story.length];
+    if (!scene) throw new Error('Kapitel 1 hat keine Szenen');
+    return { ...scene, id: `${p}${scene.id}-${i + 1}`, milestone };
+  });
+  // Feste Gutscheine an allen Meilensteinen außer dem ersten (dort liegt das Dekostück), abwechselnd.
+  const coupons = milestones.slice(1).map((milestone, i) => ({
+    id: `${p}fixed-${milestone}`,
+    milestone,
+    from: i % 2 === 0 ? ('a' as const) : ('b' as const),
+    to: i % 2 === 0 ? ('b' as const) : ('a' as const),
+    text: `A small surprise for stop ${i + 2}`,
+  }));
+
+  return {
+    number,
+    kind: 'trip',
+    title: 'Test Trip',
+    titleVi: first.titleVi,
+    rooms,
+    taskOrder: tasks.map((task) => task.id),
+    milestones,
+    build: { ...first.build, every: 3 },
+    tasks,
+    story,
+    pieces,
+    coupons,
+    route,
+  };
+}
+
+// ---------------------------------------------------------------- Kapitel 4: ein winziges Haus nach der Reise
+
+function epilogue(first: Chapter, number: number): Chapter {
+  const p = EPILOGUE_PREFIX;
+  const room = first.rooms.find((r) => r.outdoor) ?? first.rooms[0];
+  const task = first.tasks.find((t) => t.type === 'knowme');
+  const scene = first.story[0];
+  if (!room || !task || !scene) throw new Error('Kapitel 1 fehlt ein Raum, eine Frage oder eine Szene');
+  const kinds = new Set(room.spots.map((spot) => spot.kind));
+  const pieces = first.pieces
+    .filter((piece) => piece.milestone === undefined && piece.fits.some((kind) => kinds.has(kind)))
+    .map((piece) => ({ ...piece, id: `${p}${piece.id}`, art: renameArt(piece.art, piece.id, p) }));
+  return {
+    number,
+    kind: 'house',
+    title: 'Test Epilogue',
+    titleVi: first.titleVi,
+    rooms: [renamedRoom(room, p)],
+    taskOrder: [`${p}${task.id}`],
+    milestones: [1],
+    build: first.build,
+    tasks: [{ ...task, id: `${p}${task.id}` }],
+    story: [{ ...scene, id: `${p}${scene.id}`, milestone: 1 }],
+    pieces,
+    coupons: [{ id: `${p}fixed-1`, milestone: 1, from: 'a', to: 'b', text: 'One more slow breakfast together' }],
+  };
 }

@@ -7,6 +7,7 @@
   import PieceArt from '../../components/PieceArt.svelte';
   import { playSound } from '../../lib/audio.ts';
   import { pieceMap, sceneFor, unwrappedAt } from '../../lib/house.ts';
+  import { legEndingAt, placeNoun } from '../../lib/trip.ts';
   import { dispatch } from '../../lib/session.svelte.ts';
   import { go, startPlacing } from '../../lib/ui.svelte.ts';
 
@@ -14,6 +15,8 @@
 
   const partner = $derived(view.players[otherSlot(view.you)]?.name ?? 'your partner');
   const scene = $derived(sceneFor(chapter, milestone.at));
+  // Auf einer Reise endet an jedem Meilenstein ein Halt: Die Szene beginnt mit dem Abschied.
+  const farewell = $derived(legEndingAt(chapter, milestone.at));
   const unwrapped = $derived(unwrappedAt(view, chapter, milestone.at));
   const forMe = $derived(unwrapped.filter((c) => c.to === view.you));
   const fromMe = $derived(unwrapped.filter((c) => c.from === view.you));
@@ -61,7 +64,7 @@
     </svg>
   </div>
   <div class="content">
-    <p class="eyebrow">{milestone.at} tasks together</p>
+    <p class="eyebrow">{farewell ? `Farewell, ${farewell.stop.name}` : `${milestone.at} tasks together`}</p>
     <h2 id="scene-title" tabindex="-1" bind:this={heading}>{scene?.title ?? 'A milestone'}</h2>
     {#if scene}
       <p class="story">{scene.text}</p>
@@ -117,7 +120,7 @@
           </div>
         {/if}
         {#if forMe.length + fromMe.length === 0 && !deco}
-          <p>The house feels a little more like home.</p>
+          <p>The {placeNoun(chapter)} feels a little more like home.</p>
         {/if}
       </div>
 

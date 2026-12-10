@@ -294,7 +294,32 @@ export async function chapterTwo(browser: Browser): Promise<{ a: Phone; b: Phone
 
 /** Stellt die Uhr des Servers auf morgen Mittag (UTC – in Berlin derselbe Kalendertag). */
 export async function tomorrow(phones: Phone[]): Promise<void> {
-  await setClock(phones, `${nextDay(dayKey(new Date().toISOString()))}T12:00:00Z`);
+  await daysLater(phones, 1);
+}
+
+/** Stellt die Uhr des Servers `days` Tage nach heute auf Mittag (UTC). */
+export async function daysLater(phones: Phone[], days: number): Promise<void> {
+  let day = dayKey(new Date().toISOString());
+  for (let i = 0; i < days; i++) day = nextDay(day);
+  await setClock(phones, `${day}T12:00:00Z`);
+}
+
+/**
+ * Zwei gekoppelte Geräte am Anfang der Test-Reise (Kapitel 3 der Testinhalte, scripts/test-chapter.ts): Kapitel 1 und
+ * das Test-Haus werden über die Hilfsroute abgeschlossen, je mit einem Tag Abstand. Beide stehen danach auf Home.
+ */
+export async function tripChapter(browser: Browser): Promise<{ a: Phone; b: Phone }> {
+  const { a, b } = await pair(browser, { safeArea: SAFE_AREA });
+  await finishChapter(a);
+  await daysLater([a, b], 1);
+  await refresh(a.page);
+  await finishChapter(a);
+  await daysLater([a, b], 2);
+  for (const { page } of [a, b]) {
+    await refresh(page);
+    await openTabPastMilestone(page, 'Home');
+  }
+  return { a, b };
 }
 
 /** Wie ein Tippen auf "Refresh" in der Kopfleiste und Warten, bis der Abgleich durch ist. */

@@ -12,13 +12,16 @@ export const ui = $state<{
   placing: Placing | null;
   /** Nummer des abgeschlossenen Kapitels, dessen Haus Home gerade zeigt; null = das laufende Haus. */
   pastChapter: number | null;
-}>({ tab: 'home', settings: false, placing: null, pastChapter: null });
+  /** Offene Seite des Reisetagebuchs (seit Phase 10): Kapitel und Index des Halts; null = Tagebuch zu. */
+  journal: { chapter: number; stop: number } | null;
+}>({ tab: 'home', settings: false, placing: null, pastChapter: null, journal: null });
 
 export function go(tab: Tab): void {
   ui.tab = tab;
   ui.settings = false;
-  // Ein Wechsel (auch zum selben Reiter) führt zurück ins laufende Haus.
+  // Ein Wechsel (auch zum selben Reiter) führt zurück ins laufende Haus und schließt das Tagebuch.
   ui.pastChapter = null;
+  ui.journal = null;
   if (tab !== 'home') ui.placing = null;
 }
 
@@ -28,4 +31,5 @@ export function startPlacing(placing: Placing): void {
   ui.tab = 'home';
   ui.settings = false;
   ui.pastChapter = null;
+  ui.journal = null;
 }

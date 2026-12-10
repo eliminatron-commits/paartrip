@@ -1,0 +1,15 @@
+{
+  "id": "sea",
+  "name": "The long way by sea",
+  "ferry": {
+    "from": {
+      "x": 56,
+      "y": 66
+    },
+    "to": {
+      "x": 344,
+      "y": 66
+    },
+    "size": 64
+  }
+}

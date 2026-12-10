@@ -1,0 +1,18 @@
+{
+  "id": "barcelona",
+  "name": "Barcelona",
+  "region": "Barcelona & Andalusia",
+  "map": "europe",
+  "x": 160,
+  "y": 204,
+  "label": "below",
+  "postcard": {
+    "crop": {
+      "x": 222,
+      "y": 0,
+      "width": 660,
+      "height": 440
+    },
+    "text": "Late dinners, warm stones under bare feet and the sound of guitars somewhere down the street. Spain does evenings beautifully."
+  }
+}

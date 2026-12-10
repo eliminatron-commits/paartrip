@@ -16,7 +16,75 @@ Wiedereinstieg: diese Datei, `tests.json`, `git log`. Regeln und Architektur: `C
 - Commits tragen die anonyme GitHub-Adresse (lokale Git-Einstellung dieses Repos), damit die private E-Mail-Adresse nicht im öffentlichen Repo steht.
 - **Phase 7 – Kapitelwechsel | Opus 5.5 (hoch):** abgeschlossen am 2026-12-06, P7-01 bis P7-11 erfüllt. Live seit Commit `ea4be92`.
 - **Phase 8 – Frageformate | Opus 5.5 (hoch):** abgeschlossen am 2026-12-06, P8-01 bis P8-09 erfüllt. Live seit Commit `6943024`.
-- **Phase 9 – Notizen und Fotos | Opus 5.5 (hoch):** abgeschlossen am 2026-12-07, P9-01 bis P9-10 erfüllt. Live seit Commit `ca9d0d2`. Nächste Phase: 10 – Reise-Oberfläche (Plan unten).
+- **Phase 9 – Notizen und Fotos | Opus 5.5 (hoch):** abgeschlossen am 2026-12-07, P9-01 bis P9-10 erfüllt. Live seit Commit `ca9d0d2`.
+- **Phase 10 – Reise-Oberfläche | Opus 5.5 (hoch):** abgeschlossen am 2026-12-10, P10-01 bis P10-11 und P10-13 erfüllt. P10-12 wartet auf die ausdrückliche Freigabe von Karte und Tagebuchseite durch den Nutzer (Bus und alle 12 Landschaften sind freigegeben). Noch nicht hochgeladen. Kapitel 1 ändert sich dadurch nicht, die Reise bleibt in `drafts/`. Nächste Phase: 11 – Inhalte Kapitel 2 (Plan unten, Abschnitt „Erweiterung: Kapitel 2“).
+
+## Phase 10 – Reise-Oberfläche: abgeschlossen am 2026-12-10
+
+**Mit dem Nutzer abgestimmt:**
+- Karte: zwei gemalte Karten (Europa oben, Ostasien unten), dazwischen ein Meeresband mit dem Schiff.
+- Bus: Querschnitt wie das Haus (innen Bett, Küche, Sitzecke; Dach; Platz unter der Markise). Dahinter die Landschaft des aktuellen Halts, sie wechselt mit jedem Halt.
+- Alles auf Home: Karte, darunter der Bus. Das Tagebuch öffnet sich über einen Knopf und über erreichte Halte. Die untere Leiste bleibt.
+- Postkarte „Greetings from …“ bei der Ankunft an einem Halt. Szene und Geschenk bleiben am Ende des Halts.
+- Tagebuch je Halt: Postkarte, Fotos und Notizen, aufgedeckte Fragen kurz mit Herz, die Szene. Keine Aufgaben im echten Leben, keine Geschenke.
+- Bauzug im Bus nur bei jeder 3. Aufgabe (20 Stücke, rund 26 Plätze).
+- Karte als Überraschung: alle Halte als Punkte, Namen nur bei erreichten und beim nächsten.
+
+**Entwurf:** Drei unabhängige Entwürfe (schlank, Erlebnis, Risiko), zwei Gutachter. Beide wählten „schlank“, ergänzt um Teile der anderen. Festgelegt:
+- **Halte:** Hamburg ist Halt 1, Đà Nẵng Halt 12. Halt i umfasst die Aufgaben nach Meilenstein i−1 bis Meilenstein i. Angekommen ist man, sobald die erste Aufgabe des Halts erscheint.
+- **Keine Änderung an Stand, Sicht oder Aktionen.** Route, Ankunft, Tagebuch und Postkarten werden aus Sicht und Inhalten abgeleitet (`src/lib/trip.ts`). Einzige Regeländerung: `build.every` im Kapitel (ohne Angabe 1).
+- **Inhalte einer Reise:** `route.json` (Karten und Halte in Reihenfolge), `maps/<id>.json/.svg` (Europa, Meer mit `ferry` und `<id>.ferry.svg`, Asien), `stops/<id>.json/.svg` (Halt mit Kartenpunkt, Postkartentext und 3:2-Ausschnitt; die SVG ist die Landschaft hinter dem Bus, viewBox `0 0 W+800 H` mit W = Busbreite, der Bus steht bei x 400 bis 400 + W, H = Summe der Bus-Raumhöhen – in Kapitel 2 also `0 0 1600 440`), Bus-Räume wie im Haus. Die Postkarte ist ein Ausschnitt der Landschaft, Rahmen und Briefmarke zeichnet die App.
+- **Bis Kapitel 2 fertig ist**, liegen diese Zeichnungen in `drafts/chapter-2/` und die Begriffe in `drafts/vi-terms.json`. Gelesen wird das nur mit `--with-test-chapter`. Phase 11 verschiebt den Ordner per `git mv` nach `content/chapter-2/`.
+- **Testkapitel:** `t2-` bleibt unverändert. Neu sind `t3-` „Test Trip“ (Reise, 24 Aufgaben, Meilensteine 2, 4, …, 24, Bauzug jede 3.) und `t4-` (kleines Haus danach, nur für die abgeschlossene Reise).
+- **Gerät:** Merker `Settings.postcardsSeen` mit Schlüssel `<Haus>:<Kapitel>:<Halt>`. Angekündigt wird nur die Postkarte des aktuellen Halts.
+- **Oberfläche:** `TripMap`, `JournalScreen` (über `ui.journal`), `Postcard`; `House` mit Landschaft statt Dach und Galerie; abgeschlossene Reise nur lesbar. Texte sagen im Bus „bus“ statt „house“.
+- **Stil:** Erst eine Probe (Karte, Bus, Landschaft Hamburg, Tagebuchseite) zur Freigabe durch den Nutzer, dann die übrigen elf Landschaften. `parseSvg` lehnt `<filter>` und `<text>` ab. Auf Home an jedem Halt und auf jeder Tagebuchseite prüfen `trip.spec` und `journal.spec`, dass keine id doppelt im DOM steht (die allgemeine Sichtprüfung `checkScreen` prüft keine ids).
+
+**Nach der ersten Probe (2026-12-07/08, Nutzer):** Die Probe zeigte Home mit Karte, den Bus vor Hamburg, die Tagebuchseite Hamburg und die Karte der abgeschlossenen Reise; Änderungswünsche gab es nur zum Bus.
+- Der erste Bus („zu kurz, Cockpit und Details kaum erkennbar“) wurde zum langen **Wohnmobil mit Alkoven** (Fahrerhaus von außen, Kabine aufgeschnitten). Das gefiel („der Van ist gut“), war aber noch „zu kurz, zu wenig Interior“.
+- Deshalb: **doppelt so lang (Bus 800 breit) und seitlich zu wischen**; die Seite rollt weiter nur nach unten. Innen mehr Raum (Alkovenbett, Sitzgruppe, Küche, Bad, Schrank, Heckbett), der Lagerplatz unter der Markise darf kleiner sein.
+- **Nicht überladen** („das Haus ist schon relativ vollgerümpelt“): mehr Luft zwischen den Möbeln, sinnvoll und nicht streng symmetrisch verteilt. Es bleibt bei einem Stück je 3. Aufgabe (rund 26 Plätze).
+- **Für Phase 11 bindend:** Kein Stück aus dem Haus kommt im Bus wieder vor. Dieselbe Art ist erlaubt (ein Sofa), aber nur als neues, anders gestaltetes Stück.
+- Schema: Bus-Räume sind gleich breit (mindestens 400), die Landschaft ist 800 breiter als der Bus (`TRIP.busLeft` links und rechts).
+
+**Zweite Probe (2026-12-09):** Der Nutzer hat das lange Alkoven-Wohnmobil vor Hamburg freigegeben („ist ok so“). Vorher behoben:
+- `trip.spec.ts` „Home am Start der Reise“ lief unter Volllast in die Zeitgrenze (allein 13 s, im vollen Lauf bis über 60 s; keine wackelnde Schaltfläche, sondern 30 Einzelabfragen). Die unbekannten Halte werden jetzt in einer Abfrage gleich streng geprüft (Gegenprobe mit eingebautem Fehler schlägt an), Zeitgrenze 120 s wie die Sichtprüfung der Reise.
+- Querformat: Die weichen Ränder des Wischbereichs begannen erst hinter der Safe Area – dort stand eine harte Kante. Sie beginnen jetzt am Bildschirmrand (neuer Test, mit dem alten Stand rot).
+- Zwischen dem Abendhimmel von Home (`--dusk`) und dem Himmel der Landschaft lag eine waagerechte Kante; ein weicher Übergang oben in `.scenery` verbindet beide für jede Landschaft.
+- Danach: die übrigen elf Landschaften im Gauntlet (Zeichner und blinder Gutachter je Halt gegen Hamburg als Messlatte, bis 8/10).
+
+**Die übrigen elf Landschaften (2026-12-10):**
+- Vier Runden Zeichner/Gutachter je Halt: Alle Orte waren erkennbar, aber keiner kam über 7/10. Grund laut Gesamtblick: Die Reihe passte nicht zusammen. Toskana, Provence, Barcelona und Lissabon waren als helle Goldene Stunde fast doppelt so hell wie Hamburg, Lissabon überladen, der Drache von Đà Nẵng maßstabslos, bei Angkor und Hạ Long riss der obere Rand aus dem Petrol.
+- Deshalb gemessen statt geschätzt: Helligkeit gesamt, hinter dem Bus und am Boden, Horizontglut und Farbe der obersten Zeilen mit Zielbändern aus Hamburg (Hilfsskript im Scratchpad, nicht im Repo). Eine Runde Angleichen (blaue Stunde, dunkler Boden, Petrol oben) brachte alle elf auf mindestens 7,5/10 und „bereit“, ein Feinschliff nach erneutem Gesamtblick die letzten Ausreißer (Chiang Mai zu dunkel, Alpen-Vordergrund, Sonnenscheibe in Angkor, Wiederholung der Zitrusbäumchen).
+- Wo der Feinschliff etwas verschlechterte, gilt die Runde davor: Lissabon (die gelbe Tram war blass geworden), Đà Nẵng (der Drache glühte nicht mehr golden).
+- **Vom Nutzer freigegeben am 2026-12-10** („ja freigegeben!“), zusammen mit dem Bus vom Vortag.
+- Größe: Die zwölf Landschaften wiegen zusammen 861 KB (gzip 221 KB), Bus, Karten und Stil-Stücke weitere 291 KB. **Für Phase 11 merken:** `generated/content.json` wächst damit von 272 KB auf rund 1,4 MB; vor dem Hochladen Ladezeit und Speicher auf dem iPhone prüfen.
+
+**Review (2026-12-10):**
+- **Kapitel 1 unverändert, gemessen:** Vor und nach Phase 10 entstanden je 200 Screenshots von Kapitel 1 (alle Tests im Projekt `webkit-iphone`), Pixel für Pixel verglichen. 173 sind gleich. Die übrigen 27 unterscheiden sich nur durch Zufall je Lauf (Kopplungscode, Angebot im Bauzug, Phase von Rauch und Funkeln, Versionszeile); zwei Läufe desselben Codes unterscheiden sich an denselben Bildern gleich stark.
+- **Workflow:** Sieben Blickwinkel und eine Vollständigkeitsprüfung, jeder Befund von zwei Skeptikern gegengeprüft. 26 Befunde, 15 bestätigt, keiner betrifft Kapitel 1. Behoben:
+  - Bus: Nach dem Platzieren auf einem Platz rechts der Busmitte blieb der linke Teil des Busses abgeschnitten. `.world` war ein Scroll-Container, den `scrollIntoView` mitrollte; jetzt `overflow: clip`.
+  - Karte: Ein am Rand eingerücktes Schild „Next: …“ rutschte unter den eigenen Punkt. Die Schilder gleiten jetzt ein Stück entlang ihrer Seite, und jedes wird gegen alle anderen geprüft. Das behebt auch eine Überdeckung in der Provence bei 375 px, die erst die neue Prüfung aller Halte fand.
+  - Tippflächen der Halte sind rund; ein noch nicht erreichter Halt schluckt keine Taps mehr. Abstand und Randabstand der Halte sind aus der schmalsten Kartenbreite abgeleitet (53 bzw. 27 Einheiten), alle Karten sind 400 breit. Die Halte in `drafts/` erfüllen das.
+  - `route.json` durfte eine Karte doppelt nennen (Home wäre abgestürzt); das wird jetzt abgelehnt.
+  - `parseSvg` ist strenger: Handler ohne Leerzeichen davor, `<img>`, `<a>`, Verweise nach außen auch ohne Schema, `<style>`, `filter` als Attribut oder CSS.
+  - Texte: „next gift after task N“ im Bus; der Vorlesetext eines Stücks im Bus heißt „Stück, Raum“ statt „in the inside the camper“.
+  - Fehlende Belege ergänzt: alle 12 Halte (Home bei 440 und 375 px, alle Tagebuchseiten), Postkarten-Merker, Tagebuch der abgeschlossenen Reise, Umstellen im Bus, Kapitel 1 ohne Reise, Einlesen von Route und Entwurf, Plätze in allen drei Bus-Räumen. Jede neue Oberflächenprüfung schlug mit dem alten Fehler an.
+  - `tests.json`: Die Spalte „check“ nennt jetzt die Dateien, in denen die Belege stehen.
+- **Bestehende Tests:** Zwei wurden für das neue Testkapitel erweitert, nicht abgeschwächt. `shared/chapters.test.ts` erwartet die Kapitel 1–4 samt Art, `scripts/production-content.test.ts` prüft alle Präfixe und Titel der Testkapitel. `e2e/chapter-end.spec.ts` prüft zusätzlich, dass Home in Kapitel 1 nichts von einer Reise zeigt.
+- **pruefer** (unabhängig, danach): nichts, was die Abnahme blockiert. Behoben:
+  - Zwei Postkartentexte passten nicht zur Route. Chiang Mai kündigte eine Insel an, als Nächstes kommt aber Angkor. Hạ Long erzählte von Hội An, das neben Đà Nẵng liegt; der Begriff ist aus `drafts/vi-terms.json` entfernt.
+  - Der Wortlaut von P10-01 nennt jetzt die strengeren Grenzen (53 statt 48, Rand 27, Karten 400 breit).
+- **Bewusst offen:** Die Vorschau eines Stücks in der Leiste setzt dessen Zeichnung ein zweites Mal ein, ihre ids stehen dann doppelt im DOM. Das ist schon in Kapitel 1 so und unsichtbar, weil beide Kopien gleich sind.
+- Ein Tagebuch-Test lief unter Volllast einmal rot: Er holte den Stand auf dem anderen Gerät, bevor die Antwort beim Server war. Der Helfer `answerEither` wartet jetzt auf die Bestätigung („waiting“ bzw. die Aufdeckung dieser Frage); danach zweimal hintereinander grün.
+
+**Belegt (2026-12-10, nach allen Korrekturen):**
+- Typecheck: 0 Fehler.
+- Vitest: 585/585 in 40 Dateien.
+- Playwright: 82/82 im vollen Lauf (8,4 min).
+- `generated/content.json` unverändert 272 KB, nur Kapitel 1; der Screenshot-Vergleich von Kapitel 1 nach den Korrekturen zeigt wieder nur Zufall je Lauf.
+
+**Akzeptanz:** P10-01 bis P10-13 in `tests.json` (P10-12: Nutzer).
 
 ## Phase 9 – Notizen und Fotos: abgeschlossen am 2026-12-07
 

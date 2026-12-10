@@ -1,0 +1,18 @@
+{
+  "id": "chiang-mai",
+  "name": "Chiang Mai",
+  "region": "Thailand",
+  "map": "asia",
+  "x": 56,
+  "y": 178,
+  "label": "below",
+  "postcard": {
+    "crop": {
+      "x": 100,
+      "y": 0,
+      "width": 660,
+      "height": 440
+    },
+    "text": "Temples in the hills, night markets, and sky lanterns drifting up like slow stars. Next week: old stones, deep in the jungle."
+  }
+}

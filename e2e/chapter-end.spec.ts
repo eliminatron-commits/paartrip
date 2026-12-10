@@ -25,6 +25,10 @@ test('am Tag nach dem letzten Kapitel bleibt es still: keine Kapitel-Anzeige, ke
       await expect(page.getByTestId('past-chapter'), `${when}: Home`).toHaveCount(0);
       await expect(page.getByText(hints), `${when}: Home`).toHaveCount(0);
       await expect(page.locator('.eyebrow', { hasText: /^Chapter / })).toHaveText('Chapter 1');
+      // Ein Haus, keine Reise: keine Karte, kein Tagebuch, keine Postkarte, kein Bus zum Wischen.
+      for (const trip of ['trip-map', 'journal-button', 'postcard-hint', 'bus', 'bus-pan']) {
+        await expect(page.getByTestId(trip), `${when}: ${trip} auf Home`).toHaveCount(0);
+      }
       await openTab(page, 'Gifts');
       await expect(page.getByRole('heading', { name: 'Gifts', level: 2 })).toBeVisible();
       await expect(page.getByTestId('deposit-closed'), when).toHaveText('Every gift of this chapter has been unwrapped.');

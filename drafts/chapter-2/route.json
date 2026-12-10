@@ -1,0 +1,21 @@
+{
+  "maps": [
+    "europe",
+    "sea",
+    "asia"
+  ],
+  "stops": [
+    "hamburg",
+    "alps",
+    "tuscany",
+    "provence",
+    "barcelona",
+    "lisbon",
+    "kyoto",
+    "seoul",
+    "chiang-mai",
+    "angkor",
+    "ha-long",
+    "da-nang"
+  ]
+}

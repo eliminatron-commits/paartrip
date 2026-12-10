@@ -1,0 +1,27 @@
+{
+  "id": "bus-roof",
+  "name": "Roof",
+  "spots": [
+    {
+      "id": "bus-roof-rack-1",
+      "kind": "roof",
+      "x": 96,
+      "y": 66,
+      "size": 66
+    },
+    {
+      "id": "bus-roof-rack-2",
+      "kind": "roof",
+      "x": 372,
+      "y": 66,
+      "size": 66
+    },
+    {
+      "id": "bus-roof-rack-3",
+      "kind": "roof",
+      "x": 520,
+      "y": 66,
+      "size": 66
+    }
+  ]
+}

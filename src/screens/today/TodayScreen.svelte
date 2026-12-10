@@ -4,10 +4,12 @@
   // aufgedeckten Antworten der letzten Frage.
   import type { Chapter } from '../../../shared/content-schema.ts';
   import { type HouseView, otherSlot } from '../../../shared/model.ts';
+  import { buildEvery } from '../../../shared/rules.ts';
   import { content } from '../../lib/content.ts';
   import { type Move, namesOf } from '../../lib/house.ts';
   import { session } from '../../lib/session.svelte.ts';
   import { lastShared, reveals, today } from '../../lib/tasks.ts';
+  import { placeNoun } from '../../lib/trip.ts';
   import { go } from '../../lib/ui.svelte.ts';
   import KnowMeTask from './KnowMeTask.svelte';
   import PuzzleTask from './PuzzleTask.svelte';
@@ -25,6 +27,10 @@
   const shared = $derived(lastShared(view, content));
   const total = $derived(chapter.tasks.length);
   const done = $derived(view.done.length);
+  // Im Bus statt im Haus; kommt der Bauzug nicht mit jeder Aufgabe, sagt der Text, mit welcher.
+  const noun = $derived(placeNoun(chapter));
+  const every = $derived(buildEvery(chapter));
+  const ORDINALS = ['', '', 'second', 'third', 'fourth', 'fifth'];
 </script>
 
 <header class="dusk">
@@ -75,9 +81,9 @@
     {#if move}
       <section class="panel" aria-labelledby="build-title">
         <h2 id="build-title">Something waits at home</h2>
-        <p>A finished task brings a new piece for the house.</p>
+        <p>{every > 1 ? `Every ${ORDINALS[every]} finished task brings` : 'A finished task brings'} a new piece for the {noun}.</p>
         <div class="row">
-          <button type="button" class="quiet" onclick={() => go('home')}>Go to the house</button>
+          <button type="button" class="quiet" onclick={() => go('home')}>Go to the {noun}</button>
         </div>
       </section>
     {/if}

@@ -1,0 +1,18 @@
+{
+  "id": "provence",
+  "name": "Provence",
+  "region": "Provence & the Riviera",
+  "map": "europe",
+  "x": 202,
+  "y": 168,
+  "label": "left",
+  "postcard": {
+    "crop": {
+      "x": 436,
+      "y": 0,
+      "width": 576,
+      "height": 384
+    },
+    "text": "Lavender as far as we can see, a little village on the hill, and the sea glittering just behind it. We could stay a while."
+  }
+}

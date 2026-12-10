@@ -14,8 +14,10 @@
     selected: string | null;
     onspot: (spotId: string) => void;
     onpiece: (pieceId: string) => void;
+    /** Ein Raum des Busses: Seine Namen ("Inside the camper", "Roof") passen nicht hinter "in the". */
+    trip?: boolean;
   }
-  let { room, placed, targets, selected, onspot, onpiece }: Props = $props();
+  let { room, placed, targets, selected, onspot, onpiece, trip = false }: Props = $props();
 
   const box = $derived.by(() => {
     const [, , width = 400, height = 300] = room.art.viewBox.split(/[\s,]+/).map(Number);
@@ -69,7 +71,7 @@
         class="plain spot piece"
         class:selected={selected === piece.id}
         style={area(spot)}
-        aria-label="{piece.name} in the {room.name.toLowerCase()}"
+        aria-label={trip ? `${piece.name}, ${room.name}` : `${piece.name} in the ${room.name.toLowerCase()}`}
         aria-pressed={selected === piece.id}
         data-spot={spot.id}
         onclick={() => onpiece(piece.id)}

@@ -5,12 +5,14 @@
   import { type HouseView, otherSlot } from '../../../shared/model.ts';
   import PieceArt from '../../components/PieceArt.svelte';
   import { type Move, pieceMap } from '../../lib/house.ts';
+  import { placeNoun } from '../../lib/trip.ts';
   import { dispatch } from '../../lib/session.svelte.ts';
   import { startPlacing } from '../../lib/ui.svelte.ts';
 
   let { view, chapter, move }: { view: HouseView; chapter: Chapter; move: Move } = $props();
 
   const pieces = $derived(pieceMap(chapter));
+  const noun = $derived(placeNoun(chapter));
   const partner = $derived(view.players[otherSlot(view.you)]?.name ?? 'Your partner');
   const offer = $derived(move.kind === 'choose' ? move.turn.offer.flatMap((id) => pieces.get(id) ?? []) : []);
   const piece = $derived('pieceId' in move ? (pieces.get(move.pieceId) ?? null) : null);
@@ -32,7 +34,7 @@
     {#if move.sent}
       <p class="note">{SAVED}</p>
     {:else}
-      <p>Choose a piece for the house. {partner} decides where it goes.</p>
+      <p>Choose a piece for the {noun}. {partner} decides where it goes.</p>
       <div class="offer" role="radiogroup" aria-label="Pieces to choose from">
         {#each offer as option (option.id)}
           <button type="button" class="plain option" class:picked={pickedId === option.id} role="radio" aria-checked={pickedId === option.id} data-piece={option.id} onclick={() => (pickedId = option.id)}>

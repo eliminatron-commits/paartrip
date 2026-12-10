@@ -1,0 +1,56 @@
+{
+  "id": "bus-camp",
+  "name": "Under the awning",
+  "outdoor": true,
+  "spots": [
+    {
+      "id": "bus-camp-awning-1",
+      "kind": "awning",
+      "x": 278,
+      "y": 146,
+      "size": 52
+    },
+    {
+      "id": "bus-camp-awning-2",
+      "kind": "awning",
+      "x": 336,
+      "y": 146,
+      "size": 52
+    },
+    {
+      "id": "bus-camp-ground-1",
+      "kind": "ground",
+      "x": 88,
+      "y": 136,
+      "size": 52
+    },
+    {
+      "id": "bus-camp-ground-2",
+      "kind": "ground",
+      "x": 426,
+      "y": 126,
+      "size": 52
+    },
+    {
+      "id": "bus-camp-ground-3",
+      "kind": "ground",
+      "x": 498,
+      "y": 144,
+      "size": 52
+    },
+    {
+      "id": "bus-camp-ground-4",
+      "kind": "ground",
+      "x": 578,
+      "y": 124,
+      "size": 52
+    },
+    {
+      "id": "bus-camp-ground-5",
+      "kind": "ground",
+      "x": 704,
+      "y": 138,
+      "size": 52
+    }
+  ]
+}

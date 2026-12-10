@@ -4,12 +4,16 @@
   // Plätze; sonst lässt sich ein platziertes Stück antippen und umstellen.
   // `readonly` ist das Haus eines abgeschlossenen Kapitels: nichts leuchtet, nichts lässt sich umstellen,
   // ein angetipptes Stück nennt nur seinen Namen.
-  import type { Chapter } from '../../../shared/content-schema.ts';
+  // Mit `backdrop` (Reise) ist es der Bus: kein Dach, keine Galerie, kein Garten – die Räume liegen ohne Fugen
+  // übereinander, dahinter die Landschaft des Halts, die mit jedem Halt überblendet. Der Bus ist meist breiter als
+  // der Bildschirm und lässt sich seitlich wischen; die Seite selbst rollt weiter nur senkrecht.
+  import { busSize, type Chapter, type SvgArt, TRIP, viewBoxOf } from '../../../shared/content-schema.ts';
   import type { HouseView } from '../../../shared/model.ts';
   import { moveSpotsFor, placeSpotsFor } from '../../../shared/rules.ts';
   import PieceArt from '../../components/PieceArt.svelte';
   import { playSound } from '../../lib/audio.ts';
   import { pieceMap } from '../../lib/house.ts';
+  import { dissolve } from '../../lib/motion.ts';
   import { dispatch } from '../../lib/session.svelte.ts';
   import { ui } from '../../lib/ui.svelte.ts';
   import MemoryWall from './MemoryWall.svelte';
@@ -21,8 +25,12 @@
     chapter: Chapter;
     players: HouseView['players'];
     readonly?: boolean;
+    /** Die Landschaft hinter dem Bus (Reise); ohne sie ist es ein Haus. */
+    backdrop?: SvgArt | null;
+    /** Der Halt, zu dem die Landschaft gehört: Wechselt er, blendet die neue Landschaft über. */
+    stop?: string | null;
   }
-  let { built, chapter, players, readonly = false }: Props = $props();
+  let { built, chapter, players, readonly = false, backdrop = null, stop = null }: Props = $props();
 
   const pieces = $derived(pieceMap(chapter));
   const placed = $derived(new Map(built.placements.flatMap((p) => (pieces.has(p.pieceId) ? [[p.spotId, pieces.get(p.pieceId)!] as const] : []))));
@@ -42,13 +50,39 @@
   // Nur was noch im Haus steht, kann ausgewählt sein.
   const selected = $derived(selectedId !== null && built.placements.some((p) => p.pieceId === selectedId) ? (pieces.get(selectedId) ?? null) : null);
 
+  // Der Bus in Spalten: Eine Spalte (TRIP.minBusWidth Einheiten) ist so breit wie der Bildschirm, höchstens 520 px –
+  // wie ein Hausraum. Gerechnet wird nur mit den viewBoxen der Räume und der Landschaft.
+  const bus = $derived(busSize(chapter.rooms));
+  const busCols = $derived(bus.width / TRIP.minBusWidth);
+  const sceneryCols = $derived(((backdrop ? viewBoxOf(backdrop)?.width : null) ?? bus.width + 2 * TRIP.busLeft) / TRIP.minBusWidth);
+
   let house = $state<HTMLElement | null>(null);
-  // Die leuchtenden Plätze können außerhalb des sichtbaren Bereichs liegen: zum ersten hinrollen.
+  const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Die leuchtenden Plätze können außerhalb des sichtbaren Bereichs liegen: zum ersten hinrollen – im Bus auch seitlich.
   $effect(() => {
     if (readonly || !ui.placing || !house) return;
-    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    house.querySelector('.target')?.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' });
+    house.querySelector('.target')?.scrollIntoView({ block: 'center', inline: backdrop ? 'center' : 'nearest', behavior: calm() ? 'auto' : 'smooth' });
   });
+
+  // Der Wischbereich des Busses: Wo es weitergeht, zeigen ein weicher Rand und ein Knopf.
+  let pan = $state<HTMLElement | null>(null);
+  let more = $state({ left: false, right: false });
+  function measure(): void {
+    if (!pan) return;
+    more = { left: pan.scrollLeft > 4, right: pan.scrollLeft + pan.clientWidth < pan.scrollWidth - 4 };
+  }
+  $effect(() => {
+    if (!pan) return;
+    measure();
+    const watcher = new ResizeObserver(measure);
+    watcher.observe(pan);
+    if (pan.firstElementChild) watcher.observe(pan.firstElementChild);
+    return () => watcher.disconnect();
+  });
+  /** Rollt um etwa eine Bildschirmbreite; bei "Bewegung reduzieren" sofort. */
+  function push(direction: -1 | 1): void {
+    pan?.scrollBy({ left: direction * pan.clientWidth * 0.85, behavior: calm() ? 'auto' : 'smooth' });
+  }
 
   async function place(spotId: string): Promise<void> {
     const intent = ui.placing;
@@ -60,31 +94,60 @@
   }
 </script>
 
-{#if chapter.roof}
-  <!-- Das Dach vor dem Abendhimmel: Der Himmel ist Sache der App, die Zeichnung kommt aus dem Kapitel. -->
-  <div class="crown" aria-hidden="true">
-    <svg viewBox={chapter.roof.viewBox}>{@html chapter.roof.body}</svg>
-  </div>
-{/if}
-<!-- Neben dem Haus (nur im Querformat und auf breiten Bildschirmen zu sehen): Der Abend wird zur Nacht, unten liegen Hügel. -->
-<div class="grounds" bind:this={house}>
-  <div class="evening">
-    <div class="house">
-      <MemoryWall done={built.done} {chapter} {players} />
-      {#each indoor as room (room.id)}
-        <RoomView {room} {placed} {targets} selected={selected?.id ?? null} onspot={place} onpiece={(id) => (selectedId = selectedId === id ? null : id)} />
-      {/each}
-      <div class="plinth"></div>
+{#if backdrop}
+  <!-- Der Bus: Räume ohne Fugen übereinander, dahinter die Landschaft. Der Wischbereich schneidet ab, was über den Rand ragt. -->
+  <div class="trip" bind:this={house} data-testid="bus" data-stop={stop}>
+    {#if more.left || more.right}
+      <!-- Die Knöpfe bleiben beim Rollen der Seite auf halber Höhe des Bildschirms. -->
+      <div class="nav">
+        {#if more.left}<button type="button" class="plain nudge left" aria-label="Scroll the bus left" onclick={() => push(-1)}>‹</button>{/if}
+        {#if more.right}<button type="button" class="plain nudge right" aria-label="Scroll the bus right" onclick={() => push(1)}>›</button>{/if}
+      </div>
+      {#if more.left}<div class="fade left" aria-hidden="true"></div>{/if}
+      {#if more.right}<div class="fade right" aria-hidden="true"></div>{/if}
+    {/if}
+    <div class="pan" bind:this={pan} onscroll={measure} data-testid="bus-pan">
+      <div class="world" style="--cols: {busCols}; --scols: {sceneryCols}">
+        <div class="scenery" aria-hidden="true">
+          {#key stop}
+            <svg viewBox={backdrop.viewBox} preserveAspectRatio="xMidYMax slice" in:dissolve={{ fade: 'in' }} out:dissolve={{ fade: 'out' }}>{@html backdrop.body}</svg>
+          {/key}
+        </div>
+        <div class="stage">
+          {#each chapter.rooms as room (room.id)}
+            <RoomView trip {room} {placed} {targets} selected={selected?.id ?? null} onspot={place} onpiece={(id) => (selectedId = selectedId === id ? null : id)} />
+          {/each}
+        </div>
+      </div>
     </div>
   </div>
-  <div class="yard">
-    {#each outdoor as room (room.id)}
-      <div class="outside">
-        <RoomView {room} {placed} {targets} selected={selected?.id ?? null} onspot={place} onpiece={(id) => (selectedId = selectedId === id ? null : id)} />
+{:else}
+  {#if chapter.roof}
+    <!-- Das Dach vor dem Abendhimmel: Der Himmel ist Sache der App, die Zeichnung kommt aus dem Kapitel. -->
+    <div class="crown" aria-hidden="true">
+      <svg viewBox={chapter.roof.viewBox}>{@html chapter.roof.body}</svg>
+    </div>
+  {/if}
+  <!-- Neben dem Haus (nur im Querformat und auf breiten Bildschirmen zu sehen): Der Abend wird zur Nacht, unten liegen Hügel. -->
+  <div class="grounds" bind:this={house}>
+    <div class="evening">
+      <div class="house">
+        <MemoryWall done={built.done} {chapter} {players} />
+        {#each indoor as room (room.id)}
+          <RoomView {room} {placed} {targets} selected={selected?.id ?? null} onspot={place} onpiece={(id) => (selectedId = selectedId === id ? null : id)} />
+        {/each}
+        <div class="plinth"></div>
       </div>
-    {/each}
+    </div>
+    <div class="yard">
+      {#each outdoor as room (room.id)}
+        <div class="outside">
+          <RoomView {room} {placed} {targets} selected={selected?.id ?? null} onspot={place} onpiece={(id) => (selectedId = selectedId === id ? null : id)} />
+        </div>
+      {/each}
+    </div>
   </div>
-</div>
+{/if}
 
 {#if placing}
   <div class="bar" role="status" data-testid="placing-bar">
@@ -173,6 +236,136 @@
     .outside {
       box-shadow: 0 0 50px 4px color-mix(in srgb, var(--lantern) 12%, transparent);
     }
+  }
+
+  /*
+   * Der Bus: Eine Spalte (400 Einheiten) ist so breit wie der Bildschirm, höchstens 520 px; der Bus ist mehrere
+   * Spalten breit und liegt in einem waagerecht wischbaren Bereich ohne Leiste. Der Bereich reicht bis an den Rand
+   * des Bildschirms (die Landschaft läuft auch unter der Safe Area durch), an den Enden hält ein Innenabstand in der
+   * Breite der Safe Area den Bus und seine Plätze aus ihr heraus. Ist der Bildschirm breiter als der Bus, steht er
+   * mittig. Die Landschaft liegt deckungsgleich dahinter, ragt über beide Enden hinaus und wird vom Bereich
+   * abgeschnitten; jenseits von ihr füllt der Boden.
+   */
+  .trip {
+    position: relative;
+    background: color-mix(in srgb, var(--sage-deep) 30%, var(--ink));
+  }
+
+  .pan {
+    container-type: inline-size;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .pan::-webkit-scrollbar {
+    display: none;
+  }
+
+  .world {
+    --col: min(100cqw - var(--safe-left) - var(--safe-right), 520px);
+    position: relative;
+    box-sizing: content-box;
+    width: max(100cqw - var(--safe-left) - var(--safe-right), calc(var(--col) * var(--cols)));
+    padding-inline: var(--safe-left) var(--safe-right);
+    /* clip statt hidden: Mit hidden wäre .world selbst ein Scroll-Container, und scrollIntoView beim Platzieren
+       rollte ihn ein Stück – danach bliebe der linke Teil des Busses abgeschnitten. Rollen soll nur .pan. */
+    overflow: clip;
+  }
+
+  .stage {
+    position: relative;
+    width: calc(var(--col) * var(--cols));
+    margin-inline: auto;
+  }
+
+  .scenery {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: calc(var(--col) * var(--scols));
+    translate: -50% 0;
+  }
+
+  .scenery svg {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /*
+   * Der Abendhimmel von Home endet über dem Bus in --dusk; jede Landschaft beginnt mit ihrem eigenen Himmel. Ein
+   * weicher Übergang am oberen Rand verbindet beide, statt einer waagerechten Kante. Er liegt über der Landschaft
+   * (auch beim Überblenden), aber unter dem Bus.
+   */
+  .scenery::after {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 56px;
+    background: linear-gradient(to bottom, var(--dusk), color-mix(in srgb, var(--dusk) 55%, transparent) 40%, transparent);
+    pointer-events: none;
+  }
+
+  /* Wo es weitergeht: ein weicher Rand und ein runder Knopf auf halber Höhe des Bildschirms. */
+  .nav {
+    position: sticky;
+    top: 40%;
+    z-index: 4;
+    height: 0;
+  }
+
+  .nudge {
+    position: absolute;
+    top: calc(var(--tap) / -2);
+    display: grid;
+    place-items: center;
+    width: var(--tap);
+    height: var(--tap);
+    padding: 0;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--cream) 90%, transparent);
+    box-shadow:
+      0 0 0 2px var(--petrol),
+      var(--lift);
+    color: var(--petrol);
+    font-size: 1.9rem;
+    line-height: 1;
+  }
+
+  .nudge.left {
+    left: calc(var(--safe-left) + 8px);
+  }
+
+  .nudge.right {
+    right: calc(var(--safe-right) + 8px);
+  }
+
+  .fade {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    z-index: 3;
+    width: 56px;
+    pointer-events: none;
+  }
+
+  /* Der Rand beginnt am Bildschirmrand, nicht erst hinter der Safe Area – sonst stünde dort eine harte Kante. */
+  .fade.left {
+    left: 0;
+    width: calc(var(--safe-left) + 56px);
+    background: linear-gradient(to right, color-mix(in srgb, var(--ink) 50%, transparent), transparent);
+  }
+
+  .fade.right {
+    right: 0;
+    width: calc(var(--safe-right) + 56px);
+    background: linear-gradient(to left, color-mix(in srgb, var(--ink) 50%, transparent), transparent);
   }
 
   /* Setzt den Himmel von Home fort: von der Dämmerung ins Abendrot an der Traufe. */

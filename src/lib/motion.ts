@@ -48,3 +48,32 @@ export function puff(_node: Element, { x, y }: { x: number; y: number }): Transi
     css: (t) => `transform-origin: ${x}px ${y}px; transform: scale(${0.5 + t * 0.8}); opacity: ${0.55 * (1 - t) * Math.min(1, t * 6)}`,
   };
 }
+
+/** Dauer, in der eine neue Landschaft über die alte blendet. */
+const DISSOLVE_MS = 900;
+
+/**
+ * Die Landschaft hinter dem Bus wechselt mit dem Halt: Die neue blendet über die alte, die bis dahin vollständig
+ * stehen bleibt (`out`) – so gibt es keinen Augenblick, in dem der Hintergrund durchscheint.
+ */
+export function dissolve(_node: Element, { fade }: { fade: 'in' | 'out' }): TransitionConfig {
+  if (calm()) return { duration: 0 };
+  return { duration: DISSOLVE_MS, css: fade === 'in' ? (t) => `opacity: ${t}` : () => 'opacity: 1' };
+}
+
+/**
+ * Eine Postkarte schaut hervor: Sie schiebt sich ein Stück von unten herein, dreht sich dabei gerade und federt
+ * leicht nach. Gedacht für `in:peek|global`, damit sie auch beim Öffnen von Home erscheint.
+ */
+export function peek(_node: Element): TransitionConfig {
+  if (calm()) return { duration: 0 };
+  return {
+    delay: 180,
+    duration: 700,
+    css: (t) => {
+      // Überschwingt kurz (Wert > 1) und beruhigt sich dann.
+      const spring = 1 - Math.pow(1 - t, 3) * Math.cos(t * Math.PI * 1.5);
+      return `opacity: ${Math.min(1, t * 3)}; transform: translateY(${(1 - spring) * 26}px) rotate(${(1 - spring) * -9}deg)`;
+    },
+  };
+}

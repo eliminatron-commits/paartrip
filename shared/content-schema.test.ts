@@ -177,6 +177,40 @@ describe('parseSvg', () => {
     expect(wrap('<use href="https://example.com/a.svg#x"/>')).toBeTypeOf('string');
     expect(wrap('<rect width="4" height="4"/>')).toBeTypeOf('object');
   });
+
+  // Die Inhalte stehen inline in der Seite: Was der HTML-Parser als Attribut oder Verweis liest, muss abgelehnt werden,
+  // auch wenn es nicht wie der Normalfall (Leerzeichen vor dem Attribut, https://) aussieht.
+  const wrapped = (body: string) => parseSvg(`<svg viewBox="0 0 4 4">${body}</svg>`);
+  const FOREIGN = 'enthält Skript, externe Verweise oder Rasterbilder';
+  const OUTSIDE = 'enthält einen Verweis, der nicht in die Zeichnung selbst zeigt';
+  const STYLE = 'enthält ein <style>-Element';
+  const FILTER = 'enthält einen SVG-Filter';
+
+  it.each([
+    ['ein Handler ohne Leerzeichen hinter dem Anführungszeichen', '<rect x="1"onclick="alert(1)"/>', FOREIGN],
+    ['ein Handler nach einem Schrägstrich', '<g class="fx-twinkle"/onanimationstart="x()">', FOREIGN],
+    ['ein <img>-Element', '<img src="x">', FOREIGN],
+    ['ein Verweis ohne Schema (//host)', '<use href="//example.com/a.svg#b"/>', OUTSIDE],
+    ['ein xlink:href mit data:-Adresse', '<use xlink:href="data:image/png;base64,AA"/>', OUTSIDE],
+    ['ein url() ohne Schema in einer CSS-Eigenschaft', '<rect style="mask-image:url(//example.com/m.png)"/>', OUTSIDE],
+    ['ein <style>-Element', '<style>rect{fill:red}</style>', STYLE],
+    ['ein Filter als CSS-Eigenschaft', '<rect style="filter:blur(4px)"/>', FILTER],
+    ['ein Filter als Attribut', '<rect filter="url(#f)"/>', FILTER],
+    ['ein Link-Element <a>', '<a href="#x"><rect width="1" height="1"/></a>', FOREIGN],
+  ])('lehnt ab: %s', (_name, body, message) => {
+    expect(wrapped(body)).toBe(message);
+  });
+
+  it.each([
+    ['href auf eine id in der Zeichnung', '<defs><rect id="a-r" width="1" height="1"/></defs><use href="#a-r"/>'],
+    ['xlink:href auf eine id in der Zeichnung', '<defs><rect id="a-r" width="1" height="1"/></defs><use xlink:href="#a-r"/>'],
+    ['fill mit url(#…) auf einen Verlauf', '<defs><linearGradient id="a-g"><stop offset="0"/></linearGradient></defs><rect fill="url(#a-g)" width="1" height="1"/>'],
+    ['ein <metadata>-Element', '<metadata>made by hand</metadata><rect width="1" height="1"/>'],
+    ['ein <animate>-Element', '<rect width="1" height="1"><animate attributeName="x" from="0" to="1" dur="1s"/></rect>'],
+    ['eine id wie "onion-1", die mit "on" beginnt', '<rect class="fx-twinkle" id="onion-1" width="1" height="1"/>'],
+  ])('nimmt an: %s', (_name, body) => {
+    expect(wrapped(body)).toEqual({ viewBox: '0 0 4 4', body });
+  });
 });
 
 describe('checkContent', () => {

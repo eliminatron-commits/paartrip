@@ -186,6 +186,23 @@ describe('Erledigte Aufgabe', () => {
     expect(offer.every((id) => piece(id) !== undefined && piece(id).milestone === undefined)).toBe(true);
   });
 
+  it('build.every: Einen Bauzug bringt nur jede n-te Aufgabe, er trägt ihre Nummer, die Rollen wechseln je Zug', () => {
+    for (const every of [2, 3]) {
+      const sparse: RulesContent = { chapters: [{ ...chapter, build: { ...chapter.build, every } }] };
+      let state = paired();
+      for (let i = 0; i < every * 4; i++) state = completeTask(state, finished(state), { ...ctx, content: sparse }).state;
+      expect(state.buildTurns.map((t) => t.n), `every ${every}`).toEqual([1, 2, 3, 4].map((k) => k * every));
+      const first = chapter.build.firstChooser;
+      // Gezählt nach Zügen: Bei every = 2 wählte sonst immer derselbe.
+      expect(state.buildTurns.map((t) => t.chooser), `every ${every}`).toEqual([first, otherSlot(first), first, otherSlot(first)]);
+    }
+  });
+
+  it('ohne build.every bringt jede Aufgabe einen Bauzug – wie in Kapitel 1', () => {
+    expect(chapter.build).not.toHaveProperty('every');
+    expect(complete(paired(), 3).buildTurns.map((t) => t.n)).toEqual([1, 2, 3]);
+  });
+
   it('Bauzüge laufen einer nach dem anderen: Der wartende bekommt sein Angebot erst, wenn er dran ist', () => {
     let state = complete(paired(), 2);
     // Zug 2 wartet noch – ohne Angebot, und spielen lässt er sich nicht.

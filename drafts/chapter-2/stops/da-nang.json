@@ -1,0 +1,18 @@
+{
+  "id": "da-nang",
+  "name": "Đà Nẵng",
+  "region": "Vietnam",
+  "map": "asia",
+  "x": 132,
+  "y": 214,
+  "label": "right",
+  "postcard": {
+    "crop": {
+      "x": 232,
+      "y": 0,
+      "width": 660,
+      "height": 440
+    },
+    "text": "We made it! Warm sea, a long beach and the dragon bridge glowing at night. The bus is parked, and this feels a lot like home."
+  }
+}

@@ -3,10 +3,10 @@
 // Svelte. Wartende eigene Aktionen (`queued`) dienen nur dazu, schon Abgeschicktes nicht noch einmal anzubieten.
 import type { Action } from '../../shared/actions.ts';
 import type { Chapter, Content, Task } from '../../shared/content-schema.ts';
-import { type ActiveTaskView, type HouseView, type KnowMeAnswer, otherSlot, type PhotoRef, type Slot } from '../../shared/model.ts';
+import { type ActiveTaskView, type DoneTask, type HouseView, type KnowMeAnswer, otherSlot, type PhotoRef, type Slot } from '../../shared/model.ts';
 import { receiversOf } from '../../shared/rules.ts';
 import { isFree, samePlaces } from '../../shared/knowme.ts';
-import { answerText, namesOf } from './house.ts';
+import { answerText, type Names, namesOf } from './house.ts';
 
 export interface Today {
   task: ActiveTaskView;
@@ -170,15 +170,19 @@ export interface Shared {
  */
 export function lastShared(view: HouseView, content: Pick<Content, 'chapters'>): Shared | null {
   const latest = [...view.past, view].flatMap((record) => record.done).at(-1);
-  if (!latest || latest.progress.type !== 'share') return null;
+  if (!latest) return null;
   const spec = content.chapters.flatMap((c) => c.tasks).find((t) => t.id === latest.taskId);
-  if (!spec || spec.type !== 'share') return null;
-  const names = namesOf(view.players);
-  // Der eigene Beitrag zuerst.
-  const order: Slot[] = [view.you, otherSlot(view.you)];
+  return sharedOf(latest, spec, namesOf(view.players), view.you);
+}
+
+/** Eine erledigte Notiz- oder Foto-Aufgabe mit allen Beiträgen, der eigene zuerst; null für jede andere Aufgabe. */
+export function sharedOf(done: DoneTask, spec: Task | undefined, names: Names, you: Slot): Shared | null {
+  const progress = done.progress;
+  if (progress.type !== 'share' || !spec || spec.type !== 'share') return null;
+  const order: Slot[] = [you, otherSlot(you)];
   const entries = order.flatMap((slot) => {
-    const entry = latest.progress.type === 'share' ? latest.progress.entries[slot] : undefined;
+    const entry = progress.entries[slot];
     return entry ? [{ slot, name: names[slot], text: entry.text, photo: entry.photo }] : [];
   });
-  return { taskId: latest.taskId, kind: spec.kind, title: spec.title, entries };
+  return { taskId: done.taskId, kind: spec.kind, title: spec.title, entries };
 }

@@ -6,6 +6,7 @@
   import TabBar from './components/TabBar.svelte';
   import TopBar from './components/TopBar.svelte';
   import UpdateBanner from './components/UpdateBanner.svelte';
+  import { isTrip } from '../shared/content-schema.ts';
   import { content } from './lib/content.ts';
   import { awaitsMyConfirm, chapterFor, myTurn, nextMove, openMoves, pastChapters, unseenMilestone } from './lib/house.ts';
   import { session } from './lib/session.svelte.ts';
@@ -16,6 +17,7 @@
   import GiftsScreen from './screens/gifts/GiftsScreen.svelte';
   import HomeScreen from './screens/home/HomeScreen.svelte';
   import PastChapterScreen from './screens/home/PastChapterScreen.svelte';
+  import JournalScreen from './screens/journal/JournalScreen.svelte';
   import MilestoneScene from './screens/milestone/MilestoneScene.svelte';
   import SettingsScreen from './screens/settings/SettingsScreen.svelte';
   import TodayScreen from './screens/today/TodayScreen.svelte';
@@ -36,6 +38,18 @@
   /** Das abgeschlossene Kapitel, dessen Haus Home gerade zeigt – falls es dieses Bündel kennt. */
   const visiting = $derived(view && ui.pastChapter !== null ? (pastChapters(view, content).find((p) => p.record.number === ui.pastChapter) ?? null) : null);
 
+  /**
+   * Die offene Seite des Reisetagebuchs: aus der laufenden Reise (die Sicht) oder einer abgeschlossenen (ihr Eintrag in
+   * `past`, ganz gefahren). Nur, wenn das Bündel das Kapitel als Reise kennt.
+   */
+  const journal = $derived.by(() => {
+    const open = ui.journal;
+    if (!view || !open) return null;
+    if (open.chapter === view.chapter) return chapter && isTrip(chapter) ? { chapter, record: view, stop: open.stop } : null;
+    const past = pastChapters(view, content).find((p) => p.record.number === open.chapter);
+    return past && isTrip(past.chapter) ? { chapter: past.chapter, record: { ...past.record, ended: true }, stop: open.stop } : null;
+  });
+
   // Mit einem neuen Kapitel gilt, was ein Stück im alten Haus suchte, nicht mehr. Die Nummer ist ein Wert, kein Objekt:
   // Der Effekt läuft nur beim Wechsel, nicht bei jedem Abgleich.
   const chapterNumber = $derived(view?.chapter ?? null);
@@ -43,6 +57,7 @@
     void chapterNumber;
     ui.placing = null;
     ui.pastChapter = null;
+    ui.journal = null;
   });
 
   // Die Musik folgt dem Bildschirm: bei den Aufgaben ein anderes Lied als im Haus.
@@ -56,6 +71,7 @@
     void ui.tab;
     void ui.settings;
     void ui.pastChapter;
+    void ui.journal;
     main?.scrollTo(0, 0);
   });
 </script>
@@ -66,7 +82,7 @@
 
   <main bind:this={main}>
     <!-- Beim Wechsel des Bildschirms blendet der neue weich auf. -->
-    {#key ui.settings ? 'settings' : ui.tab === 'home' && visiting ? `past-${visiting.record.number}` : ui.tab}
+    {#key ui.settings ? 'settings' : ui.tab === 'home' && journal ? `journal-${journal.chapter.number}-${journal.stop}` : ui.tab === 'home' && visiting ? `past-${visiting.record.number}` : ui.tab}
       <div class="screen" in:arrive>
         {#if ui.settings}
           <SettingsScreen />
@@ -77,7 +93,9 @@
           </div>
           <div class="page"><Pairing /></div>
         {:else if view && chapter}
-          {#if ui.tab === 'home' && visiting}
+          {#if ui.tab === 'home' && journal}
+            <JournalScreen {view} chapter={journal.chapter} record={journal.record} stop={journal.stop} />
+          {:else if ui.tab === 'home' && visiting}
             <PastChapterScreen {view} entry={visiting} />
           {:else if ui.tab === 'home'}
             <HomeScreen {view} {chapter} {move} />

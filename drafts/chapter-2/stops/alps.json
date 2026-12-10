@@ -1,0 +1,18 @@
+{
+  "id": "alps",
+  "name": "Alps",
+  "region": "Switzerland & Austria",
+  "map": "europe",
+  "x": 258,
+  "y": 136,
+  "label": "above",
+  "postcard": {
+    "crop": {
+      "x": 196,
+      "y": 0,
+      "width": 612,
+      "height": 408
+    },
+    "text": "The air up here tastes like snow and pine. We parked by a meadow with cowbells for a lullaby, and the peaks went pink at sunset."
+  }
+}

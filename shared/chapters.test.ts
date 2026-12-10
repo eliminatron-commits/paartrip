@@ -108,13 +108,44 @@ function newHouse(content: RulesContent): HouseState {
 
 describe('Testkapitel', () => {
   it('folgt auf Kapitel 1, mit eigenen ids und denselben Meilenstein-Nummern 5 und 10', () => {
-    expect(TWO.chapters.map((c) => c.number)).toEqual([1, 2]);
-    const [one, two] = TWO.chapters;
+    // Seit Phase 10 folgen auf das Test-Haus noch die Test-Reise (t3-) und ein winziges Haus danach (t4-).
+    expect(TWO.chapters.map((c) => [c.number, c.kind])).toEqual([
+      [1, 'house'],
+      [2, 'house'],
+      [3, 'trip'],
+      [4, 'house'],
+    ]);
+    const [one, two, trip, epilogue] = TWO.chapters;
     expect(two!.milestones).toEqual([5, 10]);
     expect(two!.milestones.every((m) => one!.milestones.includes(m))).toBe(true);
     expect(two!.tasks.every((t) => t.id.startsWith('t2-'))).toBe(true);
+    expect(trip!.tasks.every((t) => t.id.startsWith('t3-'))).toBe(true);
+    expect(epilogue!.tasks.every((t) => t.id.startsWith('t4-'))).toBe(true);
+    // Auch die Reise trifft Meilenstein 10 aus Kapitel 1 und 2 – ein fehlender Kapitelfilter fiele auf.
+    expect(trip!.milestones).toContain(10);
     // Kapitel 1 ist in beiden Bündeln dasselbe.
     expect(one).toEqual(ONLY_ONE.chapters[0]);
+  });
+});
+
+describe('Test-Reise (Kapitel 3)', () => {
+  it('wird über alle Kapitel ganz gespielt; einen Bauzug bringt nur jede dritte Aufgabe, und am Ende geht es weiter', () => {
+    let { state, lastDay } = playChapter(newHouse(TWO), TWO, START);
+    ({ state, lastDay } = playChapter(advance(state, { content: TWO, now: noon(nextDay(lastDay)) }), TWO, nextDay(lastDay)));
+    state = advance(state, { content: TWO, now: noon(nextDay(lastDay)) });
+    expect(state.chapter).toBe(3);
+    const trip = chapterOf(state, TWO);
+    expect(trip.build.every).toBe(3);
+    ({ state, lastDay } = playChapter(state, TWO, nextDay(lastDay)));
+    expect(state.done).toHaveLength(trip.tasks.length);
+    const expected = Array.from({ length: Math.floor(trip.tasks.length / 3) }, (_, i) => (i + 1) * 3);
+    expect(state.buildTurns.map((t) => t.n)).toEqual(expected);
+    expect(state.buildTurns.every((t) => t.placedAt !== null)).toBe(true);
+    expect(chapterComplete(state, trip)).toBe(true);
+    // Danach das winzige Haus: Damit lässt sich die abgeschlossene Reise ansehen.
+    const after = advance(state, { content: TWO, now: noon(nextDay(lastDay)) });
+    expect(after.chapter).toBe(4);
+    expect(after.past.map((p) => p.number)).toEqual([1, 2, 3]);
   });
 });
 

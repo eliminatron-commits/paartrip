@@ -1,0 +1,18 @@
+{
+  "id": "kyoto",
+  "name": "Kyoto",
+  "region": "Japan",
+  "map": "asia",
+  "x": 358,
+  "y": 70,
+  "label": "below",
+  "postcard": {
+    "crop": {
+      "x": 80,
+      "y": 0,
+      "width": 660,
+      "height": 440
+    },
+    "text": "Paper lanterns, quiet temples and maple leaves turning red. After weeks at sea the ground still sways a little, but we love it here."
+  }
+}

@@ -349,6 +349,11 @@ function putPiece(state: HouseState, chapter: RulesChapter, pieceId: string, spo
 
 // ---------------------------------------------------------------- Erledigte Aufgabe → Bauzug und Meilenstein
 
+/** Wie oft ein Bauzug kommt: bei jeder `buildEvery`-ten erledigten Aufgabe (ohne Angabe im Kapitel bei jeder). */
+export function buildEvery(chapter: Pick<RulesChapter, 'build'>): number {
+  return chapter.build.every ?? 1;
+}
+
 /** FNV-1a: macht aus einem Text eine gut gestreute Zahl. Kein Zufall – derselbe Text ergibt dieselbe Zahl. */
 function hash(text: string): number {
   let h = 0x811c9dc5;
@@ -394,7 +399,7 @@ function withActiveOffer(state: Pick<HouseState, 'id' | 'placements' | 'buildTur
 }
 
 /**
- * Eine Aufgabe ist für beide erledigt: Sie wandert nach `done`, bringt einen Bauzug und öffnet, wenn ihre
+ * Eine Aufgabe ist für beide erledigt: Sie wandert nach `done`, bringt (je nach Kapitel) einen Bauzug und öffnet, wenn ihre
  * Nummer ein Meilenstein ist, dessen Geschenk – die dort wartenden Gutscheine oder, liegt keiner dort,
  * das Dekostück dieses Meilensteins. Die Regeln der drei Aufgabentypen rufen das über `finishTask` auf.
  */
@@ -413,11 +418,18 @@ export function completeTask(state: HouseState, done: DoneTask, ctx: RuleContext
     milestones = [...milestones, { at: n, reachedAt: ctx.now, decoPiece, seenBy: [] }];
   }
 
-  // Die Rollen wechseln je Zug. Sein Angebot bekommt der Zug, sobald er dran ist (withActiveOffer) – nach dem
-  // Meilenstein, denn erst dort steht fest, ob dessen Dekostück kommt und einen Platz braucht.
-  const first = chapter.build.firstChooser;
-  const turn: BuildTurn = { n, chooser: n % 2 === 1 ? first : otherSlot(first), offer: [], chosen: null, placedAt: null };
-  const buildTurns = withActiveOffer({ ...state, milestones, buildTurns: [...state.buildTurns, turn] }, chapter);
+  // Einen Bauzug bringt jede `every`-te Aufgabe (buildEvery); er trägt die Nummer der Aufgabe. Die Rollen wechseln
+  // je Zug, gezählt nach Zügen – nicht nach Aufgaben, sonst wählte bei every = 2 immer derselbe. Sein Angebot bekommt
+  // der Zug, sobald er dran ist (withActiveOffer) – nach dem Meilenstein, denn erst dort steht fest, ob dessen
+  // Dekostück kommt und einen Platz braucht.
+  const every = buildEvery(chapter);
+  let buildTurns = state.buildTurns;
+  if (n % every === 0) {
+    const first = chapter.build.firstChooser;
+    const turn: BuildTurn = { n, chooser: (n / every) % 2 === 1 ? first : otherSlot(first), offer: [], chosen: null, placedAt: null };
+    buildTurns = [...buildTurns, turn];
+  }
+  buildTurns = withActiveOffer({ ...state, milestones, buildTurns }, chapter);
 
   return {
     state: {

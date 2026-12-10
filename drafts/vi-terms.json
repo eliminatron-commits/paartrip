@@ -1,0 +1,16 @@
+[
+  {
+    "term": "Hạ Long",
+    "meaning": "Ha Long Bay, limestone islands in northern Vietnam",
+    "where": [
+      "drafts/chapter-2/stops/ha-long.json: name"
+    ]
+  },
+  {
+    "term": "Đà Nẵng",
+    "meaning": "Da Nang, coastal city in central Vietnam",
+    "where": [
+      "drafts/chapter-2/stops/da-nang.json: name"
+    ]
+  }
+]

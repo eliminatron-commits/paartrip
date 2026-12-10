@@ -1,0 +1,18 @@
+{
+  "id": "hamburg",
+  "name": "Hamburg",
+  "region": "Germany",
+  "map": "europe",
+  "x": 254,
+  "y": 56,
+  "label": "right",
+  "postcard": {
+    "crop": {
+      "x": 1000,
+      "y": 0,
+      "width": 600,
+      "height": 400
+    },
+    "text": "Moin from the harbour! The Elbe is glowing, the cranes are blinking goodbye, and the kettle is already on. First stop on a very long road east, and we get to do it together."
+  }
+}

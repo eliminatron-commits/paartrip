@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <radialGradient id="camp-chairs-shadow">
+      <stop offset="0" stop-color="#2B2118" stop-opacity="0.5"/>
+      <stop offset="1" stop-color="#2B2118" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="camp-chairs-his-seat" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3A7786"/>
+      <stop offset="1" stop-color="#1D4B57"/>
+    </linearGradient>
+    <linearGradient id="camp-chairs-his-back" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#1D4B57"/>
+      <stop offset="0.5" stop-color="#3F8291"/>
+      <stop offset="1" stop-color="#255865"/>
+    </linearGradient>
+    <linearGradient id="camp-chairs-her-seat" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F0B2AA"/>
+      <stop offset="1" stop-color="#C0736C"/>
+    </linearGradient>
+    <linearGradient id="camp-chairs-her-back" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#C0736C"/>
+      <stop offset="0.5" stop-color="#F3BEB6"/>
+      <stop offset="1" stop-color="#CE8078"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="32" cy="97" rx="34" ry="3.600" fill="url(#camp-chairs-shadow)"/>
+  <ellipse cx="78" cy="97" rx="26" ry="3.200" fill="url(#camp-chairs-shadow)"/>
+  <defs>
+    <g id="camp-chairs-his">
+      <!-- Rohrbeine mit Lichtkante, gekreuzte Streben, Armlehne -->
+      <g fill="none" stroke-linecap="round"><path d="M13 66L9 95" stroke="#14171A" stroke-width="5.4" opacity="0.3" transform="translate(1.4 0.9)"/><path d="M45 64L50 95" stroke="#14171A" stroke-width="5.4" opacity="0.3" transform="translate(1.4 0.9)"/><path d="M16 95L42 68" stroke="#14171A" stroke-width="4" opacity="0.3" transform="translate(1.4 0.9)"/><path d="M44 95L18 68" stroke="#14171A" stroke-width="4" opacity="0.3" transform="translate(1.4 0.9)"/><path d="M8 44L46 54" stroke="#14171A" stroke-width="4.4" opacity="0.3" transform="translate(1.4 0.9)"/><path d="M13 66L9 95" stroke="#20272C" stroke-width="4.8"/><path d="M13 66L9 95" stroke="#56626A" stroke-width="3.46" transform="translate(-0.33 -0.05)"/><path d="M13 66L9 95" stroke="#B4C0C6" stroke-width="1.44" transform="translate(-0.95 -0.13)"/><path d="M13 66L9 95" stroke="#FFFFFF" stroke-width="0.53" opacity="0.85" transform="translate(-1.19 -0.16)"/><path d="M45 64L50 95" stroke="#20272C" stroke-width="4.8"/><path d="M45 64L50 95" stroke="#56626A" stroke-width="3.46" transform="translate(-0.33 0.05)"/><path d="M45 64L50 95" stroke="#B4C0C6" stroke-width="1.44" transform="translate(-0.95 0.15)"/><path d="M45 64L50 95" stroke="#FFFFFF" stroke-width="0.53" opacity="0.85" transform="translate(-1.18 0.19)"/><path d="M16 95L42 68" stroke="#20272C" stroke-width="3.4"/><path d="M16 95L42 68" stroke="#56626A" stroke-width="2.45" transform="translate(-0.17 -0.17)"/><path d="M16 95L42 68" stroke="#B4C0C6" stroke-width="1.02" transform="translate(-0.49 -0.47)"/><path d="M16 95L42 68" stroke="#FFFFFF" stroke-width="0.37" opacity="0.85" transform="translate(-0.61 -0.59)"/><path d="M44 95L18 68" stroke="#20272C" stroke-width="3.4"/><path d="M44 95L18 68" stroke="#56626A" stroke-width="2.45" transform="translate(-0.17 0.17)"/><path d="M44 95L18 68" stroke="#B4C0C6" stroke-width="1.02" transform="translate(-0.49 0.47)"/><path d="M44 95L18 68" stroke="#FFFFFF" stroke-width="0.37" opacity="0.85" transform="translate(-0.61 0.59)"/><path d="M8 44L46 54" stroke="#20272C" stroke-width="3.8"/><path d="M8 44L46 54" stroke="#56626A" stroke-width="2.74" transform="translate(0.07 -0.26)"/><path d="M8 44L46 54" stroke="#B4C0C6" stroke-width="1.14" transform="translate(0.19 -0.73)"/><path d="M8 44L46 54" stroke="#FFFFFF" stroke-width="0.42" opacity="0.85" transform="translate(0.24 -0.92)"/></g><g><circle cx="9" cy="95" r="2.9" fill="#14171A"/><path d="M7.26 94.42a2.03 2.03 0 0 1 2.03 -1.16" fill="none" stroke="#6B777D" stroke-width="0.5" stroke-linecap="round"/><circle cx="50" cy="95" r="2.9" fill="#14171A"/><path d="M48.26 94.42a2.03 2.03 0 0 1 2.03 -1.16" fill="none" stroke="#6B777D" stroke-width="0.5" stroke-linecap="round"/><circle cx="16" cy="95" r="2.2" fill="#14171A"/><path d="M14.68 94.56a1.54 1.54 0 0 1 1.54 -0.88" fill="none" stroke="#6B777D" stroke-width="0.5" stroke-linecap="round"/><circle cx="44" cy="95" r="2.2" fill="#14171A"/><path d="M42.68 94.56a1.54 1.54 0 0 1 1.54 -0.88" fill="none" stroke="#6B777D" stroke-width="0.5" stroke-linecap="round"/><circle cx="30" cy="80.5" r="1.9" fill="#14171A"/><circle cx="30" cy="80.5" r="1.4" fill="#C9D2D6"/><circle cx="29.6" cy="80.1" r="0.5" fill="#FFFFFF"/></g>
+      <!-- Sitz und Rückenlehne aus Stoff -->
+      <path d="M13 66C21 74 36 74 45 64L45 59C36 66 21 66 13 59z" fill="url(#camp-chairs-his-seat)"/>
+      <path d="M10 28C7 40 9 52 13 62L21 61C17 51 16 41 18 30C16 27 12 26 10 28z" fill="url(#camp-chairs-his-back)"/>
+      <path d="M13 62c6 7 22 7 32-3" fill="none" stroke="#FBF1DE" stroke-width="1.500" stroke-linecap="round"/>
+      <path d="M12.800 56c-2-8-3-16-1.200-24" fill="none" stroke="#9CCBD4" stroke-width="1" stroke-linecap="round" opacity="0.7"/>
+      <path d="M11 38.500l8-.800M11.400 46l7.400-.600" stroke="#FBF1DE" stroke-width="1.400" stroke-linecap="round"/>
+    </g>
+    <g id="camp-chairs-her">
+      <!-- Rohrbeine mit Lichtkante, gekreuzte Streben, Armlehne -->
+      <g fill="none" stroke-linecap="round"><path d="M13 66L9 95" stroke="#14171A" stroke-width="5.4" opacity="0.3" transform="translate(1.4 0.9)"/><path d="M45 64L50 95" stroke="#14171A" stroke-width="5.4" opacity="0.3" transform="translate(1.4 0.9)"/><path d="M16 95L42 68" stroke="#14171A" stroke-width="4" opacity="0.3" transform="translate(1.4 0.9)"/><path d="M44 95L18 68" stroke="#14171A" stroke-width="4" opacity="0.3" transform="translate(1.4 0.9)"/><path d="M8 44L46 54" stroke="#14171A" stroke-width="4.4" opacity="0.3" transform="translate(1.4 0.9)"/><path d="M13 66L9 95" stroke="#20272C" stroke-width="4.8"/><path d="M13 66L9 95" stroke="#56626A" stroke-width="3.46" transform="translate(-0.33 -0.05)"/><path d="M13 66L9 95" stroke="#B4C0C6" stroke-width="1.44" transform="translate(-0.95 -0.13)"/><path d="M13 66L9 95" stroke="#FFFFFF" stroke-width="0.53" opacity="0.85" transform="translate(-1.19 -0.16)"/><path d="M45 64L50 95" stroke="#20272C" stroke-width="4.8"/><path d="M45 64L50 95" stroke="#56626A" stroke-width="3.46" transform="translate(-0.33 0.05)"/><path d="M45 64L50 95" stroke="#B4C0C6" stroke-width="1.44" transform="translate(-0.95 0.15)"/><path d="M45 64L50 95" stroke="#FFFFFF" stroke-width="0.53" opacity="0.85" transform="translate(-1.18 0.19)"/><path d="M16 95L42 68" stroke="#20272C" stroke-width="3.4"/><path d="M16 95L42 68" stroke="#56626A" stroke-width="2.45" transform="translate(-0.17 -0.17)"/><path d="M16 95L42 68" stroke="#B4C0C6" stroke-width="1.02" transform="translate(-0.49 -0.47)"/><path d="M16 95L42 68" stroke="#FFFFFF" stroke-width="0.37" opacity="0.85" transform="translate(-0.61 -0.59)"/><path d="M44 95L18 68" stroke="#20272C" stroke-width="3.4"/><path d="M44 95L18 68" stroke="#56626A" stroke-width="2.45" transform="translate(-0.17 0.17)"/><path d="M44 95L18 68" stroke="#B4C0C6" stroke-width="1.02" transform="translate(-0.49 0.47)"/><path d="M44 95L18 68" stroke="#FFFFFF" stroke-width="0.37" opacity="0.85" transform="translate(-0.61 0.59)"/><path d="M8 44L46 54" stroke="#20272C" stroke-width="3.8"/><path d="M8 44L46 54" stroke="#56626A" stroke-width="2.74" transform="translate(0.07 -0.26)"/><path d="M8 44L46 54" stroke="#B4C0C6" stroke-width="1.14" transform="translate(0.19 -0.73)"/><path d="M8 44L46 54" stroke="#FFFFFF" stroke-width="0.42" opacity="0.85" transform="translate(0.24 -0.92)"/></g><g><circle cx="9" cy="95" r="2.9" fill="#14171A"/><path d="M7.26 94.42a2.03 2.03 0 0 1 2.03 -1.16" fill="none" stroke="#6B777D" stroke-width="0.5" stroke-linecap="round"/><circle cx="50" cy="95" r="2.9" fill="#14171A"/><path d="M48.26 94.42a2.03 2.03 0 0 1 2.03 -1.16" fill="none" stroke="#6B777D" stroke-width="0.5" stroke-linecap="round"/><circle cx="16" cy="95" r="2.2" fill="#14171A"/><path d="M14.68 94.56a1.54 1.54 0 0 1 1.54 -0.88" fill="none" stroke="#6B777D" stroke-width="0.5" stroke-linecap="round"/><circle cx="44" cy="95" r="2.2" fill="#14171A"/><path d="M42.68 94.56a1.54 1.54 0 0 1 1.54 -0.88" fill="none" stroke="#6B777D" stroke-width="0.5" stroke-linecap="round"/><circle cx="30" cy="80.5" r="1.9" fill="#14171A"/><circle cx="30" cy="80.5" r="1.4" fill="#C9D2D6"/><circle cx="29.6" cy="80.1" r="0.5" fill="#FFFFFF"/></g>
+      <!-- Sitz und Rückenlehne aus Stoff -->
+      <path d="M13 66C21 74 36 74 45 64L45 59C36 66 21 66 13 59z" fill="url(#camp-chairs-her-seat)"/>
+      <path d="M10 28C7 40 9 52 13 62L21 61C17 51 16 41 18 30C16 27 12 26 10 28z" fill="url(#camp-chairs-her-back)"/>
+      <path d="M13 62c6 7 22 7 32-3" fill="none" stroke="#FBF1DE" stroke-width="1.500" stroke-linecap="round"/>
+      <path d="M12.800 56c-2-8-3-16-1.200-24" fill="none" stroke="#FBE3DC" stroke-width="1" stroke-linecap="round" opacity="0.7"/>
+      <path d="M11 38.500l8-.800M11.400 46l7.400-.600" stroke="#FBF1DE" stroke-width="1.400" stroke-linecap="round"/>
+    </g>
+  </defs>
+  <!-- Seiner: groß, in Petrol. Ihrer: kleiner, in Rosé, daneben -->
+  <g transform="translate(-4 -14.400) scale(1.150)"><use href="#camp-chairs-his"/></g>
+  <g transform="translate(54 13.400) scale(0.860)"><use href="#camp-chairs-her"/></g>
+  <!-- Ein Becher auf der Lehne des großen Stuhls -->
+  <g transform="translate(40 37)">
+    <rect x="0" y="0" width="7" height="8" rx="1.500" fill="#FBF1DE"/>
+    <rect x="0" y="1.500" width="7" height="2" fill="#C96A45"/>
+    <path d="M7 2q3 .200 3 2.600t-3 2.600" fill="none" stroke="#FBF1DE" stroke-width="1.200"/>
+    <rect x="0.800" y="0.500" width="5.400" height="1.200" fill="#6B4630" opacity="0.6"/>
+  </g>
+</svg>

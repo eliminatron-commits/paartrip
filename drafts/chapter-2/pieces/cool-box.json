@@ -1,0 +1,8 @@
+{
+  "id": "cool-box",
+  "name": "Cool box",
+  "fits": [
+    "floor",
+    "ground"
+  ]
+}
