@@ -17,7 +17,7 @@ Wiedereinstieg: diese Datei, `tests.json`, `git log`. Regeln und Architektur: `C
 - **Phase 7 – Kapitelwechsel | Opus 5.5 (hoch):** abgeschlossen am 2026-12-06, P7-01 bis P7-11 erfüllt. Live seit Commit `ea4be92`.
 - **Phase 8 – Frageformate | Opus 5.5 (hoch):** abgeschlossen am 2026-12-06, P8-01 bis P8-09 erfüllt. Live seit Commit `6943024`.
 - **Phase 9 – Notizen und Fotos | Opus 5.5 (hoch):** abgeschlossen am 2026-12-07, P9-01 bis P9-10 erfüllt. Live seit Commit `ca9d0d2`.
-- **Phase 10 – Reise-Oberfläche | Opus 5.5 (hoch):** abgeschlossen am 2026-12-10, P10-01 bis P10-11 und P10-13 erfüllt. P10-12 wartet auf die ausdrückliche Freigabe von Karte und Tagebuchseite durch den Nutzer (Bus und alle 12 Landschaften sind freigegeben). Noch nicht hochgeladen. Kapitel 1 ändert sich dadurch nicht, die Reise bleibt in `drafts/`. Nächste Phase: 11 – Inhalte Kapitel 2 (Plan unten, Abschnitt „Erweiterung: Kapitel 2“).
+- **Phase 10 – Reise-Oberfläche | Opus 5.5 (hoch):** abgeschlossen am 2026-12-10, P10-01 bis P10-13 erfüllt (Karte und Tagebuchseite am 2026-12-10 vom Nutzer freigegeben, Bus und Landschaften schon vorher). Noch nicht hochgeladen. Kapitel 1 ändert sich dadurch nicht, die Reise bleibt in `drafts/`. Nächste Phase: 11 – Inhalte Kapitel 2 (Plan unten, Abschnitt „Erweiterung: Kapitel 2“).
 
 ## Phase 10 – Reise-Oberfläche: abgeschlossen am 2026-12-10
 
@@ -84,7 +84,9 @@ Wiedereinstieg: diese Datei, `tests.json`, `git log`. Regeln und Architektur: `C
 - Playwright: 82/82 im vollen Lauf (8,4 min).
 - `generated/content.json` unverändert 272 KB, nur Kapitel 1; der Screenshot-Vergleich von Kapitel 1 nach den Korrekturen zeigt wieder nur Zufall je Lauf.
 
-**Akzeptanz:** P10-01 bis P10-13 in `tests.json` (P10-12: Nutzer).
+**Freigabe:** Karte und Tagebuchseite (Home mit Karte, Karte in der Provence, Tagebuchseite Hamburg, Tagebuch im Querformat) vom Nutzer freigegeben am 2026-12-10 („Yes, approved“).
+
+**Akzeptanz:** P10-01 bis P10-13 in `tests.json`, alle erfüllt.
 
 ## Phase 9 – Notizen und Fotos: abgeschlossen am 2026-12-07
 
