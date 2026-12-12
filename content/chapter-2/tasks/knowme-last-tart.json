@@ -1,0 +1,12 @@
+{
+  "id": "knowme-last-tart",
+  "type": "knowme",
+  "question": "The last warm custard tart: share it or sneak it?",
+  "answer": {
+    "kind": "choice",
+    "options": [
+      "Share it",
+      "Sneak it"
+    ]
+  }
+}

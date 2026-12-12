@@ -1,0 +1,15 @@
+{
+  "id": "knowme-arrival-party",
+  "type": "knowme",
+  "question": "We made it! How do you want to celebrate the end of a long journey?",
+  "answer": {
+    "kind": "choice",
+    "options": [
+      "A huge dinner",
+      "A swim at midnight",
+      "Calling everyone we know",
+      "Honking the bus horn down the beach",
+      "A cake shaped like the bus"
+    ]
+  }
+}

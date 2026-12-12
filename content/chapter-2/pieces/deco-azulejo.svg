@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+<defs>
+<linearGradient id="deco-azulejo-wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E2B074"/><stop offset="0.5" stop-color="#BA8249"/><stop offset="1" stop-color="#83532D"/></linearGradient>
+<linearGradient id="deco-azulejo-bead" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6E4325"/><stop offset="1" stop-color="#9A6838"/></linearGradient>
+<linearGradient id="deco-azulejo-brass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F7DD95"/><stop offset="1" stop-color="#A8741E"/></linearGradient>
+<linearGradient id="deco-azulejo-cord" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFF8E8"/><stop offset="1" stop-color="#D9C39B"/></linearGradient>
+<linearGradient id="deco-azulejo-glaze" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFAF0"/><stop offset="1" stop-color="#F3E8D3"/></linearGradient>
+<linearGradient id="deco-azulejo-blue" x1="0" y1="0" x2="0.5" y2="1"><stop offset="0" stop-color="#2F5E7E"/><stop offset="1" stop-color="#1C3C58"/></linearGradient>
+<linearGradient id="deco-azulejo-wash" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A9C6D6"/><stop offset="1" stop-color="#86A9C0"/></linearGradient>
+<radialGradient id="deco-azulejo-ochre" cx="0.4" cy="0.35" r="0.7"><stop offset="0" stop-color="#F6CB6E"/><stop offset="1" stop-color="#C27A2A"/></radialGradient>
+<linearGradient id="deco-azulejo-light" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.2"/><stop offset="0.42" stop-color="#FFFFFF" stop-opacity="0"/><stop offset="1" stop-color="#4A2E18" stop-opacity="0.16"/></linearGradient>
+<linearGradient id="deco-azulejo-sheen" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/><stop offset="0.3" stop-color="#FFFFFF" stop-opacity="0.16"/><stop offset="0.5" stop-color="#FFFFFF" stop-opacity="0.34"/><stop offset="0.7" stop-color="#FFFFFF" stop-opacity="0.16"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>
+<linearGradient id="deco-azulejo-lip" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2A160E" stop-opacity="0.45"/><stop offset="1" stop-color="#2A160E" stop-opacity="0"/></linearGradient>
+<linearGradient id="deco-azulejo-side" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2A160E" stop-opacity="0.3"/><stop offset="1" stop-color="#2A160E" stop-opacity="0"/></linearGradient>
+<linearGradient id="deco-azulejo-tb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5A4128" stop-opacity="0"/><stop offset="1" stop-color="#5A4128" stop-opacity="0.32"/></linearGradient>
+<linearGradient id="deco-azulejo-tr" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5A4128" stop-opacity="0"/><stop offset="1" stop-color="#5A4128" stop-opacity="0.22"/></linearGradient>
+<clipPath id="deco-azulejo-tclip"><rect width="30" height="30" rx="0.7"/></clipPath>
+<clipPath id="deco-azulejo-oclip"><rect x="18.2" y="27.8" width="63.6" height="63.6"/></clipPath>
+<g id="deco-azulejo-corner">
+<path d="M0 0H6.8A6.8 6.8 0 0 1 0 6.8Z" fill="url(#deco-azulejo-wash)"/>
+<path d="M6.8 0A6.8 6.8 0 0 1 0 6.8V7.9A7.9 7.9 0 0 0 7.9 0Z"/>
+<path d="M0 0H3.2A3.2 3.2 0 0 1 0 3.2Z"/>
+</g>
+<path id="deco-azulejo-petal" d="M0 -3.4C-6.6 -5.4 -6.4 -10.6 0 -13C6.4 -10.6 6.6 -5.4 0 -3.4Z"/>
+<path id="deco-azulejo-leaf" d="M0 -4C-3.4 -6 -3.2 -9 0 -11.4C3.2 -9 3.4 -6 0 -4Z"/>
+<g id="deco-azulejo-motif" clip-path="url(#deco-azulejo-tclip)">
+<g fill="url(#deco-azulejo-blue)">
+<use href="#deco-azulejo-corner"/><use href="#deco-azulejo-corner" transform="rotate(90 15 15)"/><use href="#deco-azulejo-corner" transform="rotate(180 15 15)"/><use href="#deco-azulejo-corner" transform="rotate(270 15 15)"/>
+<circle cx="15" cy="0" r="1.7"/><circle cx="30" cy="15" r="1.7"/><circle cx="15" cy="30" r="1.7"/><circle cx="0" cy="15" r="1.7"/>
+<g fill="url(#deco-azulejo-wash)"><use href="#deco-azulejo-leaf" transform="translate(15 15) rotate(45)"/><use href="#deco-azulejo-leaf" transform="translate(15 15) rotate(135)"/><use href="#deco-azulejo-leaf" transform="translate(15 15) rotate(225)"/><use href="#deco-azulejo-leaf" transform="translate(15 15) rotate(315)"/></g>
+<use href="#deco-azulejo-petal" transform="translate(15 15)"/><use href="#deco-azulejo-petal" transform="translate(15 15) rotate(90)"/><use href="#deco-azulejo-petal" transform="translate(15 15) rotate(180)"/><use href="#deco-azulejo-petal" transform="translate(15 15) rotate(270)"/>
+<circle cx="15" cy="15" r="4.7"/>
+</g>
+<circle cx="15" cy="15" r="3.4" fill="url(#deco-azulejo-ochre)"/>
+<circle cx="14" cy="14" r="1" fill="#FFF1C8" opacity="0.8"/>
+</g>
+<radialGradient id="deco-azulejo-gloss"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.5"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></radialGradient>
+<g id="deco-azulejo-edge">
+<ellipse cx="7" cy="5" rx="7" ry="3.6" transform="rotate(-30 7 5)" fill="url(#deco-azulejo-gloss)"/>
+<rect width="30" height="0.45" fill="#FFFFFF" opacity="0.6"/>
+<rect width="0.5" height="30" fill="#FFFFFF" opacity="0.4"/>
+<rect y="28.2" width="30" height="1.8" fill="url(#deco-azulejo-tb)"/>
+<rect x="28.6" width="1.4" height="30" fill="url(#deco-azulejo-tr)"/>
+</g>
+</defs>
+<rect x="13.4" y="23.4" width="77.4" height="77.4" rx="5" fill="#3A1E10" opacity="0.07"/>
+<rect x="15" y="25" width="74.6" height="74.6" rx="3.2" fill="#2A160E" opacity="0.12"/>
+<path d="M28 23.6L50 7.6L72 23.6" fill="none" stroke="#2A160E" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.13" transform="translate(1.2 1.8)"/>
+<path d="M28 23.6L50 7.6L72 23.6" fill="none" stroke="url(#deco-azulejo-cord)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="50" cy="7" r="2.6" fill="#2A160E" opacity="0.2" transform="translate(1 1.3)"/>
+<circle cx="50" cy="7" r="2.6" fill="url(#deco-azulejo-brass)"/>
+<circle cx="49.2" cy="6.2" r="0.8" fill="#FFF6D2"/>
+<rect x="13" y="22.6" width="74" height="74" rx="1.8" fill="url(#deco-azulejo-wood)"/>
+<path d="M13.6 22.6H86.4L82.2 26.8H17.8Z" fill="#FFE4B8" opacity="0.3"/>
+<path d="M13 23.2L17.8 26.8V91.6L13 96Z" fill="#FFE4B8" opacity="0.13"/>
+<path d="M87 23.2L82.2 26.8V91.6L87 96Z" fill="#4A2A14" opacity="0.15"/>
+<path d="M13.6 96.6L17.8 92.4H82.2L86.4 96.6Z" fill="#4A2A14" opacity="0.28"/>
+<path d="M14.4 23.3H85.6" stroke="#FFF0D4" stroke-width="0.8" stroke-linecap="round" opacity="0.95"/>
+<path d="M20 24.6Q40 24 60 24.9T81 24.4M21 94.6Q44 95.2 62 94.4T80 94.8" fill="none" stroke="#7A4A26" stroke-width="0.4" opacity="0.3"/>
+<circle cx="28" cy="24.4" r="1.2" fill="none" stroke="url(#deco-azulejo-brass)" stroke-width="0.9"/>
+<circle cx="72" cy="24.4" r="1.2" fill="none" stroke="url(#deco-azulejo-brass)" stroke-width="0.9"/>
+<rect x="17" y="26.6" width="66" height="66" fill="url(#deco-azulejo-bead)"/>
+<rect x="17" y="91.4" width="66" height="1.2" fill="#E2AE72"/>
+<rect x="18.2" y="27.8" width="63.6" height="63.6" fill="#86735D"/>
+<g clip-path="url(#deco-azulejo-oclip)">
+<rect x="18.2" y="27.8" width="31.5" height="31.5" rx="0.7" fill="url(#deco-azulejo-glaze)"/>
+<rect x="50.3" y="27.8" width="31.5" height="31.5" rx="0.7" fill="url(#deco-azulejo-glaze)"/>
+<rect x="18.2" y="59.9" width="31.5" height="31.5" rx="0.7" fill="url(#deco-azulejo-glaze)"/>
+<rect x="50.3" y="59.9" width="31.5" height="31.5" rx="0.7" fill="url(#deco-azulejo-glaze)"/>
+<rect x="50.3" y="27.8" width="31.5" height="31.5" fill="#E9CFA2" opacity="0.18"/>
+<rect x="18.2" y="59.9" width="31.5" height="31.5" fill="#E2C9A0" opacity="0.12"/>
+<use href="#deco-azulejo-motif" transform="translate(18.2 27.8) scale(1.05)"/>
+<use href="#deco-azulejo-motif" transform="translate(50.3 27.8) scale(1.05)" opacity="0.9"/>
+<use href="#deco-azulejo-motif" transform="translate(18.2 59.9) scale(1.05)" opacity="0.94"/>
+<use href="#deco-azulejo-motif" transform="translate(50.3 59.9) scale(1.05)" opacity="0.86"/>
+<path d="M18.2 78.6L22 77.4L23.4 78.8L27.6 76.9" fill="none" stroke="#5E4A36" stroke-width="0.35" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/>
+<path d="M81.8 86.2L78.6 86.6L77.9 88.8L79.2 91.4H81.8Z" fill="#D4AF84"/>
+<path d="M81.8 86.2L78.6 86.6L77.9 88.8" fill="none" stroke="#8C6440" stroke-width="0.5" stroke-linejoin="round" opacity="0.7"/>
+<use href="#deco-azulejo-edge" transform="translate(18.2 27.8) scale(1.05)"/>
+<use href="#deco-azulejo-edge" transform="translate(50.3 27.8) scale(1.05)"/>
+<use href="#deco-azulejo-edge" transform="translate(18.2 59.9) scale(1.05)"/>
+<use href="#deco-azulejo-edge" transform="translate(50.3 59.9) scale(1.05)"/>
+<rect x="18.2" y="27.8" width="63.6" height="63.6" fill="url(#deco-azulejo-light)"/>
+<rect x="28" y="-6" width="20" height="130" fill="url(#deco-azulejo-sheen)" transform="rotate(40 46 59.6)"/>
+<rect x="18.2" y="27.8" width="63.6" height="3.6" fill="url(#deco-azulejo-lip)"/>
+<rect x="18.2" y="27.8" width="2.6" height="63.6" fill="url(#deco-azulejo-side)"/>
+</g>
+</svg>

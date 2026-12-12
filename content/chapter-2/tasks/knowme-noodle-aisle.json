@@ -1,0 +1,8 @@
+{
+  "id": "knowme-noodle-aisle",
+  "type": "knowme",
+  "question": "Which of us would still be choosing after half an hour in a Seoul shop with 200 kinds of instant noodles?",
+  "answer": {
+    "kind": "who"
+  }
+}

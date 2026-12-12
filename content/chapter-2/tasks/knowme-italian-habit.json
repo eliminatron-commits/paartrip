@@ -1,0 +1,15 @@
+{
+  "id": "knowme-italian-habit",
+  "type": "knowme",
+  "question": "Which Italian habit would you keep forever?",
+  "answer": {
+    "kind": "choice",
+    "options": [
+      "Three-hour lunches",
+      "Talking with my hands",
+      "An afternoon nap",
+      "Dressing up for the market",
+      "Saying 'ciao' to everyone"
+    ]
+  }
+}

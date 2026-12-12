@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import type { ActionBody } from '../../shared/actions.ts';
 import { finishingSteps } from '../../shared/autoplay.ts';
 import generatedNext from '../../generated-next/content.json';
+import { TRIP_PREFIX } from '../../scripts/test-chapter.ts';
 import { type Chapter, type Content, isTrip, toRulesContent, type TripChapter } from '../../shared/content-schema.ts';
 import type { HouseState, HouseView, Slot } from '../../shared/model.ts';
 import { advance, applyAction, createHouse, joinHouse, type RuleContext } from '../../shared/rules.ts';
@@ -13,8 +14,9 @@ import { namesOf } from './house.ts';
 import { arrival, arrivedCount, currentLeg, ferrySide, journalPage, legEndingAt, legsOf, placeNoun, position, postcardKey, stopStates, type TripRecord } from './trip.ts';
 
 const next = generatedNext as unknown as Content;
-const found = next.chapters.find(isTrip);
-if (!found) throw new Error('Die Testinhalte enthalten keine Reise (npm run content:next)');
+// Die Test-Reise erkennt man an ihrem Präfix: Vor ihr steht die echte Reise (Kapitel 2) mit 60 Aufgaben.
+const found = next.chapters.find((c): c is TripChapter => isTrip(c) && c.taskOrder.every((id) => id.startsWith(TRIP_PREFIX)));
+if (!found) throw new Error('Die Testinhalte enthalten keine Test-Reise (npm run content:next)');
 // Als einziges Kapitel: Das Haus beginnt direkt mit der Reise.
 const trip: TripChapter = { ...found, number: 1 };
 const house = next.chapters[0] as Chapter;

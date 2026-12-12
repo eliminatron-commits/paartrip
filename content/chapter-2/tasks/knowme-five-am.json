@@ -1,0 +1,9 @@
+{
+  "id": "knowme-five-am",
+  "type": "knowme",
+  "question": "I'd happily get up at 5 a.m. for …",
+  "answer": {
+    "kind": "sentence",
+    "maxLength": 60
+  }
+}

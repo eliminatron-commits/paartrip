@@ -1,0 +1,15 @@
+{
+  "id": "knowme-karaoke",
+  "type": "knowme",
+  "question": "Late night in Seoul, a karaoke room, one tambourine. Which one are you?",
+  "answer": {
+    "kind": "choice",
+    "options": [
+      "Mic hog all night",
+      "Chorus only",
+      "Tambourine hero",
+      "Ballads only, eyes closed",
+      "Hiding behind the snacks"
+    ]
+  }
+}

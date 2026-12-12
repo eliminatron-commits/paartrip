@@ -1,0 +1,14 @@
+{
+  "id": "knowme-jungle-neighbours",
+  "type": "knowme",
+  "question": "Soon the bus heads deep into the jungle. Which neighbour would you mind least? Rank them, favourite first.",
+  "answer": {
+    "kind": "rank",
+    "items": [
+      "Spiders",
+      "Snakes",
+      "Leeches",
+      "A frog in the shower"
+    ]
+  }
+}

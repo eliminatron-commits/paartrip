@@ -1,0 +1,8 @@
+{
+  "id": "knowme-long-goodbye",
+  "type": "knowme",
+  "question": "Which of us takes longer to say goodbye when leaving a party?",
+  "answer": {
+    "kind": "who"
+  }
+}

@@ -2,12 +2,15 @@
 // alle gegen den lokal gestarteten Worker.
 import { type Browser, type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 import { dayKey, nextDay } from '../shared/time.ts';
+import { realChapterCount } from './test-chapters.ts';
 
 export interface Phone {
   context: BrowserContext;
   page: Page;
   /** Kopplungscode des Hauses (ohne Bindestrich), sobald das Gerät gekoppelt ist – für die Hilfsrouten des Testservers. */
   code?: string;
+  /** Die gestellte Serverzeit dieses Geräts (siehe `setClock`); ohne sie gilt die echte. */
+  clock?: string;
 }
 
 /** Der lokal gestartete Worker (Port wie in playwright.config.ts und e2e/build-versions.ts). */
@@ -43,7 +46,10 @@ export interface PhoneOptions {
  * Worker als Serverzeit nimmt. Andere Tests, die gleichzeitig laufen, merken davon nichts.
  */
 export async function setClock(phones: Phone[], now: string): Promise<void> {
-  for (const { context } of phones) await context.setExtraHTTPHeaders({ 'X-Test-Now': now });
+  for (const phone of phones) {
+    await phone.context.setExtraHTTPHeaders({ 'X-Test-Now': now });
+    phone.clock = now;
+  }
 }
 
 const open: BrowserContext[] = [];
@@ -75,7 +81,7 @@ export async function phone(browser: Browser, options: PhoneOptions = {}): Promi
   }
   const page = await context.newPage();
   await page.goto('./');
-  return { context, page };
+  return { context, page, ...(options.now ? { clock: options.now } : {}) };
 }
 
 /** Nach jedem Test aufrufen (test.afterEach). */
@@ -274,17 +280,40 @@ export const pieceInHouse = (page: Page, pieceId: string): Locator => page.locat
 /**
  * Spielt auf dem Server das laufende Kapitel zu Ende: jede Aufgabe, jeder Bauzug, jedes Dekostück, jede Szene
  * für beide (Hilfsroute finish-chapter). Die Geräte holen den Stand danach selbst (`returnToApp`, "Refresh").
+ * Die Aufgaben gelten als an dem Tag erledigt, auf den die Uhr des Geräts gestellt ist (`setClock`), sonst heute.
  */
-export const finishChapter = (phone: Phone): Promise<void> => testRoute(phone, 'finish-chapter');
+export const finishChapter = (phone: Phone): Promise<void> =>
+  testRoute(phone, 'finish-chapter', phone.clock ? `&now=${encodeURIComponent(phone.clock)}` : '');
 
 /**
- * Zwei gekoppelte Geräte (mit Safe Area), Kapitel 1 auf dem Server zu Ende gespielt, der Tag danach: Beide stehen
- * am Anfang von Kapitel 2, auf Today. Nur im Projekt mit Testkapitel (playwright.config.ts) sinnvoll.
+ * Spielt auf dem Server die ersten `count` Kapitel eines frischen Hauses je zu Ende, eines pro Tag: Das erste noch am
+ * Tag der Kopplung, jedes weitere beginnt am Tag nach dem vorigen (Uhr: heute + i). Danach ist das letzte erledigt; das
+ * nächste beginnt frühestens, wenn die Uhr einen Tag weiter steht (`daysLater(…, count)`) und ein Gerät abgleicht.
+ * `afterEach` läuft nach jedem erledigten Kapitel, wenn `a` den Stand geholt hat.
  */
-export async function chapterTwo(browser: Browser): Promise<{ a: Phone; b: Phone }> {
+export async function finishChapters(a: Phone, b: Phone, count: number, afterEach?: (index: number) => Promise<void>): Promise<void> {
+  for (let i = 0; i < count; i++) {
+    if (i > 0) {
+      await daysLater([a, b], i);
+      await refresh(a.page);
+    }
+    await finishChapter(a);
+    if (afterEach) {
+      await returnToApp(a.page);
+      await afterEach(i);
+    }
+  }
+}
+
+/**
+ * Zwei gekoppelte Geräte (mit Safe Area), alle echten Kapitel auf dem Server zu Ende gespielt, der Tag danach: Beide
+ * stehen am Anfang des ersten Testkapitels (Präfix t2-, `testChapters().house`), auf Today. Nur im Projekt mit
+ * Testkapitel (playwright.config.ts) sinnvoll.
+ */
+export async function houseChapter(browser: Browser): Promise<{ a: Phone; b: Phone }> {
   const { a, b } = await pair(browser, { safeArea: SAFE_AREA });
-  await finishChapter(a);
-  await tomorrow([a, b]);
+  await finishChapters(a, b, realChapterCount());
+  await daysLater([a, b], realChapterCount());
   for (const { page } of [a, b]) {
     await refresh(page);
     await openTab(page, 'Today');
@@ -292,29 +321,24 @@ export async function chapterTwo(browser: Browser): Promise<{ a: Phone; b: Phone
   return { a, b };
 }
 
-/** Stellt die Uhr des Servers auf morgen Mittag (UTC – in Berlin derselbe Kalendertag). */
-export async function tomorrow(phones: Phone[]): Promise<void> {
-  await daysLater(phones, 1);
-}
-
-/** Stellt die Uhr des Servers `days` Tage nach heute auf Mittag (UTC). */
+/** Stellt die Uhr des Servers `days` Tage nach heute auf Mittag (UTC – in Berlin derselbe Kalendertag). */
 export async function daysLater(phones: Phone[], days: number): Promise<void> {
   let day = dayKey(new Date().toISOString());
   for (let i = 0; i < days; i++) day = nextDay(day);
   await setClock(phones, `${day}T12:00:00Z`);
 }
 
+/** Der Tag der gestellten Serverzeit (in Tagen nach heute), an dem `tripChapter` aufhört: Alles davor ist gespielt. */
+export const tripStartDay = (): number => realChapterCount() + 1;
+
 /**
- * Zwei gekoppelte Geräte am Anfang der Test-Reise (Kapitel 3 der Testinhalte, scripts/test-chapter.ts): Kapitel 1 und
- * das Test-Haus werden über die Hilfsroute abgeschlossen, je mit einem Tag Abstand. Beide stehen danach auf Home.
+ * Zwei gekoppelte Geräte am Anfang der Test-Reise (Präfix t3-, `testChapters().trip`): Alle echten Kapitel und das
+ * Test-Haus davor werden über die Hilfsroute abgeschlossen, je mit einem Tag Abstand. Beide stehen danach auf Home.
  */
 export async function tripChapter(browser: Browser): Promise<{ a: Phone; b: Phone }> {
   const { a, b } = await pair(browser, { safeArea: SAFE_AREA });
-  await finishChapter(a);
-  await daysLater([a, b], 1);
-  await refresh(a.page);
-  await finishChapter(a);
-  await daysLater([a, b], 2);
+  await finishChapters(a, b, realChapterCount() + 1);
+  await daysLater([a, b], tripStartDay());
   for (const { page } of [a, b]) {
     await refresh(page);
     await openTabPastMilestone(page, 'Home');

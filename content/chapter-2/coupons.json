@@ -1,0 +1,7 @@
+[
+  {"id": "coupon-foot-massage", "milestone": 10, "from": "a", "to": "b", "text": "A long foot massage – your feet have hiked a long way."},
+  {"id": "coupon-breakfast-in-bed", "milestone": 20, "from": "a", "to": "b", "text": "Breakfast in bed, served by me: coffee, something warm, and no getting up early."},
+  {"id": "coupon-movie-night", "milestone": 40, "from": "a", "to": "b", "text": "Movie night: you pick the film, I bring the snacks and say nothing about the ending."},
+  {"id": "coupon-chore-off", "milestone": 50, "from": "a", "to": "b", "text": "One week off a chore you dislike – you name it, I do it."},
+  {"id": "coupon-weekend-away", "milestone": 60, "from": "a", "to": "b", "text": "A weekend away, just the two of us – the bus stays parked this time."}
+]

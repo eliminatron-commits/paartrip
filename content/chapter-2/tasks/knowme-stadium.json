@@ -1,0 +1,15 @@
+{
+  "id": "knowme-stadium",
+  "type": "knowme",
+  "question": "We end up in a stadium with 90,000 football fans. What are you doing?",
+  "answer": {
+    "kind": "choice",
+    "options": [
+      "Singing the loudest",
+      "Explaining the rules",
+      "Queueing for snacks",
+      "Asking who is winning",
+      "Watching the crowd"
+    ]
+  }
+}

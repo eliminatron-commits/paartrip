@@ -1,0 +1,9 @@
+{
+  "id": "knowme-temple-week",
+  "type": "knowme",
+  "question": "If I ran a temple in Kyoto for a week, my one extra rule would be …",
+  "answer": {
+    "kind": "sentence",
+    "maxLength": 60
+  }
+}

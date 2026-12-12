@@ -1,0 +1,8 @@
+{
+  "id": "knowme-first-jump",
+  "type": "knowme",
+  "question": "Which of us would be the first to jump off the boat into the bay?",
+  "answer": {
+    "kind": "who"
+  }
+}

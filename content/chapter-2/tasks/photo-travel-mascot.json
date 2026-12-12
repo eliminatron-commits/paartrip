@@ -1,0 +1,8 @@
+{
+  "id": "photo-travel-mascot",
+  "type": "share",
+  "kind": "photo",
+  "title": "Our travel mascot",
+  "prompt": "Every long journey needs a mascot. Pick a small thing from home to ride along – a mug, a magnet, a little toy – and take its official passport photo. Give it a name in the caption.",
+  "doer": "a"
+}

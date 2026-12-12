@@ -132,7 +132,7 @@ describe('Vietnamesische Begriffe', () => {
     }
   });
 
-  it('jede Fundstelle einer Inhaltsdatei nennt eine Datei, in der der Begriff wirklich vorkommt', () => {
+  it('jede Fundstelle in Kapitel 1 nennt eine Datei, in der der Begriff wirklich vorkommt', () => {
     const texts = new Map<string, string>();
     for (const piece of chapter.pieces) texts.set(`content/chapter-1/pieces/${piece.id}.json`, `${piece.name} ${piece.nameVi ?? ''}`);
     for (const task of chapter.tasks) texts.set(`content/chapter-1/tasks/${task.id}.json`, JSON.stringify(task));
@@ -141,7 +141,8 @@ describe('Vietnamesische Begriffe', () => {
     for (const term of terms) {
       for (const where of term.where) {
         const file = where.split(':')[0]!;
-        if (!file.startsWith('content/')) continue;
+        // Dateien anderer Kapitel prüft shared/chapter-2.test.ts.
+        if (!file.startsWith('content/chapter-1/')) continue;
         const text = texts.get(file);
         expect(text, `${term.term}: ${file} gibt es nicht`).toBeDefined();
         // Mindestens ein Wort des Begriffs steht dort (in einer Szene heißt der Filter nur "the phin").

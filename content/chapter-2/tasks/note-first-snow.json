@@ -1,0 +1,8 @@
+{
+  "id": "note-first-snow",
+  "type": "share",
+  "kind": "note",
+  "title": "First snow",
+  "prompt": "Write about the first time you remember seeing snow: where you were, who was with you, and what you thought of it. Little details welcome.",
+  "doer": "b"
+}

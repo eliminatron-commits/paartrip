@@ -1,0 +1,8 @@
+{
+  "id": "knowme-campsite-chat",
+  "type": "knowme",
+  "question": "Which of us would know half the campsite by name after the first evening?",
+  "answer": {
+    "kind": "who"
+  }
+}

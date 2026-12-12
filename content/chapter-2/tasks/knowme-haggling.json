@@ -1,0 +1,10 @@
+{
+  "id": "knowme-haggling",
+  "type": "knowme",
+  "question": "Night market in Chiang Mai: how good are you at haggling?",
+  "answer": {
+    "kind": "scale",
+    "low": "Pays double, says thanks",
+    "high": "Leaves with a free elephant"
+  }
+}

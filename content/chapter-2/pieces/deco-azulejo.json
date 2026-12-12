@@ -1,0 +1,6 @@
+{
+  "id": "deco-azulejo",
+  "name": "Azulejo tile",
+  "fits": ["wall"],
+  "milestone": 30
+}

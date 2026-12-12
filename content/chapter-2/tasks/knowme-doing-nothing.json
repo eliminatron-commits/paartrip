@@ -1,0 +1,10 @@
+{
+  "id": "knowme-doing-nothing",
+  "type": "knowme",
+  "question": "On holiday, how good are you at doing absolutely nothing?",
+  "answer": {
+    "kind": "scale",
+    "low": "Bored in ten minutes",
+    "high": "Lizard on a warm stone"
+  }
+}

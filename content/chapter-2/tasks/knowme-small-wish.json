@@ -1,0 +1,9 @@
+{
+  "id": "knowme-small-wish",
+  "type": "knowme",
+  "question": "A sky lantern carries one small wish. What's yours for this week – small enough to really come true?",
+  "answer": {
+    "kind": "text",
+    "maxLength": 60
+  }
+}

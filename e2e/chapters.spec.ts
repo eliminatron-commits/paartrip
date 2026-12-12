@@ -1,100 +1,128 @@
 // Kapitelwechsel mit zwei Geräten – gegen den Build mit Testkapitel (dist-e2e/next) und den Worker, der es kennt
-// (Projekt "webkit-chapters" in playwright.config.ts; nur Tests, nie veröffentlicht). Kapitel 2 ist abgeleitet
-// aus Kapitel 1: zehn Aufgaben, Meilensteine bei 5 und 10, Titel "Test Chapter".
-import { readFile } from 'node:fs/promises';
+// (Projekt "webkit-chapters" in playwright.config.ts; nur Tests, nie veröffentlicht). Auf die echten Kapitel (content/)
+// folgt ein Testkapitel, abgeleitet aus Kapitel 1: zehn Aufgaben, Meilensteine bei 5 und 10, Titel "Test Chapter".
+// Es wird über sein Präfix gefunden (e2e/test-chapters.ts), nie über seine Nummer; jedes Kapitel davor spielt der
+// Test über die Hilfsroute finish-chapter ab.
 import { expect, type Page, test } from '@playwright/test';
-import type { Content } from '../shared/content-schema.ts';
-import { closePhones, finishChapter, openTab, pair, type Phone, refresh, returnToApp, SAFE_AREA, taskCard, tomorrow } from './phones.ts';
+import { closePhones, daysLater, finishChapters, openTab, pair, type Phone, refresh, returnToApp, SAFE_AREA, taskCard } from './phones.ts';
 import { checkScreen } from './screen-checks.ts';
+import { testChapters } from './test-chapters.ts';
 
 test.afterEach(closePhones);
 
-const content = JSON.parse(await readFile('generated-next/content.json', 'utf8')) as Content;
-const [one, two] = content.chapters as [Content['chapters'][number], Content['chapters'][number]];
-const firstTaskTwo = two.taskOrder[0]!;
-/** Ein fester Gutschein aus Kapitel 1: der letzte, a schenkt b. */
+const { real, house } = testChapters();
+/** Das erste echte Kapitel (ein Haus) und das letzte – nach ihm beginnt das Testkapitel. */
+const one = real[0]!;
+const last = real.at(-1)!;
+const firstTaskOfTest = house.taskOrder[0]!;
+/** Ein fester Gutschein aus dem ersten echten Kapitel: der letzte, a schenkt b. */
 const coupon = one.coupons.at(-1)!;
 /** Ein Stück, das im Haus steht. */
 const STANDING = 'svg[data-piece][data-spot]';
 
-/** Zwei gekoppelte Geräte, Kapitel 1 auf dem Server ganz gespielt – noch am selben Tag. */
-async function chapterOneDone(browser: Parameters<typeof pair>[0], options?: Parameters<typeof pair>[1]): Promise<{ a: Phone; b: Phone }> {
+/**
+ * Zwei gekoppelte Geräte, alle echten Kapitel auf dem Server ganz gespielt (je eines pro Tag) – das letzte noch am selben
+ * Tag. `afterEach` sieht jedes Kapitel gleich nach seinem Ende.
+ */
+async function realChaptersDone(
+  browser: Parameters<typeof pair>[0],
+  options?: Parameters<typeof pair>[1],
+  afterEach?: (index: number, a: Phone) => Promise<void>,
+): Promise<{ a: Phone; b: Phone }> {
   const { a, b } = await pair(browser, options);
-  await finishChapter(a);
+  await finishChapters(a, b, real.length, async (index) => {
+    await openTab(a.page, 'Today');
+    const done = real[index]!.tasks.length;
+    await expect(a.page.getByTestId('today-progress')).toHaveText(`${done} of ${done} tasks done.`);
+    await afterEach?.(index, a);
+  });
   for (const { page } of [a, b]) {
     await returnToApp(page);
     await openTab(page, 'Today');
-    await expect(page.getByTestId('today-progress')).toHaveText(`${one.tasks.length} of ${one.tasks.length} tasks done.`);
+    await expect(page.getByTestId('today-progress')).toHaveText(`${last.tasks.length} of ${last.tasks.length} tasks done.`);
   }
   return { a, b };
 }
 
-test('Kapitel 2 beginnt erst am Tag nach der letzten Aufgabe – am selben Tag bleibt Kapitel 1 stehen', async ({ browser }) => {
-  const { a, b } = await chapterOneDone(browser);
+test('das Testkapitel beginnt erst am Tag nach der letzten Aufgabe – am selben Tag bleibt das letzte echte Kapitel stehen', async ({ browser }) => {
+  test.setTimeout(120_000);
+  const { a, b } = await realChaptersDone(browser);
 
   // Am selben Tag: Refresh ändert nichts, die nächste Aufgabe kommt morgen.
   for (const { page } of [a, b]) {
     await refresh(page);
     await expect(page.getByTestId('task-done')).toContainText('A new task arrives tomorrow.');
     await openTab(page, 'Home');
-    await expect(page.getByText('Chapter 1', { exact: true })).toBeVisible();
-    await expect(page.getByTestId('past-chapter')).toHaveCount(0);
+    await expect(page.getByText(`Chapter ${last.number}`, { exact: true })).toBeVisible();
+    // Besuchen lassen sich nur die früheren Kapitel, nicht das laufende.
+    await expect(page.getByTestId('past-chapter')).toHaveCount(real.length - 1);
     await openTab(page, 'Today');
   }
 
-  // Am nächsten Tag: Kapitel 2 mit seiner ersten Aufgabe.
-  await tomorrow([a, b]);
+  // Am nächsten Tag: das Testkapitel mit seiner ersten Aufgabe.
+  await daysLater([a, b], real.length);
   for (const { page } of [a, b]) {
     await refresh(page);
     await openTab(page, 'Home');
-    await expect(page.getByText('Chapter 2', { exact: true })).toBeVisible();
-    await expect(page.getByText(two.title)).toBeVisible();
-    await expect(page.getByTestId('past-chapter')).toHaveCount(1);
+    await expect(page.getByText(`Chapter ${house.number}`, { exact: true })).toBeVisible();
+    await expect(page.getByText(house.title)).toBeVisible();
+    await expect(page.getByTestId('past-chapter')).toHaveCount(real.length);
     await openTab(page, 'Today');
-    await expect(taskCard(page)).toHaveAttribute('data-task', firstTaskTwo);
-    await expect(page.getByTestId('today-progress')).toHaveText(`0 of ${two.tasks.length} tasks done.`);
+    await expect(taskCard(page)).toHaveAttribute('data-task', firstTaskOfTest);
+    await expect(page.getByTestId('today-progress')).toHaveText(`0 of ${house.tasks.length} tasks done.`);
   }
 });
 
-test('das alte Haus lässt sich ansehen: dieselben Stücke, nichts zum Umstellen, mit Rückweg', async ({ browser }) => {
-  const { a, b } = await chapterOneDone(browser, { safeArea: SAFE_AREA });
-  await openTab(a.page, 'Home');
-  const before = await a.page.locator(STANDING).count();
-  expect(before).toBeGreaterThan(0);
+test('ein altes Kapitel lässt sich ansehen: dieselben Stücke, nichts zum Umstellen, mit Rückweg – jedes echte Kapitel', async ({ browser }) => {
+  // Jedes echte Kapitel wird ganz gespielt (das zweite ist eine Reise mit 60 Aufgaben).
+  test.setTimeout(180_000);
+  // Wie viele Stücke am Ende eines Kapitels stehen: Das alte Kapitel muss danach dasselbe zeigen.
+  const standing: number[] = [];
+  const { a, b } = await realChaptersDone(browser, { safeArea: SAFE_AREA }, async (index, phone) => {
+    await openTab(phone.page, 'Home');
+    await expect(phone.page.locator(STANDING).first()).toBeVisible();
+    standing[index] = await phone.page.locator(STANDING).count();
+    expect(standing[index], `Stücke am Ende von ${real[index]!.title}`).toBeGreaterThan(0);
+  });
 
-  await tomorrow([a, b]);
+  await daysLater([a, b], real.length);
   await refresh(a.page);
   await openTab(a.page, 'Home');
   // Das neue Haus ist leer.
-  await expect(a.page.getByText('Chapter 2', { exact: true })).toBeVisible();
+  await expect(a.page.getByText(`Chapter ${house.number}`, { exact: true })).toBeVisible();
   await expect(a.page.locator(STANDING)).toHaveCount(0);
 
-  await a.page.getByTestId('past-chapter').filter({ hasText: one.title }).click();
-  await expect(a.page.getByRole('heading', { level: 2 }).filter({ hasText: one.title })).toBeVisible();
-  await expect(a.page.locator(STANDING)).toHaveCount(before);
-  // Es gibt nur das alte Haus, nie zwei zugleich.
-  await expect(a.page.getByTestId('past-chapter')).toHaveCount(0);
+  for (const [index, earlier] of real.entries()) {
+    await a.page.getByTestId('past-chapter').filter({ hasText: earlier.title }).click();
+    await expect(a.page.getByRole('heading', { level: 2 }).filter({ hasText: earlier.title })).toBeVisible();
+    await expect(a.page.locator(STANDING)).toHaveCount(standing[index]!);
+    // Es gibt nur das alte Kapitel, nie zwei zugleich.
+    await expect(a.page.getByTestId('past-chapter')).toHaveCount(0);
 
-  // Ein Stück antippen: Name ja, "Move" nein.
-  await a.page.locator('button.piece[data-spot]').first().click();
-  const bar = a.page.getByTestId('piece-bar');
-  await expect(bar).toBeVisible();
-  await expect(bar.getByRole('button', { name: 'Move' })).toHaveCount(0);
-  await bar.getByRole('button', { name: 'Done' }).click();
+    // Ein Stück antippen: Name ja, "Move" nein.
+    const piece = a.page.locator('button.piece[data-spot]').first();
+    await piece.evaluate((element) => element.scrollIntoView({ block: 'center' }));
+    await piece.click();
+    const bar = a.page.getByTestId('piece-bar');
+    await expect(bar).toBeVisible();
+    await expect(bar.getByRole('button', { name: 'Move' })).toHaveCount(0);
+    await bar.getByRole('button', { name: 'Done' }).click();
 
-  // Sichtprüfung: nichts in den Rändern, Tap-Ziele groß genug.
-  await a.page.locator('main').evaluate((main) => main.scrollTo(0, 0));
-  await checkScreen(a.page, 'chapter-past-house');
+    // Sichtprüfung: nichts in den Rändern, Tap-Ziele groß genug.
+    await a.page.locator('main').evaluate((main) => main.scrollTo(0, 0));
+    await checkScreen(a.page, `chapter-past-${earlier.kind}-${index + 1}`);
 
-  await a.page.getByRole('button', { name: 'Back' }).click();
-  await expect(a.page.getByText('Chapter 2', { exact: true })).toBeVisible();
-  await expect(a.page.getByTestId('past-chapter')).toHaveCount(1);
-  await expect(a.page.locator(STANDING)).toHaveCount(0);
+    await a.page.getByRole('button', { name: 'Back', exact: true }).click();
+    await expect(a.page.getByText(`Chapter ${house.number}`, { exact: true })).toBeVisible();
+    await expect(a.page.getByTestId('past-chapter')).toHaveCount(real.length);
+    await expect(a.page.locator(STANDING)).toHaveCount(0);
+  }
 });
 
-test('ein fester Gutschein aus Kapitel 1 lässt sich nach dem Wechsel noch einlösen', async ({ browser }) => {
-  const { a, b } = await chapterOneDone(browser);
-  await tomorrow([a, b]);
+test('ein fester Gutschein aus dem ersten Kapitel lässt sich nach dem Wechsel noch einlösen', async ({ browser }) => {
+  test.setTimeout(120_000);
+  const { a, b } = await realChaptersDone(browser);
+  await daysLater([a, b], real.length);
   for (const { page } of [a, b]) await refresh(page);
 
   const giftOn = (page: Page) => page.locator('[data-testid="gift"][data-kind="fixed"]').filter({ hasText: coupon.text });

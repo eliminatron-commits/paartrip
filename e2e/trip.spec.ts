@@ -1,9 +1,9 @@
 // Die Reise auf Home – gegen den Build mit Testkapitel (Projekt "webkit-chapters", nur Tests, nie veröffentlicht):
-// Kapitel 3 "Test Trip" ist eine Reise mit zwölf Halten zu je zwei Aufgaben, einem Bauzug jede dritte Aufgabe
-// und den Karten und Zeichnungen aus drafts/chapter-2. Erwartet wird, was die Inhalte sagen, nicht feste Namen.
-import { readFile } from 'node:fs/promises';
+// Die Test-Reise "Test Trip" (hinter den echten Kapiteln, Präfix t3-) ist eine Reise mit zwölf Halten zu je zwei Aufgaben,
+// einem Bauzug jede dritte Aufgabe und Bus, Karten und Zeichnungen der echten Reise aus content/chapter-2. Erwartet wird,
+// was die Inhalte sagen, nicht feste Namen.
 import { expect, type Page, test } from '@playwright/test';
-import { busSize, type Content, TRIP, type TripChapter } from '../shared/content-schema.ts';
+import { busSize, TRIP } from '../shared/content-schema.ts';
 import {
   closePhones,
   daysLater,
@@ -20,13 +20,15 @@ import {
   SAFE_AREA_LANDSCAPE,
   testRoute,
   tripChapter,
+  tripStartDay,
 } from './phones.ts';
 import { checkScreen } from './screen-checks.ts';
+import { testChapters } from './test-chapters.ts';
 
 test.afterEach(closePhones);
 
-const content = JSON.parse(await readFile('generated-next/content.json', 'utf8')) as Content;
-const trip = content.chapters.find((chapter) => chapter.kind === 'trip') as TripChapter;
+// Ausdrücklich die Test-Reise (Präfix t3-), nicht die echte Reise aus content/: Sie hat kurze Halte, die sich schnell spielen lassen.
+const { trip } = testChapters();
 const stops = trip.route.stops;
 const maps = trip.route.maps;
 /** Die erste Aufgabe des Halts `index`: Mit ihr kommt das Paar dort an. */
@@ -512,7 +514,7 @@ test('eine abgeschlossene Reise ist nur lesbar: ganze Route gefahren, Bus ohne U
   test.setTimeout(120_000);
   const { a, b } = await tripChapter(browser);
   await finishChapter(a);
-  await daysLater([a, b], 3);
+  await daysLater([a, b], tripStartDay() + 1);
   for (const { page } of [a, b]) await refresh(page);
   const { page } = a;
   await openTab(page, 'Home');

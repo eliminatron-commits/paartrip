@@ -1,0 +1,9 @@
+{
+  "id": "knowme-song-title",
+  "type": "knowme",
+  "question": "A street guitarist writes a song about the two of us. It is called …",
+  "answer": {
+    "kind": "sentence",
+    "maxLength": 60
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "id": "photo-not-for-sale",
+  "type": "share",
+  "kind": "photo",
+  "title": "Not for sale",
+  "prompt": "Chiang Mai's night market sells just about everything. If you had a stall here, three things you own would never be on it, not at any price. Photograph them side by side and say in the caption which one you'd grab first.",
+  "doer": "both"
+}

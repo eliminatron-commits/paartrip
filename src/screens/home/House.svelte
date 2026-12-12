@@ -119,6 +119,13 @@
           {/each}
         </div>
       </div>
+      <!-- Im Querformat rollt der Bus bis unter Uhr bzw. Dynamic Island (Safe Area links und rechts). Was dort liegt, ist nur
+           zu sehen, nicht anzutippen: Die Wächter fangen den Tipp ab. Im Hochformat sind sie 0 breit. Sie liegen im
+           Wischbereich, damit sich der Bus auch von dort wischen lässt. -->
+      <div class="guards" aria-hidden="true">
+        <div class="guard left"></div>
+        <div class="guard right"></div>
+      </div>
     </div>
   </div>
 {:else}
@@ -252,6 +259,7 @@
   }
 
   .pan {
+    display: grid;
     container-type: inline-size;
     overflow-x: auto;
     overflow-y: hidden;
@@ -266,6 +274,7 @@
 
   .world {
     --col: min(100cqw - var(--safe-left) - var(--safe-right), 520px);
+    grid-area: 1 / 1;
     position: relative;
     box-sizing: content-box;
     width: max(100cqw - var(--safe-left) - var(--safe-right), calc(var(--col) * var(--cols)));
@@ -346,6 +355,34 @@
     right: calc(var(--safe-right) + 8px);
   }
 
+  /* Liegt über dem Bus, bleibt beim Wischen stehen und lässt alles außer den beiden Wächtern durch. */
+  .guards {
+    grid-area: 1 / 1;
+    justify-self: start;
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    width: 100cqw;
+    pointer-events: none;
+  }
+
+  .guard {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    pointer-events: auto;
+  }
+
+  .guard.left {
+    left: 0;
+    width: var(--safe-left);
+  }
+
+  .guard.right {
+    right: 0;
+    width: var(--safe-right);
+  }
+
   .fade {
     position: absolute;
     top: 0;
@@ -353,6 +390,8 @@
     z-index: 3;
     width: 56px;
     pointer-events: none;
+    /* Oben läuft der Rand in den Himmel aus, sonst stünde dort eine waagerechte Kante. */
+    mask-image: linear-gradient(to bottom, transparent, var(--ink) 96px);
   }
 
   /* Der Rand beginnt am Bildschirmrand, nicht erst hinter der Safe Area – sonst stünde dort eine harte Kante. */

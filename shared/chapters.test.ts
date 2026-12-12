@@ -1,8 +1,10 @@
-// Kapitelwechsel nach den Regeln: Kapitel 1 bis zum Ende spielen, dann mit und ohne Folgekapitel weiter.
-// Das Folgekapitel ist das Testkapitel aus scripts/test-chapter.ts (generated-next/, nie veröffentlicht).
+// Kapitelwechsel nach den Regeln: Kapitel 1 bis zum Ende spielen, dann weiter in das echte Kapitel 2 (content/) und
+// an dessen Ende ohne Folgekapitel. Die Testkapitel aus scripts/test-chapter.ts (generated-next/, nie veröffentlicht)
+// folgen auf die echten und werden über ihr Präfix gefunden, nie über ihre Nummer.
 import { describe, expect, it } from 'vitest';
 import production from '../generated/content-rules.json';
 import withNext from '../generated-next/content-rules.json';
+import { EPILOGUE_PREFIX, TEST_PREFIX, TRIP_PREFIX } from '../scripts/test-chapter.ts';
 import type { Action, ActionBody } from './actions.ts';
 import { finishingSteps } from './autoplay.ts';
 import type { RulesContent } from './content-schema.ts';
@@ -28,8 +30,11 @@ import { deriveView } from './view.ts';
 import before from './fixtures/house-before-phase7.json';
 import { type StoredHouseState, upgradeState } from './stored-state.ts';
 
-const ONLY_ONE = production as unknown as RulesContent;
-const TWO = withNext as unknown as RulesContent;
+/** Die echten Inhalte, wie sie veröffentlicht werden: Kapitel 1 und Kapitel 2 (Reise), danach nichts. */
+const REAL = production as unknown as RulesContent;
+/** Dasselbe, mit den Testkapiteln dahinter. */
+const WITH_TEST = withNext as unknown as RulesContent;
+const chapterWith = (content: RulesContent, prefix: string) => content.chapters.find((c) => c.taskOrder.every((id) => id.startsWith(prefix)))!;
 const START = '2027-02-01';
 /** Mittag in Berlin (Winterzeit). */
 const noon = (day: string) => new Date(`${day}T12:00:00+01:00`).toISOString();
@@ -107,60 +112,92 @@ function newHouse(content: RulesContent): HouseState {
 }
 
 describe('Testkapitel', () => {
-  it('folgt auf Kapitel 1, mit eigenen ids und denselben Meilenstein-Nummern 5 und 10', () => {
-    // Seit Phase 10 folgen auf das Test-Haus noch die Test-Reise (t3-) und ein winziges Haus danach (t4-).
-    expect(TWO.chapters.map((c) => [c.number, c.kind])).toEqual([
-      [1, 'house'],
-      [2, 'house'],
-      [3, 'trip'],
-      [4, 'house'],
+  it('folgen auf die echten Kapitel, mit eigenen ids und denselben Meilenstein-Nummern 5 und 10', () => {
+    const real = REAL.chapters.length;
+    expect(real).toBeGreaterThanOrEqual(2);
+    // Die echten Kapitel sind in beiden Bündeln dieselben, die Testkapitel kommen dahinter.
+    expect(WITH_TEST.chapters.slice(0, real)).toEqual(REAL.chapters);
+    const tests = WITH_TEST.chapters.slice(real);
+    expect(tests.map((c) => [c.number, c.kind])).toEqual([
+      [real + 1, 'house'],
+      [real + 2, 'trip'],
+      [real + 3, 'house'],
     ]);
-    const [one, two, trip, epilogue] = TWO.chapters;
-    expect(two!.milestones).toEqual([5, 10]);
-    expect(two!.milestones.every((m) => one!.milestones.includes(m))).toBe(true);
-    expect(two!.tasks.every((t) => t.id.startsWith('t2-'))).toBe(true);
-    expect(trip!.tasks.every((t) => t.id.startsWith('t3-'))).toBe(true);
-    expect(epilogue!.tasks.every((t) => t.id.startsWith('t4-'))).toBe(true);
-    // Auch die Reise trifft Meilenstein 10 aus Kapitel 1 und 2 – ein fehlender Kapitelfilter fiele auf.
+    const [house, trip, epilogue] = tests;
+    expect(chapterWith(WITH_TEST, TEST_PREFIX)).toBe(house);
+    expect(chapterWith(WITH_TEST, TRIP_PREFIX)).toBe(trip);
+    expect(chapterWith(WITH_TEST, EPILOGUE_PREFIX)).toBe(epilogue);
+    const one = REAL.chapters[0]!;
+    expect(house!.milestones).toEqual([5, 10]);
+    expect(house!.milestones.every((m) => one.milestones.includes(m))).toBe(true);
+    // Auch die Test-Reise trifft Meilenstein 10 aus Kapitel 1 und 2 – ein fehlender Kapitelfilter fiele auf.
     expect(trip!.milestones).toContain(10);
-    // Kapitel 1 ist in beiden Bündeln dasselbe.
-    expect(one).toEqual(ONLY_ONE.chapters[0]);
   });
 });
 
-describe('Test-Reise (Kapitel 3)', () => {
+describe('Test-Reise (nach den echten Kapiteln)', () => {
   it('wird über alle Kapitel ganz gespielt; einen Bauzug bringt nur jede dritte Aufgabe, und am Ende geht es weiter', () => {
-    let { state, lastDay } = playChapter(newHouse(TWO), TWO, START);
-    ({ state, lastDay } = playChapter(advance(state, { content: TWO, now: noon(nextDay(lastDay)) }), TWO, nextDay(lastDay)));
-    state = advance(state, { content: TWO, now: noon(nextDay(lastDay)) });
-    expect(state.chapter).toBe(3);
-    const trip = chapterOf(state, TWO);
+    const trip = chapterWith(WITH_TEST, TRIP_PREFIX);
+    let state = newHouse(WITH_TEST);
+    let day = START;
+    let lastDay = START;
+    for (const chapter of WITH_TEST.chapters) {
+      if (chapter.number > 1) {
+        day = nextDay(lastDay);
+        state = advance(state, { content: WITH_TEST, now: noon(day) });
+        expect(state.chapter).toBe(chapter.number);
+      }
+      ({ state, lastDay } = playChapter(state, WITH_TEST, day));
+      if (chapter === trip) break;
+    }
+    expect(state.chapter).toBe(trip.number);
     expect(trip.build.every).toBe(3);
-    ({ state, lastDay } = playChapter(state, TWO, nextDay(lastDay)));
     expect(state.done).toHaveLength(trip.tasks.length);
     const expected = Array.from({ length: Math.floor(trip.tasks.length / 3) }, (_, i) => (i + 1) * 3);
     expect(state.buildTurns.map((t) => t.n)).toEqual(expected);
     expect(state.buildTurns.every((t) => t.placedAt !== null)).toBe(true);
     expect(chapterComplete(state, trip)).toBe(true);
     // Danach das winzige Haus: Damit lässt sich die abgeschlossene Reise ansehen.
-    const after = advance(state, { content: TWO, now: noon(nextDay(lastDay)) });
-    expect(after.chapter).toBe(4);
-    expect(after.past.map((p) => p.number)).toEqual([1, 2, 3]);
+    const after = advance(state, { content: WITH_TEST, now: noon(nextDay(lastDay)) });
+    expect(after.chapter).toBe(chapterWith(WITH_TEST, EPILOGUE_PREFIX).number);
+    expect(after.past.map((p) => p.number)).toEqual(Array.from({ length: trip.number }, (_, i) => i + 1));
   });
 });
 
-describe('Ende von Kapitel 1 ohne Folgekapitel (so ist es live)', () => {
+describe('Ende des letzten Kapitels ohne Folgekapitel (so ist es live)', () => {
+  const last = REAL.chapters.at(-1)!;
+
+  it('Kapitel 1 endet nicht mehr im Nichts: Die Sicht nennt den Tag danach, dann beginnt Kapitel 2 mit seiner ersten Aufgabe', () => {
+    const { state, lastDay } = playChapter(newHouse(REAL), REAL, START);
+    const [one, two] = REAL.chapters;
+    expect(chapterComplete(state, one!)).toBe(true);
+    expect(chapterAfter(state, REAL)).toBe(two);
+    expect(chapterOpensOn(state, REAL)).toBe(nextDay(lastDay));
+    expect(deriveView(state, 'a', { content: REAL, now: noon(lastDay), pairingCode: 'X' }).nextTaskOn).toBe(nextDay(lastDay));
+    const next = advance(state, { content: REAL, now: noon(nextDay(lastDay)) });
+    expect(next.chapter).toBe(two!.number);
+    expect(next.task).toMatchObject({ taskId: two!.tasks[0]!.id, availableOn: nextDay(lastDay) });
+  });
+
   it('bleibt wie bisher: kein Wechsel, keine nächste Aufgabe, kein Hinterlegen – auch Wochen später', () => {
-    const { state, lastDay } = playChapter(newHouse(ONLY_ONE), ONLY_ONE, START);
-    expect(chapterComplete(state, chapterOf(state, ONLY_ONE))).toBe(true);
-    expect(chapterAfter(state, ONLY_ONE)).toBeNull();
-    expect(chapterOpensOn(state, ONLY_ONE)).toBeNull();
+    let { state, lastDay } = playChapter(newHouse(REAL), REAL, START);
+    // Alle echten Kapitel zu Ende spielen, auch das letzte (60 Aufgaben).
+    for (const chapter of REAL.chapters.slice(1)) {
+      state = advance(state, { content: REAL, now: noon(nextDay(lastDay)) });
+      expect(state.chapter).toBe(chapter.number);
+      ({ state, lastDay } = playChapter(state, REAL, nextDay(lastDay)));
+    }
+    expect(state.chapter).toBe(last.number);
+    expect(state.done).toHaveLength(last.tasks.length);
+    expect(chapterComplete(state, chapterOf(state, REAL))).toBe(true);
+    expect(chapterAfter(state, REAL)).toBeNull();
+    expect(chapterOpensOn(state, REAL)).toBeNull();
     for (const day of [nextDay(lastDay), nextDay(nextDay(lastDay)), '2027-12-24']) {
-      const ctx: RuleContext = { content: ONLY_ONE, now: noon(day) };
+      const ctx: RuleContext = { content: REAL, now: noon(day) };
       expect(advance(state, ctx)).toBe(state);
-      const view = deriveView(state, 'a', { content: ONLY_ONE, now: ctx.now, pairingCode: 'X' });
+      const view = deriveView(state, 'a', { content: REAL, now: ctx.now, pairingCode: 'X' });
       expect(view.nextTaskOn).toBeNull();
-      expect(view.past).toEqual([]);
+      expect(view.past.map((p) => p.number)).toEqual(REAL.chapters.slice(0, -1).map((c) => c.number));
       expect(act(state, 'b', { type: 'coupon.deposit', text: 'Later' }, ctx).result).toMatchObject({ outcome: 'rejected' });
     }
   });
@@ -168,17 +205,17 @@ describe('Ende von Kapitel 1 ohne Folgekapitel (so ist es live)', () => {
 
 describe('Wechsel in das nächste Kapitel', () => {
   it('kommt erst am Tag nach der letzten erledigten Aufgabe, um Mitternacht in Berlin', () => {
-    const { state, lastDay } = playChapter(newHouse(TWO), TWO, START);
-    const late = advance(state, { content: TWO, now: at(lastDay, '23:59') });
+    const { state, lastDay } = playChapter(newHouse(REAL), REAL, START);
+    const late = advance(state, { content: REAL, now: at(lastDay, '23:59') });
     expect(late).toBe(state);
     // Die Sicht nennt schon den Tag – so steht auf Today "A new task arrives tomorrow".
-    expect(deriveView(state, 'b', { content: TWO, now: noon(lastDay), pairingCode: 'X' }).nextTaskOn).toBe(nextDay(lastDay));
+    expect(deriveView(state, 'b', { content: REAL, now: noon(lastDay), pairingCode: 'X' }).nextTaskOn).toBe(nextDay(lastDay));
 
     const now = at(nextDay(lastDay), '00:01');
-    const next = advance(state, { content: TWO, now });
+    const next = advance(state, { content: REAL, now });
     expect(next.chapter).toBe(2);
     expect(next.chapterStartedAt).toBe(now);
-    expect(next.task).toMatchObject({ taskId: TWO.chapters[1]!.tasks[0]!.id, availableOn: nextDay(lastDay), completedAt: null });
+    expect(next.task).toMatchObject({ taskId: REAL.chapters[1]!.tasks[0]!.id, availableOn: nextDay(lastDay), completedAt: null });
     expect(next.done).toEqual([]);
     expect(next.buildTurns).toEqual([]);
     expect(next.placements).toEqual([]);
@@ -196,31 +233,31 @@ describe('Wechsel in das nächste Kapitel', () => {
       },
     ]);
     // Ein zweites advance am selben Tag ändert nichts mehr.
-    expect(advance(next, { content: TWO, now: at(nextDay(lastDay), '18:00') })).toBe(next);
+    expect(advance(next, { content: REAL, now: at(nextDay(lastDay), '18:00') })).toBe(next);
   });
 
   it('nach einer Pause: Wer die letzte Aufgabe erst zwei Tage später erledigt, wechselt am Tag danach', () => {
-    const chapter = TWO.chapters[0]!;
-    let { state, lastDay } = playChapter(newHouse(TWO), TWO, START, { tasks: chapter.tasks.length - 1 });
+    const chapter = REAL.chapters[0]!;
+    let { state, lastDay } = playChapter(newHouse(REAL), REAL, START, { tasks: chapter.tasks.length - 1 });
     // Die letzte Aufgabe erscheint an D, erledigt wird sie an D + 2.
     const dayD = nextDay(lastDay);
-    state = advance(state, { content: TWO, now: noon(dayD) });
+    state = advance(state, { content: REAL, now: noon(dayD) });
     expect(state.task).toMatchObject({ taskId: chapter.tasks.at(-1)!.id, availableOn: dayD });
     const dayD2 = nextDay(nextDay(dayD));
-    const ctx: RuleContext = { content: TWO, now: noon(dayD2) };
+    const ctx: RuleContext = { content: REAL, now: noon(dayD2) };
     for (const step of finishingSteps(state.task!.taskId, chapter)) state = must(state, step.slot, step.action, ctx);
     state = seeScenes(placeDeco(build(state, ctx), ctx), ctx);
     expect(chapterComplete(state, chapter)).toBe(true);
-    expect(advance(state, { content: TWO, now: at(dayD2, '23:00') }).chapter).toBe(1);
-    expect(advance(state, { content: TWO, now: noon(nextDay(dayD2)) }).chapter).toBe(2);
+    expect(advance(state, { content: REAL, now: at(dayD2, '23:00') }).chapter).toBe(1);
+    expect(advance(state, { content: REAL, now: noon(nextDay(dayD2)) }).chapter).toBe(2);
   });
 
   it('wartet auf den letzten Bauzug, und wer ihn an einem späteren Tag abschließt, öffnet das Kapitel im selben Zug', () => {
-    const { state, lastDay } = playChapter(newHouse(TWO), TWO, START, { turn: true });
+    const { state, lastDay } = playChapter(newHouse(REAL), REAL, START, { turn: true });
     const tomorrow = nextDay(lastDay);
-    const ctx: RuleContext = { content: TWO, now: noon(tomorrow) };
+    const ctx: RuleContext = { content: REAL, now: noon(tomorrow) };
     expect(activeTurn(state)).not.toBeNull();
-    expect(chapterOpensOn(state, TWO)).toBeNull();
+    expect(chapterOpensOn(state, REAL)).toBeNull();
     expect(advance(state, ctx).chapter).toBe(1);
     // Der Worker ruft advance nach den Aktionen eines Abgleichs (worker/src/app.ts, handleSync).
     const built = build(state, ctx);
@@ -229,16 +266,16 @@ describe('Wechsel in das nächste Kapitel', () => {
   });
 
   it('wartet, bis b die letzte Szene gesehen hat', () => {
-    const { state, lastDay } = playChapter(newHouse(TWO), TWO, START, { scene: true });
-    const ctx: RuleContext = { content: TWO, now: noon(nextDay(lastDay)) };
+    const { state, lastDay } = playChapter(newHouse(REAL), REAL, START, { scene: true });
+    const ctx: RuleContext = { content: REAL, now: noon(nextDay(lastDay)) };
     expect(advance(state, ctx).chapter).toBe(1);
     const seen = seeScenes(state, ctx);
     expect(advance(seen, ctx).chapter).toBe(2);
   });
 
   it('wartet auf ein Dekostück, das noch nicht steht', () => {
-    const { state, lastDay } = playChapter(newHouse(TWO), TWO, START);
-    const ctx: RuleContext = { content: TWO, now: noon(nextDay(lastDay)) };
+    const { state, lastDay } = playChapter(newHouse(REAL), REAL, START);
+    const ctx: RuleContext = { content: REAL, now: noon(nextDay(lastDay)) };
     const deco = state.milestones.find((m) => m.decoPiece !== null)!.decoPiece!;
     const without: HouseState = { ...state, placements: state.placements.filter((p) => p.pieceId !== deco) };
     expect(unplacedDeco(without)).toEqual([deco]);
@@ -247,8 +284,8 @@ describe('Wechsel in das nächste Kapitel', () => {
   });
 
   it('was die Inhalte nicht mehr kennen, hält den Wechsel nie auf', () => {
-    const { state, lastDay } = playChapter(newHouse(TWO), TWO, START);
-    const ctx: RuleContext = { content: TWO, now: noon(nextDay(lastDay)) };
+    const { state, lastDay } = playChapter(newHouse(REAL), REAL, START);
+    const ctx: RuleContext = { content: REAL, now: noon(nextDay(lastDay)) };
     const stuck: HouseState = {
       ...state,
       buildTurns: [...state.buildTurns, { n: 99, chooser: 'a', offer: ['gone-piece'], chosen: 'gone-piece', placedAt: null }],
@@ -262,45 +299,51 @@ describe('Wechsel in das nächste Kapitel', () => {
 
 describe('Im neuen Kapitel', () => {
   function inChapterTwo(): { state: HouseState; day: string } {
-    const { state, lastDay } = playChapter(newHouse(TWO), TWO, START);
+    const { state, lastDay } = playChapter(newHouse(REAL), REAL, START);
     const day = nextDay(lastDay);
-    return { state: advance(state, { content: TWO, now: noon(day) }), day };
+    return { state: advance(state, { content: REAL, now: noon(day) }), day };
   }
 
-  it('zählen Bauzüge und Meilensteine von vorn, mit Dekostück und festem Gutschein des neuen Kapitels', () => {
+  it('zählen Bauzüge und Meilensteine von vorn, mit Dekostück und festen Gutscheinen des neuen Kapitels', () => {
     let { state, day } = inChapterTwo();
-    const two = TWO.chapters[1]!;
+    const two = REAL.chapters[1]!;
+    // Der erste Bauzug trägt die Nummer der Aufgabe, die ihn bringt (jede `every`-te).
+    const every = two.build.every ?? 1;
     for (let i = 0; i < 5; i++) {
-      const ctx: RuleContext = { content: TWO, now: noon(day) };
+      const ctx: RuleContext = { content: REAL, now: noon(day) };
       state = advance(state, ctx);
       for (const step of finishingSteps(state.task!.taskId, two)) state = must(state, step.slot, step.action, ctx);
-      if (i === 0) expect(activeTurn(state)).toMatchObject({ n: 1, chooser: two.build.firstChooser });
+      if (i === every - 1) expect(activeTurn(state)).toMatchObject({ n: every, chooser: two.build.firstChooser });
       state = build(state, ctx);
       day = nextDay(day);
     }
     expect(state.done).toHaveLength(5);
+    expect(state.buildTurns.map((t) => t.n)).toEqual(Array.from({ length: Math.floor(5 / every) }, (_, i) => (i + 1) * every));
     expect(state.milestones).toEqual([expect.objectContaining({ at: 5, decoPiece: two.pieces.find((p) => p.milestone === 5)!.id })]);
-    expect(state.coupons.filter((c) => c.chapter === 2)).toEqual([expect.objectContaining({ id: 't2-fixed-10', state: 'veiled', from: 'b', to: 'a' })]);
+    // Die festen Gutscheine des Kapitels warten verhüllt auf ihre Meilensteine (nach dem fünften noch alle).
+    expect(state.coupons.filter((c) => c.chapter === two.number)).toEqual(
+      two.coupons.filter((c) => c.milestone > 5).map((c) => expect.objectContaining({ id: c.id, state: 'veiled', from: c.from, to: c.to })),
+    );
   });
 
   it('Gutscheine aus Kapitel 1 belegen keine Meilensteine von Kapitel 2 und werden dort nicht noch einmal geöffnet', () => {
     const { state, day } = inChapterTwo();
-    const ctx: RuleContext = { content: TWO, now: noon(day) };
+    const ctx: RuleContext = { content: REAL, now: noon(day) };
     // Ein (künstlich) noch verhüllter geheimer Gutschein aus Kapitel 1 an Meilenstein 5.
     const leftover: Coupon = { kind: 'secret', id: 'old-secret', chapter: 1, from: 'a', to: 'b', milestone: 5, state: 'veiled', redeemRequestedAt: null, redeemedAt: null, text: 'Old' };
     // Nur dieser Gutschein, sonst keiner: Ohne Kapitelfilter wäre 5 belegt und 10 frei.
     const alone: HouseState = { ...state, coupons: [leftover] };
-    expect(milestoneForDeposit(alone, chapterOf(alone, TWO))).toBe(5);
+    expect(milestoneForDeposit(alone, chapterOf(alone, REAL))).toBe(5);
     expect(must(alone, 'b', { type: 'coupon.deposit', text: 'Only one so far' }, ctx).coupons.at(-1)).toMatchObject({ chapter: 2, milestone: 5 });
     let s: HouseState = { ...state, coupons: [...state.coupons, leftover] };
-    expect(milestoneForDeposit(s, chapterOf(s, TWO))).toBe(5);
+    expect(milestoneForDeposit(s, chapterOf(s, REAL))).toBe(5);
     s = must(s, 'b', { type: 'coupon.deposit', text: 'For milestone five of the new chapter' }, ctx);
     expect(s.coupons.at(-1)).toMatchObject({ chapter: 2, milestone: 5, state: 'veiled' });
     let d = day;
     for (let i = 0; i < 5; i++) {
-      const c: RuleContext = { content: TWO, now: noon(d) };
+      const c: RuleContext = { content: REAL, now: noon(d) };
       s = advance(s, c);
-      for (const step of finishingSteps(s.task!.taskId, chapterOf(s, TWO))) s = must(s, step.slot, step.action, c);
+      for (const step of finishingSteps(s.task!.taskId, chapterOf(s, REAL))) s = must(s, step.slot, step.action, c);
       s = build(s, c);
       d = nextDay(d);
     }
@@ -312,19 +355,19 @@ describe('Im neuen Kapitel', () => {
 
   it('Gutscheine aus Kapitel 1 bleiben einlösbar und behalten ihren Text', () => {
     const { state, day } = inChapterTwo();
-    const ctx: RuleContext = { content: TWO, now: noon(day) };
+    const ctx: RuleContext = { content: REAL, now: noon(day) };
     const fixed30 = state.coupons.find((c) => c.id === 'fixed-30')!;
     expect(fixed30).toMatchObject({ chapter: 1, state: 'unlocked' });
     let s = must(state, fixed30.to, { type: 'coupon.requestRedeem', couponId: 'fixed-30' }, ctx);
     s = must(s, fixed30.from, { type: 'coupon.confirmRedeem', couponId: 'fixed-30' }, ctx);
     expect(s.coupons.find((c) => c.id === 'fixed-30')?.state).toBe('redeemed');
-    const view = deriveView(s, fixed30.to, { content: TWO, now: ctx.now, pairingCode: 'X' });
-    expect(view.coupons.find((c) => c.id === 'fixed-30')?.text).toBe(TWO.chapters[0]!.coupons.find((c) => c.id === 'fixed-30')!.text);
+    const view = deriveView(s, fixed30.to, { content: REAL, now: ctx.now, pairingCode: 'X' });
+    expect(view.coupons.find((c) => c.id === 'fixed-30')?.text).toBe(REAL.chapters[0]!.coupons.find((c) => c.id === 'fixed-30')!.text);
   });
 
   it('veraltete Aktionen aus Kapitel 1 werden abgelehnt, die Entscheidung über eine frei getippte Antwort wirkt weiter', () => {
     const { state, day } = inChapterTwo();
-    const ctx: RuleContext = { content: TWO, now: noon(day) };
+    const ctx: RuleContext = { content: REAL, now: noon(day) };
     const old = state.past[0]!;
     const oldPlacement = old.placements[0]!;
     for (const body of [
@@ -337,7 +380,7 @@ describe('Im neuen Kapitel', () => {
       expect(act(state, 'a', body, ctx).result, body.type).toMatchObject({ outcome: 'rejected' });
     }
 
-    const text = TWO.chapters[0]!.tasks.find((t) => t.type === 'knowme' && t.answer.kind === 'text')!;
+    const text = REAL.chapters[0]!.tasks.find((t) => t.type === 'knowme' && t.answer.kind === 'text')!;
     const judged = act(state, 'a', { type: 'knowme.judge', taskId: text.id, counts: true }, ctx);
     expect(judged.result.outcome).toBe('applied');
     const progress = judged.state.past[0]!.done.find((d) => d.taskId === text.id)!.progress;
@@ -350,11 +393,11 @@ describe('Im neuen Kapitel', () => {
 describe('Das Haus des echten Paars (Altstand von vor Phase 7)', () => {
   it('spielt Kapitel 1 zu Ende und wechselt – alle Erinnerungen, Stücke und Gutscheine bleiben erhalten', () => {
     const upgraded = upgradeState(JSON.parse(JSON.stringify(before.state)) as StoredHouseState);
-    let { state, lastDay } = playChapter(upgraded, TWO, '2026-12-08');
-    const ctx: RuleContext = { content: TWO, now: noon(lastDay) };
+    let { state, lastDay } = playChapter(upgraded, REAL, '2026-12-08');
+    const ctx: RuleContext = { content: REAL, now: noon(lastDay) };
     while (activeTurn(state)) state = build(state, ctx);
     state = seeScenes(placeDeco(state, ctx), ctx);
-    const next = advance(state, { content: TWO, now: noon(nextDay(lastDay)) });
+    const next = advance(state, { content: REAL, now: noon(nextDay(lastDay)) });
 
     expect(next.chapter).toBe(2);
     const [one] = next.past;

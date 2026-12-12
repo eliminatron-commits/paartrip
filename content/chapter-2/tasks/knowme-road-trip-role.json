@@ -1,0 +1,16 @@
+{
+  "id": "knowme-road-trip-role",
+  "type": "knowme",
+  "question": "On a long road trip, which one are you?",
+  "answer": {
+    "kind": "choice",
+    "options": [
+      "Navigator",
+      "DJ",
+      "Snack keeper",
+      "Photographer",
+      "Chief napper",
+      "Back-seat driver"
+    ]
+  }
+}

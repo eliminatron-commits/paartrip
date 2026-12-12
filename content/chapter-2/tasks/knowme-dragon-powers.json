@@ -1,0 +1,14 @@
+{
+  "id": "knowme-dragon-powers",
+  "type": "knowme",
+  "question": "Cầu Rồng, the dragon bridge, breathes real fire on weekend nights. Which dragon powers would you want most? Favourite first.",
+  "answer": {
+    "kind": "rank",
+    "items": [
+      "Breathing fire",
+      "Flying",
+      "Guarding treasure",
+      "Sleeping for 100 years"
+    ]
+  }
+}

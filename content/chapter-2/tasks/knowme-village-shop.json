@@ -1,0 +1,9 @@
+{
+  "id": "knowme-village-shop",
+  "type": "knowme",
+  "question": "If we ran a tiny shop in an Italian village, it would sell …",
+  "answer": {
+    "kind": "sentence",
+    "maxLength": 80
+  }
+}

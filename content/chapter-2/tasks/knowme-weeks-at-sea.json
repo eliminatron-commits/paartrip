@@ -1,0 +1,10 @@
+{
+  "id": "knowme-weeks-at-sea",
+  "type": "knowme",
+  "question": "Three weeks on a ship, no internet, just the two of us and the waves. How happy are you?",
+  "answer": {
+    "kind": "scale",
+    "low": "Swimming home on day two",
+    "high": "Please never land"
+  }
+}

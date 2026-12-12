@@ -1,0 +1,12 @@
+{
+  "id": "knowme-boat-or-scooter",
+  "type": "knowme",
+  "question": "A free afternoon in Italy: rowing boat on the lake or scooter through the hills?",
+  "answer": {
+    "kind": "choice",
+    "options": [
+      "Rowing boat",
+      "Scooter"
+    ]
+  }
+}

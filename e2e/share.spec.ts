@@ -1,24 +1,25 @@
 // Notizen und Fotos (Phase 9) mit zwei Geräten über die Oberfläche – gegen den Build mit Testkapitel (Projekt
-// "webkit-chapters"). Im Testkapitel folgen auf die fünf Frageformate eine Foto-Aufgabe für beide (t2-photo-sky)
+// "webkit-chapters"). Im ersten Testkapitel (hinter den echten Kapiteln) folgen auf die fünf Frageformate eine Foto-Aufgabe für beide (t2-photo-sky)
 // und eine Notiz nur von a (t2-note-wish); scripts/test-chapter.ts.
-import { readFile } from 'node:fs/promises';
 import { expect, type Page, test } from '@playwright/test';
-import type { Content, ShareTask } from '../shared/content-schema.ts';
+import type { ShareTask } from '../shared/content-schema.ts';
 import { LIMITS } from '../shared/limits.ts';
 import { PHOTO_MAX_SIDE } from '../shared/share.ts';
-import { chapterTwo, closePhones, openTab, openTabPastMilestone, openTask, refresh, returnToApp } from './phones.ts';
+import { TEST_PREFIX } from '../scripts/test-chapter.ts';
+import { closePhones, houseChapter, openTab, openTabPastMilestone, openTask, refresh, returnToApp } from './phones.ts';
 import { checkScreen } from './screen-checks.ts';
+import { testChapters } from './test-chapters.ts';
 
 test.afterEach(closePhones);
 
-const content = JSON.parse(await readFile('generated-next/content.json', 'utf8')) as Content;
+const { house } = testChapters();
 const share = (id: string): ShareTask => {
-  const found = content.chapters[1]!.tasks.find((t): t is ShareTask => t.type === 'share' && t.id === id);
+  const found = house.tasks.find((t): t is ShareTask => t.type === 'share' && t.id === id);
   if (!found) throw new Error(`Testkapitel ohne ${id}`);
   return found;
 };
-const PHOTO = share('t2-photo-sky');
-const NOTE = share('t2-note-wish');
+const PHOTO = share(`${TEST_PREFIX}photo-sky`);
+const NOTE = share(`${TEST_PREFIX}note-wish`);
 
 /** So groß ist das "Kamerafoto" im Test – größer als PHOTO_MAX_SIDE, im Seitenverhältnis 3:2. */
 const SHOT = { width: 3000, height: 2000 };
@@ -79,7 +80,7 @@ async function shown(page: Page, scope: string): Promise<{ width: number; height
 
 test('Foto für beide: verkleinert, nach Neustart noch da, verborgen bis beide abgeschickt haben, offline nachgereicht', async ({ browser }) => {
   test.setTimeout(180_000);
-  const { a, b } = await chapterTwo(browser);
+  const { a, b } = await houseChapter(browser);
   await openTask([a, b], PHOTO.id);
 
   // a wählt ein großes Foto und schreibt eine Zeile dazu.
@@ -140,7 +141,7 @@ test('Foto für beide: verkleinert, nach Neustart noch da, verborgen bis beide a
 });
 
 test('Notiz nur von a: b sieht den Hinweis, dann die Notiz, sobald a abgeschickt hat', async ({ browser }) => {
-  const { a, b } = await chapterTwo(browser);
+  const { a, b } = await houseChapter(browser);
   await openTask([a, b], NOTE.id);
 
   await expect(b.page.getByTestId('task-for-partner')).toBeVisible();
@@ -184,7 +185,7 @@ const storedPhotos = (page: Page): Promise<number> =>
 
 test('lehnt der Server eine Abgabe ab, ist die Eingabe samt Foto wieder da; "Start over" leert den Fotospeicher', async ({ browser, request }) => {
   test.setTimeout(120_000);
-  const { a, b } = await chapterTwo(browser);
+  const { a, b } = await houseChapter(browser);
   await openTask([a, b], PHOTO.id);
   await choosePhoto(a.page, 3);
   await a.page.getByTestId('share-text').locator('input').fill('Rain on the window');

@@ -1,0 +1,9 @@
+{
+  "id": "deco-fan",
+  "name": "Painted fan",
+  "nameVi": "Quạt giấy",
+  "fits": [
+    "wall"
+  ],
+  "milestone": 25
+}

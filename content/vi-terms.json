@@ -71,7 +71,7 @@
   {
     "term": "Rau thơm",
     "meaning": "fresh herbs",
-    "where": ["content/chapter-1/pieces/herb-patch.json: nameVi"]
+    "where": ["content/chapter-1/pieces/herb-patch.json: nameVi", "content/chapter-2/tasks/reallife-sniff-test.json: text"]
   },
   {
     "term": "Võng",
@@ -82,5 +82,90 @@
     "term": "Chuông gió",
     "meaning": "wind chime",
     "where": ["content/chapter-1/pieces/wind-chime.json: nameVi"]
+  },
+  {
+    "term": "Hạ Long",
+    "meaning": "Ha Long Bay, limestone islands in northern Vietnam",
+    "where": ["content/chapter-2/tasks/photo-tiny-bay.json: prompt", "content/chapter-2/stops/ha-long.json: name"]
+  },
+  {
+    "term": "Đà Nẵng",
+    "meaning": "Da Nang, coastal city in central Vietnam",
+    "where": ["content/chapter-2/stops/da-nang.json: name"]
+  },
+  {
+    "term": "Mực nướng",
+    "meaning": "grilled squid",
+    "where": ["content/chapter-2/tasks/knowme-food-with-eyes.json: question"]
+  },
+  {
+    "term": "Cầu Rồng",
+    "meaning": "the Dragon Bridge in Da Nang",
+    "where": ["content/chapter-2/tasks/knowme-dragon-powers.json: question", "content/chapter-2/story/scene-da-nang.json: text"]
+  },
+  {
+    "term": "Thuyền buồm",
+    "meaning": "sailing boat, here a junk boat",
+    "where": ["content/chapter-2/pieces/deco-junk-boat.json: nameVi"]
+  },
+  {
+    "term": "Lên đường",
+    "meaning": "setting off, hitting the road",
+    "where": ["content/chapter-2/chapter.json: titleVi"]
+  },
+  {
+    "term": "Cây cảnh",
+    "meaning": "ornamental tree, bonsai",
+    "where": ["content/chapter-2/pieces/deco-bonsai.json: nameVi"]
+  },
+  {
+    "term": "Ô giấy",
+    "meaning": "paper umbrella",
+    "where": ["content/chapter-2/pieces/deco-paper-umbrella.json: nameVi"]
+  },
+  {
+    "term": "Cây ô liu",
+    "meaning": "olive tree",
+    "where": ["content/chapter-2/pieces/deco-olive-tree.json: nameVi"]
+  },
+  {
+    "term": "Quạt giấy",
+    "meaning": "paper fan",
+    "where": ["content/chapter-2/pieces/deco-fan.json: nameVi"]
+  },
+  {
+    "term": "Bộ chăn ga gối",
+    "meaning": "bedding set (blanket, sheet and pillow)",
+    "where": ["content/chapter-2/pieces/bunk-bedding.json: nameVi"]
+  },
+  {
+    "term": "Ghế xếp",
+    "meaning": "folding chairs",
+    "where": ["content/chapter-2/pieces/camp-chairs.json: nameVi"]
+  },
+  {
+    "term": "Thùng đá",
+    "meaning": "ice box, cool box",
+    "where": ["content/chapter-2/pieces/cool-box.json: nameVi"]
+  },
+  {
+    "term": "Ống nhòm",
+    "meaning": "binoculars",
+    "where": ["content/chapter-2/pieces/binoculars.json: nameVi"]
+  },
+  {
+    "term": "Ba lô",
+    "meaning": "backpack",
+    "where": ["content/chapter-2/pieces/backpacks.json: nameVi"]
+  },
+  {
+    "term": "Xe đạp",
+    "meaning": "bicycle",
+    "where": ["content/chapter-2/pieces/bike-rack.json: nameVi"]
+  },
+  {
+    "term": "Đèn mây",
+    "meaning": "rattan lamp (mây is rattan)",
+    "where": ["content/chapter-2/pieces/ceiling-lamp-rattan.json: nameVi"]
   }
 ]

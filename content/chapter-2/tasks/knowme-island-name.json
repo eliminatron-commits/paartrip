@@ -1,0 +1,9 @@
+{
+  "id": "knowme-island-name",
+  "type": "knowme",
+  "question": "The islands here have names like Turtle or Incense Burner. What would an island that is just like you be called?",
+  "answer": {
+    "kind": "text",
+    "maxLength": 40
+  }
+}

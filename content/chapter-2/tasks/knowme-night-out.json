@@ -1,0 +1,14 @@
+{
+  "id": "knowme-night-out",
+  "type": "knowme",
+  "question": "Spain eats dinner at ten. Rank these evening plans, favourite first.",
+  "answer": {
+    "kind": "rank",
+    "items": [
+      "A long dinner",
+      "Dancing till late",
+      "A moonlit walk",
+      "Bed by ten"
+    ]
+  }
+}

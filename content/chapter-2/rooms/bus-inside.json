@@ -1,0 +1,125 @@
+{
+  "id": "bus-inside",
+  "name": "Inside the camper",
+  "spots": [
+    {
+      "id": "bus-inside-seating-1",
+      "kind": "seating",
+      "x": 316,
+      "y": 172,
+      "size": 120
+    },
+    {
+      "id": "bus-inside-kitchen-1",
+      "kind": "kitchen",
+      "x": 467,
+      "y": 172,
+      "size": 116
+    },
+    {
+      "id": "bus-inside-bed-1",
+      "kind": "bed",
+      "x": 725,
+      "y": 172,
+      "size": 112
+    },
+    {
+      "id": "bus-inside-bunk-1",
+      "kind": "bunk",
+      "x": 124,
+      "y": 59,
+      "size": 64
+    },
+    {
+      "id": "bus-inside-curtain-1",
+      "kind": "curtain",
+      "x": 316,
+      "y": 98,
+      "size": 96
+    },
+    {
+      "id": "bus-inside-curtain-2",
+      "kind": "curtain",
+      "x": 467,
+      "y": 98,
+      "size": 96
+    },
+    {
+      "id": "bus-inside-curtain-3",
+      "kind": "curtain",
+      "x": 725,
+      "y": 98,
+      "size": 96
+    },
+    {
+      "id": "bus-inside-ceiling-1",
+      "kind": "ceiling",
+      "x": 316,
+      "y": 36,
+      "size": 26
+    },
+    {
+      "id": "bus-inside-ceiling-2",
+      "kind": "ceiling",
+      "x": 467,
+      "y": 36,
+      "size": 26
+    },
+    {
+      "id": "bus-inside-ceiling-3",
+      "kind": "ceiling",
+      "x": 725,
+      "y": 36,
+      "size": 26
+    },
+    {
+      "id": "bus-inside-wall-1",
+      "kind": "wall",
+      "x": 388,
+      "y": 102,
+      "size": 24
+    },
+    {
+      "id": "bus-inside-wall-2",
+      "kind": "wall",
+      "x": 547,
+      "y": 116,
+      "size": 40
+    },
+    {
+      "id": "bus-inside-wall-3",
+      "kind": "wall",
+      "x": 644,
+      "y": 116,
+      "size": 40
+    },
+    {
+      "id": "bus-inside-surface-1",
+      "kind": "surface",
+      "x": 65,
+      "y": 42.75,
+      "size": 28
+    },
+    {
+      "id": "bus-inside-surface-2",
+      "kind": "surface",
+      "x": 250,
+      "y": 63.5,
+      "size": 34
+    },
+    {
+      "id": "bus-inside-surface-3",
+      "kind": "surface",
+      "x": 547,
+      "y": 63.5,
+      "size": 34
+    },
+    {
+      "id": "bus-inside-surface-4",
+      "kind": "surface",
+      "x": 644,
+      "y": 63.5,
+      "size": 34
+    }
+  ]
+}

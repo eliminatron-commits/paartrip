@@ -1,0 +1,12 @@
+{
+  "id": "knowme-lighthouse-houseboat",
+  "type": "knowme",
+  "question": "A year by the water: lighthouse or houseboat?",
+  "answer": {
+    "kind": "choice",
+    "options": [
+      "Lighthouse",
+      "Houseboat"
+    ]
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "id": "note-message-bottle",
+  "type": "share",
+  "kind": "note",
+  "title": "Message in a bottle",
+  "prompt": "Before the bus rolls onto the ship, toss a message in a bottle into the sea – one you'd like the two of you to find again in a year: a memory from these weeks, a wish, a joke only you two understand. You will read each other's once both bottles are sealed.",
+  "doer": "both"
+}

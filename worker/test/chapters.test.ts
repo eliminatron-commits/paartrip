@@ -1,21 +1,25 @@
 // Kapitelwechsel über die echte Schnittstelle: der Worker mit Testkapitel (worker/test/next/, nie veröffentlicht).
-// Zwei Spieler spielen Kapitel 1 zu Ende, am Tag danach beginnt Kapitel 2 – beim Abgleich oder im Morgen-Lauf.
+// Zwei Spieler spielen Kapitel 1 zu Ende, am Tag danach beginnt Kapitel 2 (das echte, die Reise) – beim Abgleich oder
+// im Morgen-Lauf. Das Testkapitel folgt auf die echten Kapitel; die Frageformate darin spielt der letzte Test.
+// Den Durchlauf der echten Inhalte ohne Testkapitel zeigt worker/test/chapter-2.test.ts.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import withNext from '../../generated-next/content-rules.json';
 import type { PushPayload } from '../../shared/api.ts';
 import type { RulesContent } from '../../shared/content-schema.ts';
 import { type HouseState, type KnowMeAnswer, otherSlot, type Slot } from '../../shared/model.ts';
-import { FORMAT_QUESTIONS } from '../../scripts/test-chapter.ts';
+import { FORMAT_QUESTIONS, TEST_PREFIX } from '../../scripts/test-chapter.ts';
 import { finishingSteps } from '../../shared/autoplay.ts';
 import { activeTurn, advance, hasActed } from '../../shared/rules.ts';
 import { nextDay } from '../../shared/time.ts';
 import { action, call, noon, ORIGIN, type Pair, pair, playTask, sync } from './client.ts';
-import { applied, finishChapter as playChapter } from './chapter-play.ts';
+import { applied, finishChapter as playChapter, finishChapters, realChapterCount } from './chapter-play.ts';
 import { type LocalApi, NEXT_CONFIG, startLocalApi } from './local-api.ts';
 import { decryptPush, type FakePushService, newDeviceKeys, startFakePushService } from './receive.ts';
 
 const TWO = withNext as unknown as RulesContent;
+/** Kapitel 1, das echte Kapitel 2 (die Reise) und das Testkapitel, das auf die echten folgt. */
 const [ONE_CH, TWO_CH] = TWO.chapters as [RulesContent['chapters'][number], RulesContent['chapters'][number]];
+const TEST_CH = TWO.chapters.find((c) => c.taskOrder.every((id) => id.startsWith(TEST_PREFIX)))!;
 /** Winter: Kapitel 1 und der Wechsel liegen ganz vor der Zeitumstellung (berlin() rechnet mit +01:00). */
 const START = '2027-01-04';
 const berlin = (day: string, time: string) => new Date(`${day}T${time}+01:00`).toISOString();
@@ -61,18 +65,27 @@ describe('Kapitelwechsel über die Schnittstelle', () => {
     expect(view.past[0]!.done.map((d) => d.taskId)).toEqual(ONE_CH.taskOrder);
     expect(view.past[0]!.milestones.map((m) => m.at)).toEqual(ONE_CH.milestones);
     expect(view.past[0]).not.toHaveProperty('buildTurns');
-    // Feste Gutscheine aus Kapitel 1 behalten ihren Text, der von Kapitel 2 ist für a (Beschenkte) noch verhüllt.
+    // Feste Gutscheine aus Kapitel 1 behalten ihren Text, der von Kapitel 2 ist für die Beschenkte (b) noch verhüllt.
     expect(view.coupons.find((c) => c.id === 'fixed-30')).toMatchObject({ chapter: 1, state: 'unlocked', text: ONE_CH.coupons.find((c) => c.id === 'fixed-30')!.text });
-    const forA = (await sync(api, players.a.token, [], berlin(nextDay(last), '00:06:00'))).json;
-    expect(forA.view.coupons.find((c) => c.id === 't2-fixed-10')).toMatchObject({ chapter: 2, state: 'veiled', text: null });
+    // Wer beschenkt wird, sieht den festen Gutschein des neuen Kapitels noch nicht.
+    const fixed = TWO_CH.coupons[0]!;
+    const forReceiver = (await sync(api, players[fixed.to].token, [], berlin(nextDay(last), '00:06:00'))).json;
+    expect(forReceiver.view.coupons.find((c) => c.id === fixed.id)).toMatchObject({ chapter: 2, state: 'veiled', text: null });
     // Ein ganzes Kapitel in der Sicht – weit unter dem, was ein Abgleich vertragen soll.
     expect(reply.text.length).toBeLessThan(64_000);
 
-    // Die erste Aufgabe des neuen Kapitels lässt sich spielen, ihr Bauzug zählt von vorn.
-    await playTask(api, players, noon(nextDay(last)), 'b', TWO);
-    const after = (await sync(api, players.a.token, [], noon(nextDay(last)))).json.view;
-    expect(after.done).toHaveLength(1);
-    expect(activeTurn(after)).toMatchObject({ n: 1, chooser: TWO_CH.build.firstChooser });
+    // Die ersten Aufgaben des neuen Kapitels lassen sich spielen, ihr Bauzug zählt von vorn (jede `every`-te Aufgabe).
+    const every = TWO_CH.build.every ?? 1;
+    let day = nextDay(last);
+    let lastPlayed = day;
+    for (let i = 0; i < every; i++) {
+      await playTask(api, players, noon(day), 'b', TWO);
+      lastPlayed = day;
+      day = nextDay(day);
+    }
+    const after = (await sync(api, players.a.token, [], noon(lastPlayed))).json.view;
+    expect(after.done).toHaveLength(every);
+    expect(activeTurn(after)).toMatchObject({ n: every, chooser: TWO_CH.build.firstChooser });
   }, 60_000);
 
   it('wer am Wechseltag die letzte Szene ansieht, ist mit derselben Antwort im neuen Kapitel; veraltete Aktionen fallen heraus', async () => {
@@ -142,15 +155,16 @@ describe('Kapitelwechsel über die Schnittstelle', () => {
 
   it('Frageformate über die Schnittstelle: Unpassendes wird abgelehnt, vor dem Aufdecken erfährt der andere nichts, danach Herzen und knowme.judge nach den Regeln', async () => {
     const players = await pair(api, undefined, noon(START));
-    let day = nextDay(await finishChapter(players, START));
-    const formats = FORMAT_QUESTIONS.map((q) => TWO_CH.tasks.find((t) => t.id === q.id)!);
+    // Die Frageformate stehen vorn im Testkapitel, das nach den echten Kapiteln folgt.
+    let day = nextDay(await finishChapters(api, TWO, players, START, realChapterCount(TWO)));
+    const formats = FORMAT_QUESTIONS.map((q) => TEST_CH.tasks.find((t) => t.id === q.id)!);
     expect(formats.map((t) => (t.type === 'knowme' ? t.answer.kind : t.type))).toEqual(['choice', 'who', 'scale', 'rank', 'sentence']);
     for (const spec of formats) {
       const now = noon(day);
       const view = (await sync(api, players.b.token, [], now)).json.view;
       expect(view.task?.taskId, 'die Formate stehen vorn im Testkapitel').toBe(spec.id);
       // finishingSteps: a tippt richtig, b daneben (shared/autoplay.ts).
-      const [first, second] = finishingSteps(spec.id, TWO_CH);
+      const [first, second] = finishingSteps(spec.id, TEST_CH);
       expect([first!.slot, second!.slot]).toEqual(['a', 'b']);
       await applied(sync(api, players.a.token, [action(first!.action)], now), `${spec.id} a`);
       const hidden = await sync(api, players.b.token, [], now);

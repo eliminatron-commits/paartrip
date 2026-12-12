@@ -28,7 +28,7 @@
     choice: 'Know me?',
     text: 'Know me?',
     sentence: 'Finish the sentence',
-    who: 'Who of us?',
+    who: 'Which of us?',
     scale: 'On a scale',
     rank: 'Your ranking',
   };

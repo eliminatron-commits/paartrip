@@ -4,13 +4,14 @@
 import { execFileSync } from 'node:child_process';
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { stepsToFinish } from '../shared/autoplay.ts';
 import type { Content, RulesContent } from '../shared/content-schema.ts';
 import { PUZZLE_LOGIC, type PuzzleLogic } from '../shared/puzzles/index.ts';
 import { advance, applyAction, createHouse, joinHouse, type RuleContext } from '../shared/rules.ts';
 import { nextDay } from '../shared/time.ts';
+import { TEST_PREFIXES, TRIP_PREFIX } from './test-chapter.ts';
 
 let dir: string;
 
@@ -174,14 +175,13 @@ function writeTree(name: string, root: string, files: Record<string, string | nu
   return base;
 }
 
-/** Baut die Inhalte unter `<dir>/<name>/content` (Entwürfe unter `.../drafts`); liefert Ausgabe und gebautes Bündel. */
-function buildTree(name: string, files: Record<string, string | null>, options: { drafts?: Record<string, string | null>; testChapter?: boolean } = {}) {
+/** Baut die Inhalte unter `<dir>/<name>/content`; liefert Ausgabe und gebautes Bündel. */
+function buildTree(name: string, files: Record<string, string | null>, options: { testChapter?: boolean } = {}) {
   const source = writeTree(name, 'content', files);
-  const drafts = writeTree(name, 'drafts', options.drafts ?? {});
   const out = join(dir, name, 'generated');
   const flags = options.testChapter ? ['--with-test-chapter'] : [];
   try {
-    const output = execFileSync(process.execPath, ['scripts/build-content.ts', source, out, drafts, ...flags], { encoding: 'utf8', stdio: 'pipe' });
+    const output = execFileSync(process.execPath, ['scripts/build-content.ts', source, out, ...flags], { encoding: 'utf8', stdio: 'pipe' });
     return { ok: true, output, out };
   } catch (error) {
     const failed = error as { stdout?: string; stderr?: string };
@@ -250,22 +250,57 @@ describe('Reise-Kapitel mit route.json, maps/ und stops/', () => {
   });
 });
 
-describe('Entwurf der Reise (drafts/, nur mit --with-test-chapter)', () => {
-  const INCOMPLETE = 'Entwurf unvollständig (draft.json und route.json)';
-  const incomplete: Record<string, Record<string, string | null>> = {
-    'ohne route.json': { 'chapter-2/draft.json': json({ rooms: ['van'] }), 'chapter-2/rooms/van.json': json({ id: 'van', name: 'Van', spots: [{ id: 'van-1', kind: 'floor', x: 1, y: 1, size: 44 }] }), 'chapter-2/rooms/van.svg': svgOf(400, 100, 'van') },
-    'ohne draft.json': { 'chapter-2/route.json': json({ maps: ['north'], stops: ['harbour'] }) },
-  };
+describe('Testkapitel (nur mit --with-test-chapter): folgen auf die echten Kapitel und übernehmen die echte Reise', () => {
+  /** Kopie der echten Inhalte, gebaut mit oder ohne Testkapitel. */
+  function buildReal(name: string, testChapter: boolean): Content {
+    const source = join(dir, name, 'content');
+    const out = join(dir, name, 'generated');
+    cpSync('content', source, { recursive: true });
+    execFileSync(process.execPath, ['scripts/build-content.ts', source, out, ...(testChapter ? ['--with-test-chapter'] : [])], { encoding: 'utf8', stdio: 'pipe' });
+    return JSON.parse(readFileSync(join(out, 'content.json'), 'utf8')) as Content;
+  }
+  const isTest = (chapter: Content['chapters'][number]) => TEST_PREFIXES.some((prefix) => chapter.taskOrder.every((id) => id.startsWith(prefix)));
 
-  it.each(Object.entries(incomplete))('ein Entwurf %s bricht den Bau mit Testkapitel ab und sagt es', (name, drafts) => {
-    const built = buildTree(`draft-${name.replaceAll(' ', '-')}`, tripFiles(), { drafts, testChapter: true });
-    expect(built.ok).toBe(false);
-    expect(built.output).toContain(INCOMPLETE);
+  it('ohne --with-test-chapter bleiben es genau die Kapitel aus content/', () => {
+    const content = buildReal('real-only', false);
+    expect(content.chapters.map((c) => c.number)).toEqual(Array.from({ length: content.chapters.length }, (_, i) => i + 1));
+    expect(content.chapters.some(isTest)).toBe(false);
+    expect(content.chapters.map((c) => c.kind)).toEqual(['house', 'trip']);
   });
 
-  it('ohne --with-test-chapter wird drafts/ nicht gelesen: derselbe unvollständige Entwurf stört den Bau nicht', () => {
-    const built = buildTree('draft-ignored', tripFiles(), { drafts: incomplete['ohne route.json']!, testChapter: false });
-    expect(built.ok).toBe(true);
-    expect(built.output).not.toContain(INCOMPLETE);
+  it('mit --with-test-chapter stehen die Testkapitel hinter den echten; die Test-Reise hat Bus, Karten und Halte der echten Reise', () => {
+    const real = buildReal('real-only-2', false);
+    const content = buildReal('with-test', true);
+    // Die echten Kapitel bleiben unverändert, danach kommen Haus, Reise und winziges Haus – gefunden über ihr Präfix.
+    expect(content.chapters.slice(0, real.chapters.length)).toEqual(real.chapters);
+    const tests = content.chapters.slice(real.chapters.length);
+    expect(tests.map((c) => c.number)).toEqual(tests.map((_, i) => real.chapters.length + i + 1));
+    expect(tests.map((c) => TEST_PREFIXES.findIndex((prefix) => c.taskOrder.every((id) => id.startsWith(prefix))))).toEqual([0, 1, 2]);
+
+    const realTrip = real.chapters.find((c) => c.kind === 'trip')!;
+    const testTrip = tests.find((c) => c.kind === 'trip')!;
+    expect(testTrip.route!.stops.map((s) => s.id)).toEqual(realTrip.route!.stops.map((s) => `${TRIP_PREFIX}${s.id}`));
+    expect(testTrip.route!.maps.map((m) => m.id)).toEqual(realTrip.route!.maps.map((m) => `${TRIP_PREFIX}${m.id}`));
+    expect(testTrip.rooms.map((r) => r.id)).toEqual(realTrip.rooms.map((r) => `${TRIP_PREFIX}${r.id}`));
+    expect(testTrip.rooms.map((r) => r.spots.length)).toEqual(realTrip.rooms.map((r) => r.spots.length));
+    // Dekostücke gehören zu den Meilensteinen der echten Reise, nicht zu denen der Test-Reise: Ein einziges bleibt.
+    expect(testTrip.pieces.filter((p) => p.milestone !== undefined)).toHaveLength(1);
+    // Jede Platzart des Busses hat mehr Stücke als Plätze – so bleibt bis zum letzten Bauzug etwas zu wählen.
+    const spots = testTrip.rooms.flatMap((r) => r.spots);
+    for (const kind of new Set(spots.map((s) => s.kind))) {
+      const places = spots.filter((s) => s.kind === kind).length;
+      expect(testTrip.pieces.filter((p) => p.milestone === undefined && p.fits.includes(kind)).length, `Stücke für "${kind}" (${places} Plätze)`).toBeGreaterThan(places);
+    }
+  });
+
+  it('ein Ordner drafts/ im Arbeitsverzeichnis wird nicht gelesen, auch nicht mit Testkapitel', () => {
+    // Dort lagen die Entwürfe bis Phase 11, und nur der Bau mit Testkapitel las sie. Läse er sie wieder, bräche er an den kaputten Dateien ab.
+    const at = join(dir, 'drafts-ignored');
+    writeTree('drafts-ignored', 'drafts', { 'chapter-2/draft.json': '{ kaputt', 'chapter-2/chapter.json': '{ kaputt', 'chapter-2/route.json': '{ kaputt', 'vi-terms.json': '{ kaputt' });
+    cpSync('content', join(at, 'content'), { recursive: true });
+    const output = execFileSync(process.execPath, [resolve('scripts/build-content.ts'), 'content', 'out', '--with-test-chapter'], { cwd: at, encoding: 'utf8', stdio: 'pipe' });
+    expect(output).toContain('Inhalte geprüft');
+    expect(output).not.toMatch(/drafts|Entwurf/);
+    expect(JSON.parse(readFileSync(join(at, 'out', 'content.json'), 'utf8'))).toEqual(buildReal('drafts-none', true));
   });
 });

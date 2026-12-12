@@ -7,6 +7,8 @@ import type { Content } from '../shared/content-schema.ts';
 import {
   closePhones,
   closeSettings,
+  daysLater,
+  finishChapter,
   finishTask,
   LOCAL_API,
   moveCard,
@@ -17,6 +19,7 @@ import {
   passMilestone,
   type Phone,
   phone,
+  refresh,
   returnToApp,
   SAFE_AREA,
   SAFE_AREA_LANDSCAPE,
@@ -31,6 +34,8 @@ test.afterEach(closePhones);
 
 const content = JSON.parse(await readFile('generated/content.json', 'utf8')) as Content;
 const chapter = content.chapters[0]!;
+/** Kapitel 2 (die Reise): seine Aufgaben haben keine Rätsel, aber Notiz und Foto sowie Aufgaben im echten Leben. */
+const trip = content.chapters.find((c) => c.number === 2)!;
 const fixedAt = new Set(chapter.coupons.map((c) => c.milestone));
 const freeMilestone = chapter.milestones.find((m) => !fixedAt.has(m))!;
 
@@ -196,6 +201,16 @@ test('Geschenk mit Dekostück und volles Haus: auch diese Zustände halten die R
   }
 });
 
+/** Der Bildschirm von oben und – wenn er länger ist – noch einmal vom Ende. */
+async function both(page: Page, name: string): Promise<void> {
+  await page.locator('main').evaluate((main) => main.scrollTo(0, 0));
+  await check(page, name);
+  if (await page.locator('main').evaluate((main) => main.scrollHeight > main.clientHeight + 4)) {
+    await scrollToEnd(page);
+    await check(page, `${name}-end`);
+  }
+}
+
 /**
  * Vom Erklärbildschirm zum Rätsel: Die Erklärung einer Rätselart erscheint nur vor ihrem ersten Start –
  * bei der zweiten Variante steht das Rätsel gleich da.
@@ -214,16 +229,6 @@ test('Aufgaben-Bildschirme: jede Rätselvariante in beiden Rollen, Fragen und Au
   await mkdir('screenshots', { recursive: true });
   shot = 100;
   const { a, b } = await pair(browser, { safeArea: SAFE_AREA });
-
-  /** Der Bildschirm von oben und – wenn er länger ist – noch einmal vom Ende. */
-  const both = async (page: Page, name: string) => {
-    await page.locator('main').evaluate((main) => main.scrollTo(0, 0));
-    await check(page, name);
-    if (await page.locator('main').evaluate((main) => main.scrollHeight > main.clientHeight + 4)) {
-      await scrollToEnd(page);
-      await check(page, `${name}-end`);
-    }
-  };
 
   const explained = new Set<string>();
   for (const task of chapter.tasks) {
@@ -252,6 +257,35 @@ test('Aufgaben-Bildschirme: jede Rätselvariante in beiden Rollen, Fragen und Au
   await expect(a.page.getByTestId('reveal').first()).toBeVisible();
   await both(a.page, 'task-done-reveal');
 });
+
+// Jede Aufgabe von Kapitel 2 auf Today, in zwei Hälften (je gut 30 Aufgaben mit zwei Geräten sind rund drei Minuten).
+// Beide Geräte sehen jede Aufgabe: Bei Notiz, Foto und echtem Leben sieht der eine etwas anderes als der andere.
+const HALVES = [0, 1] as const;
+for (const half of HALVES) {
+  test(`Aufgaben-Bildschirme von Kapitel 2, Teil ${half + 1} von ${HALVES.length}: nichts in den Rändern, Tap-Ziele groß genug`, async ({ browser }) => {
+    test.setTimeout(600_000);
+    await mkdir('screenshots', { recursive: true });
+    shot = 500 + half * 100;
+    const { a, b } = await pair(browser, { safeArea: SAFE_AREA });
+    // Kapitel 1 auf dem Server zu Ende gespielt; am Tag danach beginnt Kapitel 2.
+    await finishChapter(a);
+    await daysLater([a, b], 1);
+    for (const { page } of [a, b]) await refresh(page);
+
+    const size = Math.ceil(trip.tasks.length / HALVES.length);
+    const tasks = trip.taskOrder.slice(half * size, (half + 1) * size).map((id) => trip.tasks.find((t) => t.id === id)!);
+    for (const task of tasks) {
+      await openTask([a, b], task.id);
+      expect(task.type, `${task.id}: Rätsel gibt es in Kapitel 2 nicht`).not.toBe('puzzle');
+      if (task.type === 'knowme') {
+        await both(a.page, `ch2-task-${task.id}`);
+      } else {
+        await both(a.page, `ch2-task-${task.id}-a`);
+        await both(b.page, `ch2-task-${task.id}-b`);
+      }
+    }
+  });
+}
 
 test('Aufgaben im Querformat: kein waagerechtes Rollen, Ränder frei', async ({ browser }) => {
   test.setTimeout(240_000);

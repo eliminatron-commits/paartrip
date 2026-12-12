@@ -1,0 +1,8 @@
+{
+  "id": "bike-rack",
+  "name": "Bikes on the roof",
+  "nameVi": "Xe đạp",
+  "fits": [
+    "roof"
+  ]
+}

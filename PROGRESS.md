@@ -17,7 +17,153 @@ Wiedereinstieg: diese Datei, `tests.json`, `git log`. Regeln und Architektur: `C
 - **Phase 7 – Kapitelwechsel | Opus 5.5 (hoch):** abgeschlossen am 2026-12-06, P7-01 bis P7-11 erfüllt. Live seit Commit `ea4be92`.
 - **Phase 8 – Frageformate | Opus 5.5 (hoch):** abgeschlossen am 2026-12-06, P8-01 bis P8-09 erfüllt. Live seit Commit `6943024`.
 - **Phase 9 – Notizen und Fotos | Opus 5.5 (hoch):** abgeschlossen am 2026-12-07, P9-01 bis P9-10 erfüllt. Live seit Commit `ca9d0d2`.
-- **Phase 10 – Reise-Oberfläche | Opus 5.5 (hoch):** abgeschlossen am 2026-12-10, P10-01 bis P10-13 erfüllt (Karte und Tagebuchseite am 2026-12-10 vom Nutzer freigegeben, Bus und Landschaften schon vorher). Live seit Commit `159ae93` (mit Zustimmung des Nutzers am 2026-12-10 hochgeladen). Kapitel 1 ändert sich dadurch nicht, die Reise bleibt in `drafts/`. Nächste Phase: 11 – Inhalte Kapitel 2 (Plan unten, Abschnitt „Erweiterung: Kapitel 2“).
+- **Phase 10 – Reise-Oberfläche | Opus 5.5 (hoch):** abgeschlossen am 2026-12-10, P10-01 bis P10-13 erfüllt (Karte und Tagebuchseite am 2026-12-10 vom Nutzer freigegeben, Bus und Landschaften schon vorher). Live seit Commit `159ae93` (mit Zustimmung des Nutzers am 2026-12-10 hochgeladen). Kapitel 1 ändert sich dadurch nicht, die Reise bleibt in `drafts/`.
+- **Phase 11 – Inhalte Kapitel 2:** gebaut und geprüft am 2026-12-12, nur lokal committet. Erfüllt sind P11-01, -03 bis -06, -08, -09 und -11 bis -13. Offen sind nur Freigaben des Nutzers: die englischen Gutscheintexte (P11-02, P11-07) und der Bus im Endstand (P11-10). **Nicht hochgeladen:** Sobald dieser Commit auf `main` liegt, veröffentlicht jeder Push Kapitel 2 auf beiden iPhones, auch eine kleine Korrektur. Hochladen gehört zu Phase 12 und braucht die Zustimmung des Nutzers.
+
+## Phase 11 – Inhalte Kapitel 2: gebaut 2026-12-10 bis 2026-12-12, Freigaben offen
+
+**Akzeptanzpunkte:** P11-01 bis P11-13 in `tests.json`. Der Entwurf wurde vor dem Eintragen geprüft: ein Workflow mit vier Blickwinkeln (Plan und Regeln, technische Folgen des Umzugs, Prüfbarkeit, Machbarkeit der Zahlen), jeder Befund von einem Skeptiker gegengeprüft. 28 Befunde wurden bestätigt und eingearbeitet. Die wichtigsten:
+- Der Bus hatte damals 26 Plätze für 20 Bauzüge, also höchstens 6 Dekostücke (später auf 27 erweitert, siehe unten).
+- Der Katalog muss den ungünstigsten Fall abdecken: Kühlbox und Wasserkanister passten damals auf zwei Platzarten. Seit dem leeren Bus passt jedes Stück auf genau eine.
+- Kapitel 1 endet künftig mit „A new task arrives tomorrow“. Was P7-02 für das letzte Kapitel verlangt, gilt danach am Ende von Kapitel 2, und P10-03 wird abgelöst.
+- Die Testkapitel folgen auf die echten Kapitel. Die e2e-Helfer müssen sie über Präfix oder Titel finden, nicht über die Nummer.
+- `shared/share.test.ts` misst einen festen Plan (`shared/state-size.ts`). Ein Test muss zeigen, dass die echten Zahlen darunter bleiben.
+- Für Kapitel 2 braucht es einen eigenen Worker-Durchlauf und eine eigene Simulation vieler Häuser.
+
+**Vom Nutzer entschieden (2026-12-10/11):**
+- **Keine Rätsel in Kapitel 2.** Mischung: 36 Fragen, 12 Aufgaben im echten Leben, 12 Notiz oder Foto. Fragen kommen höchstens zwei Tage hintereinander, dann in verschiedenen Antwortarten.
+- Eckdaten bleiben: 60 Aufgaben, 12 Halte zu je 5, Bauzug jede 3. Aufgabe.
+- **Geschenke:** 7 Dekostücke und 5 feste Gutscheine. Ursprünglich waren je 6 geplant; der Nutzer wollte nur 5 Gutscheine, deshalb kommt ein siebtes Dekostück dazu.
+  - Dekostücke (vom Nutzer gewählt) am Ende von:
+    - Hamburg: Leuchtturm-Lampe
+    - Toskana: Olivenbäumchen im Terrakottatopf
+    - Barcelona: bunter Fächer an der Wand
+    - Lissabon: bemalte Azulejo-Fliese an der Wand
+    - Kyoto: Bonsai
+    - Chiang Mai: bemalter Papierschirm
+    - Hạ Long: Holz-Dschunke
+  - Feste Gutscheine: **klassische Gutscheine von Alex an sie** (a → b), wie in Kapitel 1. Verteilung (Vorschlag an den Nutzer):
+    - Alpen: Fußmassage
+    - Provence: Frühstück ans Bett
+    - Seoul: Filmabend, sie wählt den Film
+    - Angkor: eine Woche ohne eine ungeliebte Hausarbeit
+    - Đà Nẵng: Wochenende weg (Finale)
+  - Was vorher nicht passte:
+    - Erlebnisse wie Fondue-Abend, Picknick, Karaoke oder Fotobuch („das ist es noch nicht“).
+    - Briefe und Andenken zum Sammeln (angeboten, nicht gewählt).
+    - Snacks aus dem Land: erst gewählt, nach der Recherche verworfen („bin doch kein Fan von der Idee mehr“).
+- **Gutscheine gewählt (2026-12-11):** Frühstück ans Bett, Fußmassage, Filmabend (sie wählt den Film), eine Woche ohne eine ungeliebte Hausarbeit, Wochenende weg (als Finale in Đà Nẵng).
+  - Nicht gewählt: Ausschlafen, Wellness-Abend, Überraschungs-Date, Abend ohne Handys, Ausflug ihrer Wahl, Gericht aus ihrer Kindheit, ein Wunsch frei.
+  - Auch eine zweite Runde mit acht neuen Ideen passte nicht: Du-hattest-recht-Joker, Thermostat-Hoheit, K-Pop-Refrain, Bergwacht auf Abruf, Warteschleife, Reparaturliste, Wärmflasche, Zuhören ohne Ratschläge. Gesammelt hatte sie ein Workflow aus vier Blickwinkeln mit einer Jury. Danach entschied der Nutzer: „vielleicht doch nur 5 Gutscheine“.
+- **Bus mit 27 Plätzen:** Jeder Halt braucht ein Geschenk (checkComplete), deshalb gibt es ein siebtes Dekostück, die Azulejo-Fliese aus Lissabon. Für sie bekommt der Bus einen Platz mehr (vom Nutzer gewählt), denn 20 Bauzüge + 7 Dekostücke = 27. Wie bisher geht die Rechnung ohne Reserve auf.
+
+- **Leerer Bus, Möbel freispielen (Nutzer, 2026-12-11):**
+  - Anlass: Im Bild der Plätze sah der Nutzer Plätze auf Sitzen, Betten und unten im Gang („ich bin etwas beunruhigt …“). Dann fragte er: „warum sind zum Beispiel schon Stühle da? … Küche … Gardinen. Warum sind das nicht Möbel, die ich freispiele?“
+  - Der Bus aus Phase 10 war fertig eingerichtet. Bei der Probe war dem Nutzer „zu wenig Interior“ gewesen, deshalb hatte ich die Einbauten mitgezeichnet.
+  - Neu: Der Bus beginnt als leere Hülle mit Fahrerhaus, Wänden, Fenstern, Boden, Nasszelle und eingebauten Ablagen.
+  - Freigespielt werden Sitzecke, Küche, Bett hinten, Bettzeug im Alkoven, Gardinen und Lampen, dazu Deko an Wänden, auf den Ablagen, auf dem Dach und draußen.
+  - **Nie** stehen Stücke auf Sitzen oder Betten oder unten im Gang. Stücke, die auf Möbel gehören, gibt es nicht: Ein Platz kann nicht erst entstehen, wenn ein Möbel steht.
+- **Platzplan des leeren Busses (27 Plätze = 20 Bauzüge + 7 Dekostücke, so umgesetzt):**
+  - Innen 17:
+    - je 1 Sitzecke (`seating`), Küche (`kitchen`), Bett (`bed`) und Bettzeug im Alkoven (`bunk`),
+    - 3 Gardinen (`curtain`, alle Fenster gleich groß),
+    - 3 Deckenlampen (`ceiling`, hängen von der Oberkante ihres Felds),
+    - 3 Wandplätze (`wall`),
+    - 4 Ablagen (`surface`, eingebaute Borde).
+  - Draußen 10: 3 Dach (`roof`), 2 unter der Markise (`awning`), 5 neben dem Bus (`ground`).
+  - `floor` entfällt: Rucksäcke, Kühlbox und Kanister stehen draußen.
+  - Dekostücke: Leuchtturm-Lampe, Bonsai und Dschunke auf Ablagen; Fächer und Azulejo an der Wand; Olivenbaum und Schirm draußen.
+  - Der Katalog braucht je Art mehr Stücke als Plätze. Für die großen Möbel heißt das je zwei Entwürfe zur Wahl.
+- **Texte (2026-12-11):** 60 Aufgaben, 12 Szenen und 5 Gutscheine, zuerst in `drafts/chapter-2/`, heute in `content/chapter-2/` (tasks/, story/, coupons.json, chapter.json).
+  - Geschrieben hat sie ein Workflow: vier Autoren, zwei Kritiker (Spaß und Ton; Regeln und Stimmigkeit), danach überarbeitet. 46 Befunde, davon 12 „muss“.
+  - Eine doppelte id (`knowme-village-shop`) habe ich selbst behoben, Tag 20 fragt jetzt etwas anderes.
+  - Eine Prüfung gegen Schema und Plan (Mischung, Reihenfolge, Rollen, Sonderbuchstaben) ist ohne Befund.
+  - Titel „On the Road“ / „Lên đường“; im ersten Bauzug wählt b.
+- **Leerer Bus (Probe, 2026-12-11):**
+  - `rooms/bus-inside.*` ist jetzt eine leere Hülle. Der Kleiderschrank ist zugunsten von Luft entfallen. Die drei Fenster sind gleich groß (Rahmen 80×44), dazu kommen vier eingebaute Borde.
+  - Die alten Einbauten sind jetzt Stücke: `dinette-teal`, `kitchen-sage`, `bed-cream`, `bunk-bedding`, `curtains-gingham`, `ceiling-lamp-brass`.
+  - `floor` gibt es nicht mehr: Rucksäcke, Kühlbox und Kanister passen auf `ground`.
+  - `shared/trip-content.test.ts` prüft jetzt die Zahl der Plätze je Art (vorher nur die Arten).
+  - Zwei Workflow-Runden mit Gutachtern haben behoben:
+    - die Sitzecke saß nicht mittig unter ihrem Fenster,
+    - eine Naht im Vordergrund lag auf Gardinen und Möbeln,
+    - die Deckenlampen wirkten zu dunkel, weil das Decken-Halbdunkel in den Raum statt in den Vordergrund gehörte,
+    - die Borde waren nicht einheitlich,
+    - ein Wandplatz lag hinter der Banklehne.
+  - **Vom Nutzer freigegeben am 2026-12-11** („Approved“): leerer Bus, eingerichteter Bus (Probe) und die 7 Dekostücke.
+  - Danach: Der Moka-Kocher steht draußen (`ground`), denn auf einem Wandbord neben der Dusche wäre er unglaubwürdig. 10 Stücke haben einen vietnamesischen Zweitnamen bekommen (mit der Dschunke 11).
+- **Katalog (2026-12-11):**
+  - 16 weitere Stücke, gezeichnet im Gauntlet mit drei Runden Zeichner/blinder Gutachter: je ein zweiter Entwurf für Sitzecke, Küche, Bett und Bettzeug, drei Gardinen, drei Deckenlampen, Fotoschnur, Sofortbildkamera, Muschelglas, Kajak sowie Surfbrett und Blechlaternen.
+  - Zwei Stücke ersetzt: Das Surfbrett blieb nach zwei Runden unerkennbar und wurde zu alten Koffern. Die Blechlaternen wurden zu Makramee-Blumenampeln (zu nah an Laternen und Lichterkette aus Kapitel 1, klein nur dunkle Punkte).
+  - **Neue Regel:** Ein Stück erscheint auch als 68-px-Kärtchen im Bauzug-Angebot, mit sichtbarem Überhang (`PieceArt`). Deshalb bleibt die sichtbare Zeichnung innerhalb -20…120 der viewBox, wie bei den Lampen von Kapitel 1.
+  - Was die Regel geändert hat:
+    - Die Lichtkegel der Deckenlampen reichten bis 700 Einheiten und sind jetzt ein weicher Lichthof.
+    - Der Alkoven-Platz ist größer (`bunk-1`: x 124, y 59, size 64), das Bettzeug ist passend umgerechnet.
+    - Der schwebende Hängeschrank der Küche ist weg.
+  - Danach 45 Stücke für 27 Plätze: je Platzart mehr Angebotsstücke als Plätze, 12 mit vietnamesischem Zweitnamen.
+  - **Katalog vom Nutzer freigegeben am 2026-12-11** („Freigegeben“), zusammen mit dem Bild des Busses mit den zweiten Entwürfen.
+- **Dekostücke (Probe, 2026-12-11):** 7 Stücke (`pieces/deco-*`), gezeichnet in drei Runden Zeichner/blinder Gutachter. Alle wurden erkannt. Die Endnoten (Erkennbarkeit/Stil/Qualität) liegen zwischen 6 und 9, nicht alle erreichen 8.
+
+**Umzug und Belege (2026-12-11/12)**, gebaut von drei `builder`-Agenten in einem Workflow:
+
+- **Umzug:**
+  - Kapitel 2 liegt in `content/chapter-2` (per `git mv`), `draft.json` ist entfallen.
+  - Die Begriffe stehen in `content/vi-terms.json` (33 Begriffe).
+  - `drafts/` gibt es nicht mehr, und `build-content.ts` liest es nicht mehr.
+- **Testkapitel:** Sie hängen jetzt hinter den echten Kapiteln (t2- = Kapitel 3, t3- = 4, t4- = 5). Die Test-Reise übernimmt Bus, Karten und Halte der echten Reise, ohne deren Dekostücke. Tests finden die Testkapitel über das Präfix (`e2e/test-chapters.ts`, `chapterWith`). Die Hilfsroute `finish-chapter` nimmt `?now=`.
+- **Neue Belege:**
+  - `shared/chapter-2.test.ts`, 26 Tests: Eckdaten, Geschenke und Platzrechnung (P11-02); Mischung, Reihenfolge und Rollen (P11-03); Katalog (P11-05); Fundstellen und Sonderbuchstaben (P11-07); Zahlen höchstens wie PLANS (P11-09).
+  - `worker/test/chapter-2.test.ts`: Kapitel 1 zu Ende, am Folgetag Kapitel 2 mit allen 60 Aufgaben, Bauzügen und Dekostücken über den lokalen Worker.
+  - `shared/chapter-2-build.test.ts`, 20 Tests: 40 Häuser je Wahlstrategie, auch mit Strategien, die einzelnen Dekostücken den Platz eng machen, und mit geheimen Gutscheinen. Jeder Bauzug bringt ein Stück, jedes Dekostück findet seinen Platz. Mit einem Platz weniger schlagen 10 der 20 Tests fehl.
+  - e2e:
+    - `chapter-end.spec.ts`: bis zur 30. Aufgabe nichts aus Kapitel 2; am Tag der 30. Aufgabe „A new task arrives tomorrow“, am Folgetag Hamburg; P7-02 jetzt am Ende von Kapitel 2.
+    - `screens.spec.ts`: alle 60 Aufgaben von Kapitel 2 auf Today.
+    - `trip-real.spec.ts`: Bus im Endstand und ganz belegt, bei 440×956, 375 px und im Querformat.
+- **Bewusst geänderte Tests** (Erwartungen gleichwertig oder strenger, keine ohne Ersatz entfallen):
+  - `scripts/production-content.test.ts`: Der Wächter „nichts aus drafts/“ ist ersetzt durch „Kapitel 2 mit Route im App-Bündel, der Worker bekommt nichts davon“ und „kein Bau- und Testschritt liest drafts/“. Damit ist P10-03 abgelöst.
+  - `scripts/content-pipeline.test.ts`: Testkapitel hinter den echten Kapiteln.
+  - `shared/chapter-1.test.ts`: Fundstellen von Kapitel 1. Die von Kapitel 2 prüft `chapter-2.test.ts`, und zwar strenger.
+  - `shared/chapters.test.ts`: „ohne Folgekapitel“ gilt jetzt am Ende von Kapitel 2; das Ende von Kapitel 1 führt am Folgetag in Kapitel 2.
+  - `shared/trip-content.test.ts`: Bus aus `content/`; die Plätze werden je Art gezählt.
+  - `src/lib/trip.test.ts`, `worker/test/chapters.test.ts`, `worker/test/share.test.ts`: Testkapitel über das Präfix.
+  - e2e:
+    - `chapters`, `question-formats`, `share`, `trip`, `journal`: Testkapitel über das Präfix.
+    - `chapter-end`: siehe oben.
+- **Fehler, den die neue Sichtprüfung fand:**
+  - Im Querformat lag bei Rollstand 0 ein antippbares Bus-Stück unter der rechten Safe Area.
+  - `House.svelte` hat jetzt unsichtbare Wächter in der Safe Area links und rechts des Wischbereichs. Sie fangen dort den Tipp ab und sind im Hochformat 0 breit.
+  - Die Prüfung selbst blieb unverändert. Ein Bauer wollte sie lockern, der Berechtigungsfilter hat das verhindert.
+- **Größe (P11-09):**
+  - `generated/content.json` hat 1,81 MB (gzip 401 KB), vorher 272 KB.
+  - Der Plan sah rund 1,4 MB vor. Mehr sind es wegen der Möbel des leeren Busses und der 45 Stücke.
+  - `content-rules.json`: 37 KB.
+  - App-Bündel `index-*.js`: 1,98 MB (gzip 498 KB), vorher 0,55 MB. Das liegt unter der Precache-Grenze von 4 MB; der Precache hat 23 Einträge mit 8,9 MB, vorher 7,5 MB.
+  - Worker-Bündel: 163 KiB (gzip 42 KiB).
+- **Startzeit in WebKit (P11-09, nur gemessen):** 8 Läufe je Fassung mit frischem Kontext, vom Aufruf bis zum ersten bedienbaren Knopf, Produktions-Build über `vite preview` auf dem PC.
+  - Vorher: Median 247 ms (DOMContentLoaded 63 ms).
+  - Nachher: Median 244 ms (DOMContentLoaded 91 ms).
+  - Bewertet wird die Startzeit auf dem iPhone vor dem Hochladen (Phase 12).
+- **Kapitel 1 unverändert (P11-11):**
+  - `content/chapter-1` ist unverändert.
+  - Verglichen wurden die 200 Screenshots von Kapitel 1 (Projekt `webkit-iphone`) mit dem Stand nach Phase 10, Pixel für Pixel. Es weichen genau dieselben 28 Bilder ab wie beim Zufallsvergleich in Phase 10: Angebot im Bauzug, Kopplungscode, Phase von Rauch und Funkeln. Die Abweichungen sind gleich groß wie dort.
+- **Review durch `pruefer` (2026-12-12):** fünf Blickwinkel (Inhalte Halt 1–6, Inhalte Halt 7–12, Texte im Querschnitt, geänderte bestehende Tests, Akzeptanz und Code), danach eine Gegenprobe jedes Befunds. 34 Befunde, kein Blocker: 29 bestätigt (davon vier doppelt gemeldet), vier Geschmackssache, einer widerlegt („Đèn mây“ ist ein üblicher Name). Alle bestätigten sind behoben, die Geschmackssachen ebenfalls, wo sie den Text besser machen.
+  - Texte:
+    - Vier Postkarten geändert: In Hamburg war schon „der Kessel an“, obwohl der Bus leer beginnt. In Lissabon hieß es „Tomorrow“, obwohl dort noch vier Aufgaben folgen. Alpen und Barcelona erzählten dasselbe wie ihre Szene.
+    - Die letzte Szene beschrieb eine frische Ankunft, obwohl der Bus da schon fünf Tage steht.
+    - Zwei Aufgaben neu gedreht: `knowme-temple-week` fragte dasselbe wie `knowme-miss-from-home`. `photo-colour-hunt` war dieselbe Idee wie `photo-something-golden` und heißt jetzt `photo-hidden-face`.
+    - „Who of us“ heißt jetzt überall „Which of us“, auch in der Überschrift auf Today (Kapitel 1 nutzt diese Frageart nicht).
+    - „Petrol“ heißt bei zwei Stücken jetzt „petrol-blue“, sonst klänge es nach Benzin.
+    - Das Bettzeug heißt „Bộ chăn ga gối“ statt „Chăn gối“: Das ist im Vietnamesischen auch eine Umschreibung fürs Intimleben.
+  - Wischen: Die Wächter im Querformat liegen jetzt im Wischbereich selbst. Vorher ließ sich der Bus aus der Safe Area heraus nicht wischen.
+  - Tests geschärft: Sechs absichtlich eingebaute Fehler (Platz auf der Sitzbank, Platz im Gang, Szene nennt ein Geschenk, Vertipper in einer Fundstelle, Bau liest `drafts/`, Test liest `drafts/`) machen jetzt je einen Test rot. Neu ist der Test für den leeren Bus (P11-13). Im Querformat prüft `trip-real.spec.ts` jetzt jeden Raum des Busses, vorher nur den Innenraum. „Kein Hinweis auf Kapitel 2“ gilt am Ende von Kapitel 1 wieder auf Today, Home und Gifts.
+- **Zwei Zeichenfehler aus Phase 10, beim Ansehen der Bilder gefunden (2026-12-12):** Der Lichtschein des Scheinwerfers sowie Licht und Halbdunkel am Boden endeten an der Raumgrenze als eckige Kante, und die weichen Ränder des Wischbereichs begannen oben mit einer waagerechten Kante. Alles läuft jetzt weich aus. Nachgemessen an allen zwölf Halten (Helligkeitssprung an der Raumgrenze, mit und ohne Bus): Übrig ist nur die Spitze des Schattens unter dem Bus.
+- **Abschluss (2026-12-12), alles am endgültigen Stand:** Typecheck 0 Fehler, Vitest 634/634, Produktions-Build ohne Fehler (App-Bündel 1,99 MB, Precache 8,9 MB). Playwright im vollen Lauf 87/88: Der eine rote Test suchte den Knopf „Back“ und traf auch das Stück „Backpacks“ – nur wenn die Rucksäcke zufällig im Bus stehen, deshalb war der Lauf davor 88/88. Die drei Stellen verlangen jetzt den genauen Namen; danach die Specs chapters und journal 5/5 und der betroffene Test achtmal hintereinander grün. Ein Browser-Durchlauf mit 16 Browsern gleichzeitig riss an einem Test die Zeitgrenze, weil nebenher ein Spiel über acht Kerne belegte; mit `npm run test:e2e -- --workers=6` ist er grün.
+- **Meine Setzungen, vom Nutzer noch nicht bestätigt:** Titel „On the Road“ / „Lên đường“; im ersten Bauzug wählt b.
+- **Panne beim Aufräumen (2026-12-12):**
+  - Der Startzeit-Vergleich lief in einem temporären Worktree mit Junction auf `node_modules`. Das Entfernen der Junction scheiterte an der Shell-Syntax, danach löschte `git worktree remove` über die Junction das echte `node_modules`.
+  - Wiederhergestellt mit `npm ci` aus `package-lock.json`. Vorher mussten zwei eigene `vite preview`-Prozesse beendet werden, die eine Datei sperrten.
+  - Danach: Typecheck 0 Fehler, Vitest 633/633. Am Repo ging nichts verloren.
+  - Fehlen dürfen nur optionale Plattform-Pakete. Die Install-Skripte von esbuild und workerd hat npm nicht ausgeführt (allow-scripts); Tests und Worker laufen trotzdem.
 
 ## Phase 10 – Reise-Oberfläche: abgeschlossen am 2026-12-10
 

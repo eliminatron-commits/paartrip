@@ -1,0 +1,12 @@
+{
+  "id": "knowme-guide-or-lost",
+  "type": "knowme",
+  "question": "Old ruins in the jungle: follow a guide who knows everything, or wander off and get a little lost?",
+  "answer": {
+    "kind": "choice",
+    "options": [
+      "Follow the guide",
+      "Get a little lost"
+    ]
+  }
+}

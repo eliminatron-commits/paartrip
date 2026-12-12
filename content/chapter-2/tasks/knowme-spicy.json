@@ -1,0 +1,12 @@
+{
+  "id": "knowme-spicy",
+  "type": "knowme",
+  "question": "Seoul street food: spicy enough to make you cry, or mild enough to keep smiling?",
+  "answer": {
+    "kind": "choice",
+    "options": [
+      "Make me cry",
+      "Keep me smiling"
+    ]
+  }
+}

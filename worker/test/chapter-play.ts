@@ -2,12 +2,18 @@
 // Gemeinsam genutzt von chapters.test.ts (Kapitelwechsel) und share.test.ts (Notizen und Fotos).
 import { expect } from 'vitest';
 import type { SyncResponse } from '../../shared/api.ts';
+import { TEST_PREFIX } from '../../scripts/test-chapter.ts';
 import type { RulesContent } from '../../shared/content-schema.ts';
 import { type HouseView, otherSlot, type Slot } from '../../shared/model.ts';
 import { activeTurn, moveSpotsFor, placeSpotsFor, unplacedDeco } from '../../shared/rules.ts';
 import { nextDay } from '../../shared/time.ts';
 import { action, noon, type Pair, playTask, type Reply, sync } from './client.ts';
 import type { LocalApi } from './local-api.ts';
+
+/** Wie viele echte Kapitel es gibt: Die Testkapitel folgen darauf, ihre Nummer hängt davon ab. */
+export function realChapterCount(content: RulesContent): number {
+  return content.chapters.findIndex((c) => c.taskOrder.every((id) => id.startsWith(TEST_PREFIX)));
+}
 
 export async function applied(reply: Promise<Reply<SyncResponse>>, what: string): Promise<HouseView> {
   const { json, text } = await reply;
@@ -48,6 +54,18 @@ export async function finishChapter(api: LocalApi, content: RulesContent, player
     }
     last = day;
     day = nextDay(day);
+  }
+  return last;
+}
+
+/**
+ * Spielt die ersten `count` Kapitel nacheinander zu Ende (der Wechsel geschieht beim Abgleich am Tag danach) und liefert
+ * den Tag der letzten Aufgabe. `keepScene` gilt für das letzte dieser Kapitel.
+ */
+export async function finishChapters(api: LocalApi, content: RulesContent, players: Pair, day: string, count: number, keepScene = false): Promise<string> {
+  let last = day;
+  for (let n = 1; n <= count; n++) {
+    last = await finishChapter(api, content, players, n === 1 ? day : nextDay(last), keepScene && n === count);
   }
   return last;
 }

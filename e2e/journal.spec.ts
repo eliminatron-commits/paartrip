@@ -1,11 +1,11 @@
 // Reisetagebuch (Phase 10) mit zwei Geräten über die Oberfläche – gegen den Build mit Testkapitel (Projekt
-// "webkit-chapters"). Kapitel 3 "Test Trip" hat zwölf Halte zu je zwei Aufgaben (scripts/test-chapter.ts):
+// "webkit-chapters"). Die Test-Reise "Test Trip" (hinter den echten Kapiteln, Präfix t3-, e2e/test-chapters.ts) hat zwölf Halte zu je zwei Aufgaben (scripts/test-chapter.ts):
 // Halt 1 (Hamburg) Foto für beide und "Dies oder das", Halt 2 Notiz von a und "Wer von uns", Halt 3 ein Rätsel und
 // eine Frage, Halt 4 eine Aufgabe im echten Leben und ein Rätsel. Gespielt wird bis in Halt 5; das Tagebuch muss
 // dabei genau die Fotos, Notizen und aufgedeckten Fragen zeigen – nichts Verborgenes, nichts anderes.
-import { mkdir, readFile } from 'node:fs/promises';
+import { mkdir } from 'node:fs/promises';
 import { expect, type Page, test } from '@playwright/test';
-import { type Content, isTrip, type TripChapter } from '../shared/content-schema.ts';
+import { TRIP_PREFIX } from '../scripts/test-chapter.ts';
 import {
   closePhones,
   daysLater,
@@ -18,18 +18,20 @@ import {
   SAFE_AREA_LANDSCAPE,
   type SafeArea,
   tripChapter,
+  tripStartDay,
 } from './phones.ts';
 import { checkScreen } from './screen-checks.ts';
+import { testChapters } from './test-chapters.ts';
 
 test.afterEach(closePhones);
 
-const content = JSON.parse(await readFile('generated-next/content.json', 'utf8')) as Content;
-const trip = content.chapters.find((c): c is TripChapter => isTrip(c) && c.title === 'Test Trip')!;
+// Ausdrücklich die Test-Reise, nicht die echte Reise aus content/.
+const { trip } = testChapters();
 const stops = trip.route.stops;
 const [HAMBURG, ALPS, TUSCANY, PROVENCE] = [stops[0]!, stops[1]!, stops[2]!, stops[3]!];
 const scene = (milestone: number) => trip.story.find((s) => s.milestone === milestone)!;
 
-const EITHER = trip.tasks.find((t) => t.id === 't3-knowme-either')!;
+const EITHER = trip.tasks.find((t) => t.id === `${TRIP_PREFIX}knowme-either`)!;
 if (EITHER.type !== 'knowme' || EITHER.answer.kind !== 'choice') throw new Error('Testreise ohne "Dies oder das"');
 const [FIRST, SECOND] = EITHER.answer.options as [string, string];
 const NOTE = 'A picnic by the lake, with too many snacks.';
@@ -93,8 +95,8 @@ async function passScenes(...phones: Phone[]): Promise<void> {
   for (const { page } of phones) await passMilestone(page);
 }
 
-/** Der Tag der gestellten Serverzeit, in Tagen nach heute; tripChapter hört bei 2 auf. */
-let day = 2;
+/** Der Tag der gestellten Serverzeit, in Tagen nach heute; `tripChapter` hört bei `tripStartDay()` auf. */
+let day = tripStartDay();
 
 /** Ein neuer Tag beginnt: Die nächste Aufgabe erscheint, sobald die laufende erledigt ist (nicht vorher). Beide Geräte gleichen ab. */
 async function next(a: Phone, b: Phone): Promise<void> {
@@ -152,7 +154,7 @@ const scrollToTop = (page: Page) => page.locator('main').evaluate((main) => main
 test('Tagebuch: Postkarte, Fotos, Fragen und Szene je Halt – nur Erledigtes, nur erreichte Halte', async ({ browser }) => {
   test.setTimeout(420_000);
   await mkdir('screenshots', { recursive: true });
-  day = 2;
+  day = tripStartDay();
   const { a, b } = await tripChapter(browser);
 
   // ---- Halt 1, noch leer: Postkarte da, Seite wartet auf ihre Einträge.
@@ -173,7 +175,7 @@ test('Tagebuch: Postkarte, Fotos, Fragen und Szene je Halt – nur Erledigtes, n
   await expect(a.page.getByTestId('journal-next')).toHaveCount(0);
   expect(await duplicateIds(a.page)).toEqual([]);
   await checkScreen(a.page, 'journal-empty');
-  await a.page.getByRole('button', { name: 'Back' }).click();
+  await a.page.getByRole('button', { name: 'Back', exact: true }).click();
   await expect(journal(a.page)).toHaveCount(0);
   await expect(a.page.getByTestId('journal-button')).toBeVisible();
 
@@ -325,7 +327,7 @@ test('Tagebuch: Postkarte, Fotos, Fragen und Szene je Halt – nur Erledigtes, n
   await expect(b.page.getByTestId('journal-next')).toHaveCount(0);
 
   // ---- Zurück: mit "Back" und mit jedem Reiter schließt sich das Tagebuch.
-  await b.page.getByRole('button', { name: 'Back' }).click();
+  await b.page.getByRole('button', { name: 'Back', exact: true }).click();
   await expect(journal(b.page)).toHaveCount(0);
   await expect(b.page.getByTestId('journal-button')).toBeVisible();
   for (const tab of ['Today', 'Gifts', 'Home'] as const) {

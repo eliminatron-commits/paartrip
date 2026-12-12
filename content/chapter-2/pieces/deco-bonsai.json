@@ -1,0 +1,9 @@
+{
+  "id": "deco-bonsai",
+  "name": "Bonsai",
+  "nameVi": "Cây cảnh",
+  "fits": [
+    "surface"
+  ],
+  "milestone": 35
+}

@@ -1,0 +1,10 @@
+{
+  "id": "knowme-food-with-eyes",
+  "type": "knowme",
+  "question": "Mực nướng on deck: grilled squid, arms and all. How brave are you with food that looks back at you?",
+  "answer": {
+    "kind": "scale",
+    "low": "Please cover its eyes",
+    "high": "Eyes are the best bit"
+  }
+}

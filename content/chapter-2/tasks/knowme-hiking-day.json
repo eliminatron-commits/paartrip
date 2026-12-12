@@ -1,0 +1,14 @@
+{
+  "id": "knowme-hiking-day",
+  "type": "knowme",
+  "question": "A day of hiking – rank the best parts, favourite first.",
+  "answer": {
+    "kind": "rank",
+    "items": [
+      "The view from the top",
+      "The snack break",
+      "Taking photos",
+      "Getting back to the bus"
+    ]
+  }
+}

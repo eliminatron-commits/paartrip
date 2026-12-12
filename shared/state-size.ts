@@ -16,10 +16,10 @@ interface ChapterPlan {
   spots: number;
 }
 
-/** Kapitel 1 (gespielt) und Kapitel 2 (Plan: 60 Aufgaben, 12 Halte, ~28 Fragen, 8 Notizen/Fotos, 12 Rätsel, 12 echtes Leben). */
+/** Kapitel 1 (gespielt) und Kapitel 2 (vom Nutzer gewählt, 2026-12-11: 60 Aufgaben, 12 Halte, 36 Fragen, 12 Notizen/Fotos, keine Rätsel, 12 echtes Leben; 27 Plätze – 70 bleibt als großzügige Obergrenze). */
 export const PLANS: ChapterPlan[] = [
   { number: 1, questions: 10, notes: 0, puzzles: 12, reallife: 8, milestones: 6, spots: 34 },
-  { number: 2, questions: 28, notes: 8, puzzles: 12, reallife: 12, milestones: 12, spots: 70 },
+  { number: 2, questions: 36, notes: 12, puzzles: 0, reallife: 12, milestones: 12, spots: 70 },
 ];
 
 const AT = '2027-01-04T11:00:00.000Z';

@@ -1,0 +1,18 @@
+{
+  "id": "alps",
+  "name": "Alps",
+  "region": "Switzerland & Austria",
+  "map": "europe",
+  "x": 258,
+  "y": 136,
+  "label": "above",
+  "postcard": {
+    "crop": {
+      "x": 196,
+      "y": 0,
+      "width": 612,
+      "height": 408
+    },
+    "text": "The air up here tastes like snow and pine. The road had more bends than a bowl of noodles, the bus was very brave, and all our new neighbours have four legs."
+  }
+}

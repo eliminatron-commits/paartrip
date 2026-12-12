@@ -12,7 +12,7 @@ import type { HouseState, Slot } from '../../shared/model.ts';
 import { PHOTO_CHUNK_CHARS, PHOTO_TARGET_BYTES } from '../../shared/share.ts';
 import { nextDay } from '../../shared/time.ts';
 import { action, call, noon, ORIGIN, type Pair, pair, playTask, sync } from './client.ts';
-import { finishChapter } from './chapter-play.ts';
+import { finishChapters, realChapterCount } from './chapter-play.ts';
 import { type LocalApi, NEXT_CONFIG, startLocalApi } from './local-api.ts';
 
 const TWO = withNext as unknown as RulesContent;
@@ -67,8 +67,8 @@ describe('Notizen und Fotos', () => {
 
   beforeAll(async () => {
     players = await pair(api, undefined, noon(START));
-    // Kapitel 2 beginnt erst nach Kapitel 1 und mit den Frageformaten; die Foto-Aufgabe folgt darauf.
-    let day = nextDay(await finishChapter(api, TWO, players, START));
+    // Das Testkapitel folgt auf die echten Kapitel und beginnt mit den Frageformaten; die Foto-Aufgabe folgt darauf.
+    let day = nextDay(await finishChapters(api, TWO, players, START, realChapterCount(TWO)));
     for (let i = 0; i < FORMAT_QUESTIONS.length; i++) {
       await playTask(api, players, noon(day), 'b', TWO);
       day = nextDay(day);

@@ -1,0 +1,14 @@
+{
+  "id": "knowme-lucky-charms",
+  "type": "knowme",
+  "question": "Kyoto's temples sell good-luck charms for almost everything. Rank these, favourite first.",
+  "answer": {
+    "kind": "rank",
+    "items": [
+      "Good health",
+      "Safe travels",
+      "Lots of laughter",
+      "Never losing your keys"
+    ]
+  }
+}

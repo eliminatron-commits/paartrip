@@ -78,7 +78,8 @@ describe('Durchlauf des Kapitels', () => {
     expect(new Set(end.placements.map((p) => p.spotId)).size).toBe(end.placements.length);
     // Die festen Gutscheine sind freigeschaltet und für die Beschenkte lesbar.
     expect(end.coupons.filter((c) => c.kind === 'fixed')).toMatchObject(chapter.coupons.map((c) => ({ id: c.id, state: 'unlocked', text: c.text })));
-    // Danach kommt nichts mehr: Die letzte Aufgabe bleibt erledigt stehen.
+    // Die letzte Aufgabe bleibt erledigt stehen. Solange nicht beide alle Szenen gesehen haben, ist Kapitel 1 nicht abgeschlossen:
+    // Es kommt weder eine Aufgabe noch ein Kapitel. Den Wechsel zeigt chapter-2.test.ts.
     expect(end.task).toMatchObject({ taskId: chapter.taskOrder.at(-1), completedAt: expect.any(String) });
     expect(end.nextTaskOn).toBeNull();
     // Ein ganzes Kapitel über HTTP: allein knapp 2 s, im vollen Lauf (jede Testdatei startet ihren eigenen

@@ -56,7 +56,8 @@ async function save(row: Row, state: HouseState, photos: Photo[] = []): Promise<
   }
 }
 
-const rules = (): RuleContext => ({ content: JSON.parse(readFileSync(rulesFile, 'utf8')) as RulesContent, now: new Date().toISOString() });
+/** Die Regeln mit den Inhalten dieses Servers; `now` stellt die Zeit (sonst gilt die echte). */
+const rules = (now = new Date().toISOString()): RuleContext => ({ content: JSON.parse(readFileSync(rulesFile, 'utf8')) as RulesContent, now });
 
 /** Lässt den Server ein Haus samt Geräten vergessen, so als wäre die Datenbank zurückgesetzt worden. */
 async function forgetHouse(code: string): Promise<boolean> {
@@ -217,12 +218,16 @@ function finishChapter(state: HouseState, ctx: RuleContext, photos: Photo[]): Ho
   return state;
 }
 
-/** Beendet das laufende Kapitel (siehe `finishChapter`). Gibt es nichts mehr zu tun, ändert sich nichts. */
-async function finishChapterRoute(code: string): Promise<boolean> {
+/**
+ * Beendet das laufende Kapitel (siehe `finishChapter`). Gibt es nichts mehr zu tun, ändert sich nichts.
+ * Mit `now` (ISO-Zeit) gelten die Aufgaben als zu dieser Zeit erledigt – so liegt das Ende eines Kapitels am Tag der
+ * gestellten Uhr des Tests, nicht an dem der echten.
+ */
+async function finishChapterRoute(code: string, params: URLSearchParams): Promise<boolean> {
   const row = await load(code);
   if (!row) return false;
   const photos: Photo[] = [];
-  const finished = finishChapter(row.state, rules(), photos);
+  const finished = finishChapter(row.state, rules(params.get('now') ?? undefined), photos);
   await save(row, finished, photos);
   return true;
 }

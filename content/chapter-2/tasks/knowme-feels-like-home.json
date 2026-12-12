@@ -1,0 +1,9 @@
+{
+  "id": "knowme-feels-like-home",
+  "type": "knowme",
+  "question": "A new place starts to feel like home for me as soon as …",
+  "answer": {
+    "kind": "sentence",
+    "maxLength": 60
+  }
+}

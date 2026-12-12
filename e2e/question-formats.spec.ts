@@ -1,19 +1,19 @@
 // Frageformate (Phase 8) mit zwei Geräten über die Oberfläche – gegen den Build mit Testkapitel (Projekt
-// "webkit-chapters"). Das Testkapitel beginnt mit je einer Frage jeder neuen Antwortart (scripts/test-chapter.ts):
+// "webkit-chapters"). Das erste Testkapitel (hinter den echten Kapiteln, Präfix t2-) beginnt mit je einer Frage jeder neuen Antwortart (scripts/test-chapter.ts):
 // Dies oder das, Wer von uns, Skala, Rangliste, Satz vollenden. Jede wird von beiden gespielt; a tippt richtig,
 // b daneben. Eingabe und Aufdeckung jeder Art gehen durch die Sichtprüfung.
-import { readFile } from 'node:fs/promises';
 import { expect, type Page, test } from '@playwright/test';
-import type { Content, KnowMeTask } from '../shared/content-schema.ts';
-import { chapterTwo, closePhones, nextTask, openTab, openTabPastMilestone, openTask, type Phone, refresh, taskCard } from './phones.ts';
+import type { KnowMeTask } from '../shared/content-schema.ts';
+import { TEST_PREFIX } from '../scripts/test-chapter.ts';
+import { closePhones, houseChapter, nextTask, openTab, openTabPastMilestone, openTask, type Phone, refresh, taskCard } from './phones.ts';
 import { checkScreen } from './screen-checks.ts';
+import { testChapters } from './test-chapters.ts';
 
 test.afterEach(closePhones);
 
-const content = JSON.parse(await readFile('generated-next/content.json', 'utf8')) as Content;
-const two = content.chapters[1]!;
+const { house } = testChapters();
 const spec = (kind: string): KnowMeTask => {
-  const found = two.tasks.find((t): t is KnowMeTask => t.type === 'knowme' && t.id === `t2-knowme-${kind}`);
+  const found = house.tasks.find((t): t is KnowMeTask => t.type === 'knowme' && t.id === `${TEST_PREFIX}knowme-${kind}`);
   if (!found) throw new Error(`Testkapitel ohne Frage ${kind}`);
   return found;
 };
@@ -50,12 +50,12 @@ async function next(a: Phone, b: Phone, taskId: string): Promise<void> {
   }
 }
 
-/** Die Aufdeckung genau dieser Frage – offene Entscheidungen aus Kapitel 1 stehen zu Recht daneben. */
+/** Die Aufdeckung genau dieser Frage – offene Entscheidungen aus den echten Kapiteln stehen zu Recht daneben. */
 const reveal = (page: Page, taskId: string) => page.locator(`[data-testid="reveal"][data-task="${taskId}"]`);
 
 test('jede neue Antwortart: Eingabe, Abgabe, Aufdecken mit den richtigen Herzen', async ({ browser }) => {
   test.setTimeout(180_000);
-  const { a, b } = await chapterTwo(browser);
+  const { a, b } = await houseChapter(browser);
 
   // Dies oder das: zwei Karten. a sagt die erste, tippt die zweite; b sagt die zweite, tippt die zweite.
   const either = spec('either');
@@ -145,7 +145,7 @@ test('jede neue Antwortart: Eingabe, Abgabe, Aufdecken mit den richtigen Herzen'
 });
 
 test('angefangene Eingaben überstehen einen Neustart der App – auch eine halbe Rangliste', async ({ browser }) => {
-  const { a, b } = await chapterTwo(browser);
+  const { a, b } = await houseChapter(browser);
   await openTask([a, b], spec('who').id);
   await radio('Both of us')(a.page.getByTestId('knowme-own'));
   await restart(a.page);

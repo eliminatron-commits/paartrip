@@ -1,0 +1,10 @@
+{
+  "id": "knowme-cold-feet",
+  "type": "knowme",
+  "question": "How icy are your feet on a cold night?",
+  "answer": {
+    "kind": "scale",
+    "low": "Warm as toast",
+    "high": "Pure glacier"
+  }
+}

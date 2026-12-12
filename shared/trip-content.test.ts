@@ -2,6 +2,8 @@
 // zusätzlich verlangen, und dass der Worker davon nichts bekommt.
 import { describe, expect, it } from 'vitest';
 import generatedNext from '../generated-next/content.json';
+import generated from '../generated/content.json';
+import { TRIP_PREFIX } from '../scripts/test-chapter.ts';
 import { type Chapter, checkComplete, checkContent, type Content, parseSvg, stopFileSchema, toRulesContent, type TripChapter } from './content-schema.ts';
 
 const words = (n: number) => Array.from({ length: n }, (_, i) => `word${i}`).join(' ');
@@ -294,7 +296,7 @@ describe('parseSvg nach den Gestaltungsvorgaben', () => {
   });
 });
 
-/** Was der Bus für die Plätze braucht: Räume mit ihren Plätzen und die Stücke der Reise – gleich für Entwurf und Testkapitel. */
+/** Was der Bus für die Plätze braucht: Räume mit ihren Plätzen und die Stücke der Reise – gleich für die echte Reise und die Test-Reise. */
 interface BusData {
   rooms: { id: string; outdoor?: boolean; spots: { id: string; kind: string }[] }[];
   pieces: { id: string; fits: string[] }[];
@@ -316,7 +318,9 @@ function checkBus({ rooms, pieces }: BusData) {
   expect(rooms).toHaveLength(3);
   for (const r of [inside, roof, camp]) expect(r.spots.length, r.id).toBeGreaterThan(0);
   expect(camp.outdoor).toBe(true);
-  expect(kindsOf(inside)).toEqual(['floor', 'surface', 'wall']);
+  // Der Innenraum beginnt als leere Hülle: Sitzecke, Küche, Bett, Bettzeug, Gardinen und Lampen sind Stücke, die das Paar freispielt.
+  const perKind = (r: BusData['rooms'][number]) => Object.fromEntries(kindsOf(r).map((kind) => [kind, r.spots.filter((s) => s.kind === kind).length]));
+  expect(perKind(inside)).toEqual({ bed: 1, bunk: 1, ceiling: 3, curtain: 3, kitchen: 1, seating: 1, surface: 4, wall: 3 });
   expect(kindsOf(roof)).toEqual(['roof']);
   expect(kindsOf(camp)).toEqual(['awning', 'ground']);
 
@@ -331,22 +335,21 @@ function checkBus({ rooms, pieces }: BusData) {
 }
 
 describe('Bus der Reise: Plätze innen, auf dem Dach und unter der Markise (P10-06)', () => {
-  // Die Dateien des Entwurfs (Vite liest sie beim Start ein; shared/ hat keine Node-Typen).
-  const draft = import.meta.glob('../drafts/chapter-2/**/*.json', { eager: true, import: 'default' }) as Record<string, unknown>;
-  const under = (folder: string) => Object.entries(draft).filter(([path]) => path.startsWith(`../drafts/chapter-2/${folder}/`)).map(([, value]) => value);
-
-  it('im Entwurf von Kapitel 2 hat jeder der drei Bus-Räume Plätze, und jedes Stück passt auf einen davon', () => {
-    const listed = [...(draft['../drafts/chapter-2/draft.json'] as { rooms: string[] }).rooms].sort();
-    expect(listed).toEqual(['bus-camp', 'bus-inside', 'bus-roof']);
-    const rooms = under('rooms') as BusData['rooms'];
-    expect(rooms.map((r) => r.id).sort()).toEqual(listed);
-    checkBus({ rooms, pieces: under('pieces') as BusData['pieces'] });
+  it('in Kapitel 2 (content/chapter-2) hat jeder der drei Bus-Räume Plätze, und jedes Stück passt auf einen davon', () => {
+    const chapter = (generated as unknown as Content).chapters.find((c) => c.kind === 'trip');
+    expect(chapter?.number).toBe(2);
+    expect(chapter!.rooms.map((r) => r.id).sort()).toEqual(['bus-camp', 'bus-inside', 'bus-roof']);
+    checkBus({ rooms: chapter!.rooms, pieces: chapter!.pieces });
   });
 
-  it('im Testkapitel (Kapitel 3, ids mit t3-) gilt dasselbe für die Bus-Räume und die Stücke der Reise', () => {
-    const chapter = (generatedNext as unknown as Content).chapters.find((c) => c.kind === 'trip');
-    expect(chapter?.number).toBe(3);
-    // Das Testkapitel hängt Stücke aus Kapitel 1 an (ebenfalls mit t3-); geprüft werden alle, die die Reise anbietet.
+  it('im Testkapitel (ids mit t3-) gilt dasselbe für die Bus-Räume und die Stücke der Reise', () => {
+    const chapter = (generatedNext as unknown as Content).chapters.find((c) => c.kind === 'trip' && c.taskOrder.every((id) => id.startsWith(TRIP_PREFIX)));
+    expect(chapter, 'Test-Reise').toBeDefined();
+    // Bus und Halte stammen aus der echten Reise (Kapitel 2), die Stücke teils aus Kapitel 1 (ebenfalls mit t3-); geprüft werden alle, die die Reise anbietet.
+    const real = (generated as unknown as Content).chapters.find((c) => c.kind === 'trip')!;
+    expect(chapter!.rooms.map((r) => r.id.slice(TRIP_PREFIX.length))).toEqual(real.rooms.map((r) => r.id));
+    expect(chapter!.rooms.map((r) => r.spots.length)).toEqual(real.rooms.map((r) => r.spots.length));
+    expect(chapter!.route?.stops.map((stop) => stop.id.slice(TRIP_PREFIX.length))).toEqual(real.route?.stops.map((stop) => stop.id));
     checkBus({ rooms: chapter!.rooms, pieces: chapter!.pieces });
   });
 });

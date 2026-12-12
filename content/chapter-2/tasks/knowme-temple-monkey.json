@@ -1,0 +1,15 @@
+{
+  "id": "knowme-temple-monkey",
+  "type": "knowme",
+  "question": "A temple monkey grabs your bag and runs off. What do you do?",
+  "answer": {
+    "kind": "choice",
+    "options": [
+      "Chase it",
+      "Offer it a banana",
+      "Let it go, it earned it",
+      "Film it first",
+      "Yell for help"
+    ]
+  }
+}

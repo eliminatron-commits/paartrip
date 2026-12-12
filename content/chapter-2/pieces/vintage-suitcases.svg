@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <radialGradient id="vintage-suitcases-shadow">
+      <stop offset="0" stop-color="#2B2118" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#2B2118" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="vintage-suitcases-cognac" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#D3925A"/>
+      <stop offset="0.3" stop-color="#B06C38"/>
+      <stop offset="0.8" stop-color="#874A25"/>
+      <stop offset="1" stop-color="#5A2F17"/>
+    </linearGradient>
+    <linearGradient id="vintage-suitcases-cream" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFAEE"/>
+      <stop offset="0.4" stop-color="#F2E1C0"/>
+      <stop offset="1" stop-color="#C9AD82"/>
+    </linearGradient>
+    <linearGradient id="vintage-suitcases-petrol" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5A98A5"/>
+      <stop offset="0.35" stop-color="#2E6673"/>
+      <stop offset="1" stop-color="#163C46"/>
+    </linearGradient>
+    <linearGradient id="vintage-suitcases-brass" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FBE3A2"/>
+      <stop offset="0.5" stop-color="#D9A64C"/>
+      <stop offset="1" stop-color="#946524"/>
+    </linearGradient>
+    <linearGradient id="vintage-suitcases-belt" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#7A4423"/>
+      <stop offset="0.45" stop-color="#5A2E15"/>
+      <stop offset="1" stop-color="#3E1F0D"/>
+    </linearGradient>
+    <!-- Kontaktschatten auf einem Deckel: Mitte an der Oberkante, läuft nach unten und zu den Seiten weich aus -->
+    <radialGradient id="vintage-suitcases-cast" cx="0.5" cy="0" r="0.5">
+      <stop offset="0" stop-color="#2B1608" stop-opacity="0.42"/>
+      <stop offset="0.7" stop-color="#2B1608" stop-opacity="0.3"/>
+      <stop offset="1" stop-color="#2B1608" stop-opacity="0"/>
+    </radialGradient>
+    <!-- Messingecke mit Niet; die Farbe der Fläche kommt vom <use> -->
+    <g id="vintage-suitcases-c">
+      <path d="M0 7V3Q0 0 3 0H7Z"/>
+      <path d="M0 7L7 0" stroke="#5E3C10" stroke-width="0.600" opacity="0.55"/>
+      <circle cx="2.300" cy="2.300" r="0.800" fill="#5E3C10" opacity="0.6"/>
+    </g>
+    <!-- Griffe: liegender Koffer (h) und stehender Koffer mit Griff oben (t) -->
+    <path id="vintage-suitcases-h" d="M0 4.500V2.500Q0 0 2.500 0H11.500Q14 0 14 2.500V4.500" fill="none" stroke-linecap="round"/>
+    <path id="vintage-suitcases-t" d="M0 8V3.600Q0 0 3.600 0H10.400Q14 0 14 3.600V8" fill="none" stroke-linecap="round"/>
+    <!-- Lederriemen mit Schnalle, über beide liegenden Koffer und unten um den Träger -->
+    <g id="vintage-suitcases-s">
+      <rect x="0" y="50.200" width="5.400" height="45.600" rx="1.700" fill="url(#vintage-suitcases-belt)"/>
+      <rect x="0" y="93.300" width="5.400" height="2.500" rx="1.200" fill="#2A1408" opacity="0.4"/>
+      <rect x="0.400" y="51.800" width="0.900" height="41" fill="#A8693E" opacity="0.6"/>
+      <rect x="0.700" y="50.600" width="4" height="0.900" rx="0.450" fill="#D79C68" opacity="0.8"/>
+      <rect x="-0.800" y="80.600" width="7" height="5.400" rx="1" fill="none" stroke="url(#vintage-suitcases-brass)" stroke-width="1.300"/>
+      <rect x="2.300" y="80" width="0.900" height="6.600" fill="#D9A64C"/>
+      <rect x="-0.600" y="61.200" width="6.600" height="2.600" rx="0.800" fill="#4A2410"/>
+    </g>
+  </defs>
+  <ellipse cx="50" cy="96.800" rx="48" ry="3.400" fill="url(#vintage-suitcases-shadow)"/>
+  <!-- Füße auf dem Träger -->
+  <rect x="9" y="93" width="7" height="4" rx="1.400" fill="#3A2A20"/>
+  <rect x="84" y="93" width="7" height="4" rx="1.400" fill="#3A2A20"/>
+
+  <!-- Unten: großer Koffer in Cognac, liegend -->
+  <rect x="4" y="70" width="92" height="24.500" rx="3.200" fill="url(#vintage-suitcases-cognac)"/>
+  <rect x="6" y="70.800" width="88" height="1.800" rx="0.900" fill="#F6CC98" opacity="0.55"/>
+  <path d="M4 78.600H96" stroke="#4A2410" stroke-width="1" opacity="0.6"/>
+  <path d="M4 79.600H96" stroke="#E9AE72" stroke-width="0.700" opacity="0.45"/>
+  <rect x="4" y="90.500" width="92" height="4" rx="2" fill="#3A1A08" opacity="0.25"/>
+  <rect x="3" y="70" width="88" height="9" fill="url(#vintage-suitcases-cast)"/>
+  <rect x="29" y="76.400" width="5" height="4.600" rx="1" fill="url(#vintage-suitcases-brass)"/>
+  <rect x="64" y="76.400" width="5" height="4.600" rx="1" fill="url(#vintage-suitcases-brass)"/>
+  <use href="#vintage-suitcases-h" transform="translate(42 82.500)" stroke="#3E1F0D" stroke-width="3.200"/>
+  <use href="#vintage-suitcases-h" transform="translate(42 82.500)" stroke="#A8693E" stroke-width="1" opacity="0.7"/>
+  <rect x="40" y="85.600" width="4" height="3" rx="0.800" fill="url(#vintage-suitcases-brass)"/>
+  <rect x="54" y="85.600" width="4" height="3" rx="0.800" fill="url(#vintage-suitcases-brass)"/>
+  <use href="#vintage-suitcases-c" transform="translate(4 70)" fill="url(#vintage-suitcases-brass)"/>
+  <use href="#vintage-suitcases-c" transform="translate(96 70) scale(-1 1)" fill="url(#vintage-suitcases-brass)"/>
+  <use href="#vintage-suitcases-c" transform="translate(4 94.500) scale(1 -1)" fill="#C0903F"/>
+  <use href="#vintage-suitcases-c" transform="translate(96 94.500) scale(-1 -1)" fill="#C0903F"/>
+
+  <!-- Mitte: Koffer in Creme, liegend, mit Reiseaufkleber -->
+  <rect x="9" y="51.500" width="76" height="18.800" rx="3" fill="url(#vintage-suitcases-cream)"/>
+  <rect x="11" y="52.200" width="72" height="1.600" rx="0.800" fill="#FFFFFF" opacity="0.8"/>
+  <path d="M9 59.200H85" stroke="#9E8056" stroke-width="0.900" opacity="0.6"/>
+  <path d="M9 60.100H85" stroke="#FFFFFF" stroke-width="0.600" opacity="0.7"/>
+  <rect x="27" y="51.600" width="48" height="6" fill="url(#vintage-suitcases-cast)" opacity="0.8"/>
+  <g transform="rotate(-9 62 64)">
+    <rect x="56.500" y="59.500" width="11" height="9" rx="1.200" fill="#C96A45"/>
+    <rect x="57.800" y="60.800" width="8.400" height="6.400" rx="0.600" fill="#F6CFC8"/>
+    <path d="M57.800 65.100q2.100-1.800 4.200 0t4.200 0v2.100h-8.400z" fill="#2E6673"/>
+    <circle cx="64" cy="62.800" r="1.200" fill="#DFA544"/>
+  </g>
+  <rect x="30" y="57.200" width="4.400" height="4" rx="0.900" fill="url(#vintage-suitcases-brass)"/>
+  <use href="#vintage-suitcases-h" transform="translate(39 62.600) scale(0.86)" stroke="#8A4E26" stroke-width="3.300"/>
+  <use href="#vintage-suitcases-h" transform="translate(39 62.600) scale(0.86)" stroke="#D99A5E" stroke-width="1" opacity="0.7"/>
+  <rect x="37.300" y="65.200" width="3.400" height="2.400" rx="0.700" fill="url(#vintage-suitcases-brass)"/>
+  <rect x="49.300" y="65.200" width="3.400" height="2.400" rx="0.700" fill="url(#vintage-suitcases-brass)"/>
+  <use href="#vintage-suitcases-c" transform="translate(9 51.500) scale(0.9)" fill="#A8642F"/>
+  <use href="#vintage-suitcases-c" transform="translate(85 51.500) scale(-0.9 0.9)" fill="#A8642F"/>
+  <use href="#vintage-suitcases-c" transform="translate(9 70.300) scale(0.9 -0.9)" fill="#7E4421"/>
+  <use href="#vintage-suitcases-c" transform="translate(85 70.300) scale(-0.9 -0.9)" fill="#7E4421"/>
+
+  <!-- Riemen um beide liegenden Koffer, unten um den Träger gezurrt -->
+  <use href="#vintage-suitcases-s" transform="translate(16.500 0)"/>
+  <use href="#vintage-suitcases-s" transform="translate(73.500 0)"/>
+
+  <!-- Oben: kleiner flacher Koffer in Petrol, Griff oben -->
+  <rect x="31" y="32" width="40" height="19.800" rx="3.200" fill="url(#vintage-suitcases-petrol)"/>
+  <rect x="33" y="32.800" width="36" height="1.600" rx="0.800" fill="#9CCBD4" opacity="0.6"/>
+  <path d="M31 37H71" stroke="#0E2930" stroke-width="0.900" opacity="0.55"/>
+  <path d="M31 37.900H71" stroke="#7FB3BE" stroke-width="0.600" opacity="0.5"/>
+  <rect x="31" y="47.800" width="40" height="4" rx="2" fill="#0E2930" opacity="0.3"/>
+  <g transform="translate(57.500 43.600) scale(0.92)">
+    <circle r="5.200" fill="#FBF1DE"/>
+    <circle r="4.100" fill="#DE9A92"/>
+    <circle cy="-0.600" r="1.800" fill="#DFA544"/>
+    <path d="M-4.100 1.200q2-1.800 4.100-.6t4.100-.4a4.100 4.100 0 0 1-8.200 1z" fill="#7F9682"/>
+  </g>
+  <rect x="35" y="34.300" width="4.400" height="4.200" rx="0.900" fill="url(#vintage-suitcases-brass)"/>
+  <rect x="62.600" y="34.300" width="4.400" height="4.200" rx="0.900" fill="url(#vintage-suitcases-brass)"/>
+  <use href="#vintage-suitcases-t" transform="translate(44 24.600)" stroke="#2A160C" stroke-width="3.600"/>
+  <use href="#vintage-suitcases-t" transform="translate(44 24.600)" stroke="#8A5A3A" stroke-width="1" opacity="0.75"/>
+  <rect x="41.800" y="30.600" width="4.400" height="2.800" rx="0.800" fill="url(#vintage-suitcases-brass)"/>
+  <rect x="55.800" y="30.600" width="4.400" height="2.800" rx="0.800" fill="url(#vintage-suitcases-brass)"/>
+  <use href="#vintage-suitcases-c" transform="translate(31 32) scale(0.85)" fill="url(#vintage-suitcases-brass)"/>
+  <use href="#vintage-suitcases-c" transform="translate(71 32) scale(-0.85 0.85)" fill="url(#vintage-suitcases-brass)"/>
+  <use href="#vintage-suitcases-c" transform="translate(31 51.800) scale(0.85 -0.85)" fill="#C0903F"/>
+  <use href="#vintage-suitcases-c" transform="translate(71 51.800) scale(-0.85 -0.85)" fill="#C0903F"/>
+</svg>

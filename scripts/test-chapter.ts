@@ -1,15 +1,18 @@
-// NUR FÜR TESTS: ein zweites Kapitel, abgeleitet aus Kapitel 1, damit sich der Kapitelwechsel durchspielen
-// lässt, bevor es echte Inhalte für Kapitel 2 gibt. Es entsteht nur mit `--with-test-chapter` und nur nach
-// generated-next/ (npm run content:next) – nie nach generated/, aus dem App und Worker veröffentlicht werden.
+// NUR FÜR TESTS: Kapitel hinter den echten, abgeleitet aus Kapitel 1 und der echten Reise, damit sich der
+// Kapitelwechsel und die Reise-Oberfläche mit kurzen Kapiteln durchspielen lassen. Sie entstehen nur mit
+// `--with-test-chapter` und nur nach generated-next/ (npm run content:next) – nie nach generated/, aus dem App und Worker veröffentlicht werden.
 // scripts/production-content.test.ts wacht darüber, dass nichts aus src/, shared/ oder worker/src/ es importiert.
+//
+// Die Testkapitel folgen auf die echten Kapitel (ihre Nummern hängen davon ab, wie viele es gibt) und tragen ein
+// Präfix: Wer sie sucht, sucht über das Präfix, nie über die Nummer.
 //
 // Absichtlich dieselben Meilenstein-Nummern wie in Kapitel 1 (5 und 10): So fällt auf, wo ein Kapitelfilter fehlt.
 // Vorne stehen je eine Frage jeder Antwortart, die Kapitel 1 nicht hat (Phase 8), dann eine Foto-Aufgabe für beide
 // und eine Notiz für einen (Phase 9), danach Aufgaben aus Kapitel 1.
 //
-// Seit Phase 10 kommen zwei weitere Kapitel dazu, wenn es einen Entwurf für die Reise gibt (drafts/chapter-2):
-// Kapitel 3 "Test Trip" (t3-) ist eine Reise mit Bus, Karten und Halten aus dem Entwurf und eigenen, kurzen Halten;
-// Kapitel 4 (t4-) ist ein winziges Haus danach – nur damit sich die abgeschlossene Reise ansehen lässt.
+// Gibt es unter den echten Kapiteln eine Reise (seit Phase 11: Kapitel 2), kommen zwei weitere Kapitel dazu:
+// "Test Trip" (t3-) ist eine Reise mit Bus, Karten und Halten der echten Reise und eigenen, kurzen Halten;
+// t4- ist ein winziges Haus danach – nur damit sich die abgeschlossene Reise ansehen lässt.
 import type { Chapter, Content, KnowMeTask, Piece, Route, ShareTask, SvgArt, Task } from '../shared/content-schema.ts';
 
 export const TEST_PREFIX = 't2-';
@@ -18,12 +21,6 @@ export const EPILOGUE_PREFIX = 't4-';
 /** Alle Präfixe der Testkapitel; nichts davon darf in generated/ stehen. */
 export const TEST_PREFIXES = [TEST_PREFIX, TRIP_PREFIX, EPILOGUE_PREFIX];
 
-/** Was das Reise-Testkapitel aus drafts/chapter-2 übernimmt. */
-export interface TripDraft {
-  rooms: Chapter['rooms'];
-  route: Route;
-  pieces: Piece[];
-}
 const TASKS = 10;
 
 const renamed = (id: string) => `${TEST_PREFIX}${id}`;
@@ -31,7 +28,7 @@ const renamed = (id: string) => `${TEST_PREFIX}${id}`;
 /** Je eine Frage der Antwortarten seit Phase 8; "Dies oder das" ist eine Auswahl mit genau zwei Antworten. */
 export const FORMAT_QUESTIONS: KnowMeTask[] = [
   { id: renamed('knowme-either'), type: 'knowme', question: 'Mountains or the sea?', answer: { kind: 'choice', options: ['Mountains', 'The sea'] } },
-  { id: renamed('knowme-who'), type: 'knowme', question: 'Who of us is more likely to sleep through the alarm?', answer: { kind: 'who' } },
+  { id: renamed('knowme-who'), type: 'knowme', question: 'Which of us is more likely to sleep through the alarm?', answer: { kind: 'who' } },
   { id: renamed('knowme-scale'), type: 'knowme', question: 'How much do you look forward to Monday?', answer: { kind: 'scale', low: 'Not at all', high: 'Very much' } },
   { id: renamed('knowme-rank'), type: 'knowme', question: 'Rank these trips, favourite first.', answer: { kind: 'rank', items: ['Beach', 'City', 'Mountains', 'Road trip'] } },
   { id: renamed('knowme-sentence'), type: 'knowme', question: 'The perfect Sunday starts with …', answer: { kind: 'sentence', maxLength: 80 } },
@@ -49,7 +46,7 @@ function renameArt(art: SvgArt, fileId: string, prefix = TEST_PREFIX): SvgArt {
   return { ...art, body: art.body.replace(new RegExp(`(id="|#)${escaped}-`, 'g'), `$1${prefix}${fileId}-`) };
 }
 
-export function withTestChapter(content: Content, draft?: TripDraft): Content {
+export function withTestChapter(content: Content): Content {
   const first = content.chapters[0];
   if (!first) throw new Error('Kapitel 1 fehlt');
   const number = content.chapters.length + 1;
@@ -91,18 +88,22 @@ export function withTestChapter(content: Content, draft?: TripDraft): Content {
     coupons: [{ id: renamed('fixed-10'), milestone: 10, from: 'b', to: 'a', text: 'Breakfast in bed on a slow morning' }],
   };
   const withHouse: Content = { ...content, chapters: [...content.chapters, chapter] };
-  if (!draft) return withHouse;
-  const trip = testTrip(first, draft, number + 1);
-  return { ...withHouse, chapters: [...withHouse.chapters, trip, epilogue(first, number + 2)] };
+  const real = content.chapters.find((c) => c.kind === 'trip' && c.route);
+  if (!real?.route) return withHouse;
+  return { ...withHouse, chapters: [...withHouse.chapters, testTrip(first, real, real.route, number + 1), epilogue(first, number + 2)] };
 }
 
-// ---------------------------------------------------------------- Kapitel 3: Reise
+// ---------------------------------------------------------------- Test-Reise (t3-)
 
 /** Halte zu je zwei Aufgaben: kurz genug für schnelle Tests, Meilenstein 10 trifft trotzdem den aus Kapitel 1 und 2. */
 const TRIP_LEG = 2;
 
-/** Stücke aus Kapitel 1 für den Bus: was am Zaun hing, hängt jetzt unter der Markise; Bodenstücke gehen auch aufs Dach. */
-const BUS_FITS: Record<string, string[]> = { fence: ['awning'], ground: ['ground', 'roof'], wall: ['wall'], surface: ['surface'], floor: ['floor'] };
+/**
+ * Stücke aus Kapitel 1 für den Bus: was am Zaun hing, hängt jetzt unter der Markise; Bodenstücke gehen auch aufs Dach.
+ * Der Bus hat keinen Boden (floor), was drinnen auf dem Boden stand, steht daneben (ground). Möbel (seating, kitchen,
+ * bed, bunk, curtain, ceiling) kommen nur aus den Stücken der echten Reise.
+ */
+const BUS_FITS: Record<string, string[]> = { fence: ['awning'], ground: ['ground', 'roof'], wall: ['wall'], surface: ['surface'], floor: ['ground'] };
 
 function renamedRoom(room: Chapter['rooms'][number], prefix: string): Chapter['rooms'][number] {
   return {
@@ -114,9 +115,9 @@ function renamedRoom(room: Chapter['rooms'][number], prefix: string): Chapter['r
   };
 }
 
-function testTrip(first: Chapter, draft: TripDraft, number: number): Chapter {
+function testTrip(first: Chapter, real: Chapter, realRoute: Route, number: number): Chapter {
   const p = TRIP_PREFIX;
-  const stops = draft.route.stops;
+  const stops = realRoute.stops;
   const total = stops.length * TRIP_LEG;
   // Je Halt zwei Aufgaben. Vorne die, die ins Tagebuch gehören (Foto, Frage, Notiz, Frage), dazwischen eine Aufgabe im
   // echten Leben und ein Rätsel – die gehören nicht hinein.
@@ -125,20 +126,21 @@ function testTrip(first: Chapter, draft: TripDraft, number: number): Chapter {
   const tasks = [...own, ...borrowed];
   const milestones = stops.map((_, i) => (i + 1) * TRIP_LEG);
 
-  const rooms = draft.rooms.map((room) => renamedRoom(room, p));
+  const rooms = real.rooms.map((room) => renamedRoom(room, p));
   const kinds = new Set(rooms.flatMap((room) => room.spots.map((spot) => spot.kind)));
   const deco = first.pieces.find((piece) => piece.milestone === 5);
   if (!deco) throw new Error('Kapitel 1 hat kein Dekostück an Meilenstein 5');
   const busFits = (fits: string[]) => [...new Set(fits.flatMap((kind) => BUS_FITS[kind] ?? []))].filter((kind) => kinds.has(kind));
   const pieces: Piece[] = [
     ...first.pieces.filter((piece) => piece.milestone === undefined).map((piece) => ({ ...piece, id: `${p}${piece.id}`, fits: busFits(piece.fits), art: renameArt(piece.art, piece.id, p) })),
-    ...draft.pieces.map((piece) => ({ ...piece, id: `${p}${piece.id}`, art: renameArt(piece.art, piece.id, p) })),
+    // Die Dekostücke der echten Reise gehören zu deren Meilensteinen, nicht zu denen der Test-Reise.
+    ...real.pieces.filter((piece) => piece.milestone === undefined).map((piece) => ({ ...piece, id: `${p}${piece.id}`, art: renameArt(piece.art, piece.id, p) })),
     // Ein Dekostück am ersten Halt, damit auch im Bus eines auf seinen Platz wartet.
     { ...deco, id: `${p}${deco.id}`, fits: busFits(deco.fits), milestone: TRIP_LEG, art: renameArt(deco.art, deco.id, p) },
   ].filter((piece) => piece.fits.length > 0);
 
   const route: Route = {
-    maps: draft.route.maps.map((map) => ({
+    maps: realRoute.maps.map((map) => ({
       ...map,
       id: `${p}${map.id}`,
       art: renameArt(map.art, map.id, p),
@@ -178,7 +180,7 @@ function testTrip(first: Chapter, draft: TripDraft, number: number): Chapter {
   };
 }
 
-// ---------------------------------------------------------------- Kapitel 4: ein winziges Haus nach der Reise
+// ---------------------------------------------------------------- ein winziges Haus nach der Reise (t4-)
 
 function epilogue(first: Chapter, number: number): Chapter {
   const p = EPILOGUE_PREFIX;

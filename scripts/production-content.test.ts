@@ -1,6 +1,6 @@
 // Wächter: Das Testkapitel (scripts/test-chapter.ts → generated-next/) gelangt nie in App oder Worker, die
 // veröffentlicht werden. Die bauen aus generated/, und das enthält genau die Kapitel aus content/.
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, it } from 'vitest';
 import { TEST_PREFIXES } from './test-chapter.ts';
@@ -23,18 +23,37 @@ it('generated/ enthält genau die Kapitel aus content/ und nichts aus dem Testka
   }
 });
 
-it('nichts aus drafts/ (Kapitel 2, solange es nicht fertig ist) steht in generated/', () => {
-  const ids = files('drafts')
-    .filter((path) => path.endsWith('.json') && !/(draft|route|vi-terms).json$/.test(path))
-    .map((path) => (JSON.parse(readFileSync(path, 'utf8')) as { id: string }).id);
-  const terms = (JSON.parse(readFileSync('drafts/vi-terms.json', 'utf8')) as { term: string }[]).map((t) => t.term);
-  expect(ids.length).toBeGreaterThan(10);
-  for (const file of ['generated/content.json', 'generated/content-rules.json']) {
-    const text = readFileSync(file, 'utf8');
-    for (const id of ids) expect(text, `${file}: ${id}`).not.toContain(`"${id}`);
-    for (const term of terms) expect(text, `${file}: ${term}`).not.toContain(term);
-    expect(text, file).not.toContain('"route"');
+it('Kapitel 2 steckt mit Route und Zeichnungen im App-Bündel, der Worker bekommt davon nichts', () => {
+  const app = JSON.parse(readFileSync('generated/content.json', 'utf8')) as { chapters: { number: number; kind: string; route?: { stops: { id: string; postcard: { text?: string } }[] } }[] };
+  const trip = app.chapters.find((c) => c.kind === 'trip');
+  expect(trip?.route?.stops.length, 'die Reise mit ihren Halten').toBeGreaterThan(0);
+
+  const rulesText = readFileSync('generated/content-rules.json', 'utf8');
+  const rules = JSON.parse(rulesText) as { chapters: Record<string, unknown>[] };
+  expect(rules.chapters.length).toBe(app.chapters.length);
+  // Keine Route, keine Szenen, kein Dach und keine Zeichnungen – nur, was die Spielregeln brauchen.
+  for (const chapter of rules.chapters) {
+    for (const key of ['route', 'story', 'roof']) expect(chapter, key).not.toHaveProperty(key);
   }
+  expect(rulesText).not.toMatch(/"(art|front|ferryArt|postcard|viewBox)"/);
+  expect(rulesText).not.toContain('<svg');
+  // Die Halte (ids) und die Texte ihrer Postkarten gehören nicht in das Worker-Bündel.
+  for (const stop of trip?.route?.stops ?? []) {
+    expect(rulesText, `Halt ${stop.id}`).not.toContain(`"${stop.id}"`);
+    const texts = Object.values(stop.postcard).filter((value): value is string => typeof value === 'string' && value.length > 8);
+    for (const text of texts) expect(rulesText, `Postkarte von ${stop.id}`).not.toContain(JSON.stringify(text).slice(1, -1));
+  }
+});
+
+it('kein Bau- und kein Testschritt liest drafts/, und der Ordner enthält kein Kapitel mehr', () => {
+  expect(existsSync('drafts') ? readdirSync('drafts').filter((name) => /^chapter-/.test(name)) : []).toEqual([]);
+  // Diese Datei sucht nach dem Ordner, content-pipeline.test.ts legt einen kaputten an, um zu zeigen, dass ihn niemand liest.
+  const naming = ['production-content.test.ts', 'content-pipeline.test.ts'].map((name) => join('scripts', name));
+  const steps = [...['scripts', 'shared', 'src', 'worker/src', 'worker/test', 'e2e'].flatMap(files), 'vite.config.ts', 'playwright.config.ts', 'package.json'].filter(
+    (path) => /\.(ts|svelte|json)$/.test(path) && !naming.includes(path),
+  );
+  expect(steps.length).toBeGreaterThan(100);
+  for (const path of steps) expect(readFileSync(path, 'utf8'), path).not.toMatch(/drafts/);
 });
 
 it('nichts, was veröffentlicht wird, importiert das Testkapitel oder generated-next/', () => {
