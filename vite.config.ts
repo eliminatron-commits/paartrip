@@ -57,6 +57,33 @@ function testContent(): Plugin {
   };
 }
 
+/**
+ * NUR FÜR DEN E2E-TEST DER ALTEN APP (PAARTRIP_CONTENT=old, gesetzt von e2e/build-versions.ts): Die App liest dasselbe
+ * Bündel aus generated/, aber ohne sein letztes Kapitel – so, wie die App auf den iPhones ist, bevor jemand auf "Update"
+ * tippt, während der Worker das neue Kapitel schon liefert. Das Kapitel wird erst beim Bauen herausgenommen; es entsteht
+ * keine Datei. Der Verweis steht nur hier; ohne die Umgebungsvariable gibt es dieses Plugin nicht.
+ */
+function oldContent(): Plugin {
+  const files = new Map(['content.json', 'content-rules.json'].map((file) => [resolve('generated', file), file]));
+  // Die Kennung endet bewusst nicht auf .json, sonst läse das JSON-Plugin den Inhalt noch einmal als JSON.
+  const prefix = '\0paartrip-old-content:';
+  return {
+    name: 'paartrip-old-content',
+    enforce: 'pre',
+    async resolveId(source, importer, options) {
+      if (!importer || !/generated\/content(-rules)?\.json$/.test(source)) return null;
+      const resolved = await this.resolve(source, importer, { ...options, skipSelf: true });
+      const file = resolved && files.get(resolve(resolved.id));
+      return file ? prefix + file.replace(/\.json$/, '') : null;
+    },
+    load(id) {
+      if (!id.startsWith(prefix)) return null;
+      const bundle = JSON.parse(readFileSync(resolve('generated', `${id.slice(prefix.length)}.json`), 'utf8')) as { chapters: unknown[] };
+      return `export default ${JSON.stringify({ ...bundle, chapters: bundle.chapters.slice(0, -1) })};`;
+    },
+  };
+}
+
 export default defineConfig(({ command, mode }) => {
   const env = loadEnv(mode, process.cwd(), 'VITE_');
   // Ohne Adresse des Workers wäre ein veröffentlichter Build nutzlos – lieber gar nicht bauen.
@@ -65,8 +92,11 @@ export default defineConfig(({ command, mode }) => {
   }
   // Ein Build mit Testkapitel darf nie veröffentlicht werden: Er spricht nur mit einem Worker auf diesem Rechner.
   const nextContent = process.env.PAARTRIP_CONTENT === 'next';
-  if (nextContent && !/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\/?$/.test(env.VITE_API_URL ?? '')) {
-    throw new Error('PAARTRIP_CONTENT=next (Testkapitel) braucht VITE_API_URL auf localhost – so ein Build gehört nie auf einen Server.');
+  const oldBundle = process.env.PAARTRIP_CONTENT === 'old';
+  for (const [active, name, what] of [[nextContent, 'next', 'Testkapitel'], [oldBundle, 'old', 'Bündel ohne letztes Kapitel']] as const) {
+    if (active && !/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\/?$/.test(env.VITE_API_URL ?? '')) {
+      throw new Error(`PAARTRIP_CONTENT=${name} (${what}) braucht VITE_API_URL auf localhost – so ein Build gehört nie auf einen Server.`);
+    }
   }
   return {
     base: BASE,
@@ -78,6 +108,7 @@ export default defineConfig(({ command, mode }) => {
     },
     plugins: [
       ...(nextContent ? [testContent()] : []),
+      ...(oldBundle ? [oldContent()] : []),
       svelte(),
       startupImages(),
       // In Vitest wird kein Service Worker gebaut.

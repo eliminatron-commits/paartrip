@@ -7,7 +7,8 @@
   import type { HouseView } from '../../../shared/model.ts';
   import { namesOf } from '../../lib/house.ts';
   import { session, updateSettings } from '../../lib/session.svelte.ts';
-  import { arrivedCount, journalPage, legsOf, postcardKey, type TripRecord } from '../../lib/trip.ts';
+  import { holdDots } from '../../lib/tasks.ts';
+  import { arrivedCount, journalPage, legsOf, nameInText, postcardKey, type TripRecord } from '../../lib/trip.ts';
   import { ui } from '../../lib/ui.svelte.ts';
   import Photo from '../today/Photo.svelte';
   import { spanLabel } from './dates.ts';
@@ -67,11 +68,11 @@
   {#if leg && page}
     <article class="book" data-testid="journal" data-stop={leg.stop.id} aria-label="Travel journal: {leg.stop.name}">
       <div class="spread">
-        <section class="leaf left" aria-label="Postcard from {leg.stop.name}">
+        <section class="leaf left" aria-label="Postcard from {nameInText(leg.stop)}">
           <Postcard stop={leg.stop} to="{names.a} & {names.b}" arrivedAt={page.days?.from ?? null} />
         </section>
 
-        <section class="leaf right" aria-label="Memories from {leg.stop.name}">
+        <section class="leaf right" aria-label="Memories from {nameInText(leg.stop)}">
           <span class="stitches" aria-hidden="true"></span>
 
           {#each page.items as item, i (item.n)}
@@ -107,7 +108,7 @@
             {:else}
               <div class="item ask" data-testid="journal-item" data-kind="question" data-n={item.n}>
                 {#if i === firstQuestion}<p class="eyebrow">We asked each other</p>{/if}
-                <h3>{item.memory.question}</h3>
+                <h3>{holdDots(item.memory.question)}</h3>
                 <dl>
                   {#each [view.you, view.you === 'a' ? 'b' : 'a'] as const as slot (slot)}
                     <div>
@@ -136,7 +137,7 @@
               <p>{page.scene.text}</p>
             </section>
           {:else}
-            <p class="pending" data-testid="journal-pending">This page is finished when you leave {leg.stop.name}.</p>
+            <p class="pending" data-testid="journal-pending">This page is finished when you leave {nameInText(leg.stop)}.</p>
           {/if}
         </section>
       </div>

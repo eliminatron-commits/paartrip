@@ -11,7 +11,7 @@ import { advance, applyAction, createHouse, joinHouse, type RuleContext } from '
 import { nextDay } from '../../shared/time.ts';
 import { deriveView } from '../../shared/view.ts';
 import { namesOf } from './house.ts';
-import { arrival, arrivedCount, currentLeg, ferrySide, journalPage, legEndingAt, legsOf, placeNoun, position, postcardKey, stopStates, type TripRecord } from './trip.ts';
+import { arrival, arrivedCount, currentLeg, ferrySide, journalPage, legEndingAt, legsOf, nameInText, partingLine, placeNoun, position, postcardKey, stopStates, type TripRecord } from './trip.ts';
 
 const next = generatedNext as unknown as Content;
 // Die Test-Reise erkennt man an ihrem Präfix: Vor ihr steht die echte Reise (Kapitel 2) mit 60 Aufgaben.
@@ -209,6 +209,13 @@ describe('Postkarten', () => {
 
 describe('Wörter und Szenen', () => {
   it('die Oberfläche spricht im Bus vom Bus, im Haus vom Haus', () => {
+    // Über der Szene am Ende eines Halts steht ein Abschied; am letzten ist das Paar am Ziel.
+    const legs = legsOf(trip);
+    for (const leg of legs.slice(0, -1)) expect(partingLine(trip, leg)).toBe(`Farewell, ${leg.stop.name}`);
+    expect(partingLine(trip, legs.at(-1)!)).toBe(`Journey's end: ${legs.at(-1)!.stop.name}`);
+    // Mitten im Satz heißt mancher Halt anders ("from the Alps"), die übrigen wie auf der Karte.
+    expect(nameInText({ name: 'Alps', nameInText: 'the Alps' })).toBe('the Alps');
+    expect(nameInText({ name: 'Kyoto' })).toBe('Kyoto');
     expect(placeNoun(trip)).toBe('bus');
     expect(placeNoun(house)).toBe('house');
   });

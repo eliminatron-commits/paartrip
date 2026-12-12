@@ -4,6 +4,7 @@
   // (sonst gäbe es doppelte ids). Der Text kommt aus den Inhalten, geschrieben an beide.
   import type { Stop } from '../../../shared/content-schema.ts';
   import type { IsoTime } from '../../../shared/model.ts';
+  import { nameInText } from '../../lib/trip.ts';
   import { dayParts } from './dates.ts';
 
   let { stop, to, arrivedAt }: { stop: Stop; to: string; arrivedAt: IsoTime | null } = $props();
@@ -24,7 +25,7 @@
   <div class="back">
     <div class="head">
       <div class="title">
-        <h3>Greetings from {stop.name}</h3>
+        <h3>Greetings from <span class="place">{nameInText(stop)}</span></h3>
         {#if stop.nameVi}<p class="vi" lang="vi">{stop.nameVi}</p>{/if}
         <p class="region">{stop.region}</p>
       </div>
@@ -141,6 +142,11 @@
   h3 {
     font-size: 1.35rem;
     overflow-wrap: anywhere;
+  }
+
+  /* "Đà Nẵng" bleibt beisammen, umbrochen wird davor. */
+  .place {
+    white-space: nowrap;
   }
 
   .region {

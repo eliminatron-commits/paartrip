@@ -2,7 +2,7 @@
   // Eine aufgedeckte Kennst-du-mich-Frage: beide Antworten, beide Tipps, die Herzen. Bei frei getippten
   // Antworten entscheidet, wer geantwortet hat, ob der Tipp des anderen zählt – das geschieht hier.
   import { dispatch } from '../../lib/session.svelte.ts';
-  import type { Reveal } from '../../lib/tasks.ts';
+  import { holdDots, type Reveal } from '../../lib/tasks.ts';
 
   let { reveal, partner }: { reveal: Reveal; partner: string } = $props();
 
@@ -26,7 +26,7 @@
 
 <section class="panel" aria-label="Answers to: {reveal.question}" data-testid="reveal" data-task={reveal.taskId}>
   <p class="eyebrow">Unveiled</p>
-  <h2>{reveal.question}</h2>
+  <h2>{holdDots(reveal.question)}</h2>
 
   <dl>
     <div data-testid="reveal-theirs">

@@ -8,6 +8,7 @@ Die App selbst ist auf Englisch.
 
 1. Öffne in **Safari** die Adresse `https://eliminatron-commits.github.io/paartrip/`. Andere Browser gehen nicht.
 2. Tippe unten auf **Teilen** (das Quadrat mit dem Pfeil nach oben).
+   - Siehst du das Symbol nicht, tippe erst auf die drei Punkte neben der Adresse und dann auf **Teilen**.
 3. Wähle **Zum Home-Bildschirm** und dann **Hinzufügen**.
 4. Öffne die App ab jetzt immer über das Symbol **PaarTrip** auf dem Home-Bildschirm, nicht über Safari.
    - Nur so funktionieren Mitteilungen.
@@ -43,10 +44,12 @@ Ihr bekommt dann eine Nachricht, wenn ihr an der Reihe seid oder ein Geschenk au
 
 - **Today:** die Aufgabe des Tages. Es gibt drei Arten:
   - **Rätsel:** Jeder sieht nur seine Hälfte. Ihr löst es, indem ihr miteinander redet.
-  - **Kennst du mich?** Beide antworten. Die Antworten werden erst aufgedeckt, wenn beide abgegeben haben.
+  - **Kennst du mich?** Jeder antwortet für sich und tippt, was der andere sagt. Aufgedeckt wird erst, wenn beide abgegeben haben.
+    - Ein richtiger Tipp bringt ein Herz.
+    - Bei selbst geschriebenen Antworten entscheidest du nach dem Aufdecken, ob der Tipp des anderen auf deine Antwort zählt.
   - **Echtes Leben:** eine kleine Sache außerhalb der App, zum Beispiel eine Sprachnachricht, ein altes Foto oder ein Lied. Einer macht sie für den anderen, manchmal macht ihr sie beide.
-    - Wer etwas bekommen hat, tippt auf **It arrived**.
-    - Wer es gemacht hat, sieht keinen Knopf. Die Aufgabe zählt, sobald der andere bestätigt.
+    - Macht sie einer für den anderen, tippt der Beschenkte auf **It arrived**. Wer sie gemacht hat, sieht keinen Knopf.
+    - Macht ihr sie beide, tippt jeder auf **We did it**, wenn sie erledigt ist.
 - **Home:** euer Haus. Nach jeder Aufgabe wählt einer von euch ein Stück, der andere stellt es auf einen leuchtenden Platz. Stücke lassen sich später antippen und umstellen.
 - **Gifts:** Hier stehen die Gutscheine. Ihr könnt auch selbst einen geheimen Gutschein hinterlegen.
   - Er öffnet sich an einem der nächsten Meilensteine. Die App zeigt, nach wie vielen Aufgaben.
@@ -81,11 +84,64 @@ Ihr bekommt dann eine Nachricht, wenn ihr an der Reihe seid oder ein Geschenk au
 
 ## 7. Wenn etwas hakt
 
-- **„This phone isn't linked to the house anymore.“** Das Haus gibt es auf dem Server nicht mehr, zum Beispiel nach einem Neustart des Spiels.
-  1. Auf **Start over** tippen, dann auf **Yes, start over**.
-  2. Danach wie in Abschnitt 2 neu anlegen bzw. einziehen.
+- **„This phone isn't linked to the house anymore.“** Dafür gibt es zwei Gründe:
+  - **Dein Platz wurde mit einem Code auf ein anderes iPhone geholt** (Abschnitt 6). Euer Haus gibt es weiter, spiele einfach dort. Soll dieses iPhone wieder dazugehören:
+    1. Auf **Start over** tippen, dann auf **Yes, start over**.
+    2. Mit einem neuen Code des anderen wieder einziehen, wie in Abschnitt 6 beschrieben. Lege **kein** neues Haus an.
+  - **Das Spiel wurde ganz neu gestartet.** Dann gibt es das alte Haus nicht mehr.
+    1. Auf **Start over** tippen, dann auf **Yes, start over**.
+    2. Danach wie in Abschnitt 2 neu anlegen bzw. einziehen.
 - **Keine Mitteilungen:**
   1. Prüfe, ob die App vom Home-Bildschirm aus geöffnet wurde.
   2. Schalte in Settings die Mitteilungen aus und wieder ein.
   3. Prüfe in den iPhone-Einstellungen unter **Mitteilungen → PaarTrip**, ob sie erlaubt sind.
 - **Kein Ton oder keine Musik:** Prüfe, ob in Settings → **Sound** bzw. **Music** eingeschaltet ist. Prüfe auch den Stummschalter und die Lautstärke des iPhones.
+
+---
+
+## 8. Wenn die 30. Aufgabe geschafft ist
+
+**Achtung, Überraschung:** Bitte erst weiterlesen, wenn euer Haus fertig ist. Ab hier steht, wie es danach weitergeht.
+
+&nbsp;
+
+&nbsp;
+
+&nbsp;
+
+### Die Reise beginnt
+
+Am Tag nach der 30. Aufgabe geht es weiter: Ihr fahrt mit dem Campingbus los, der erste Halt ist Hamburg. Es sind 12 Halte mit je fünf Aufgaben, wie bisher höchstens eine pro Tag. Wohin es geht, zeigt die Karte nach und nach.
+
+Dafür muss im Haus alles erledigt sein:
+- Jedes Stück steht an seinem Platz.
+- Beide haben die letzte Szene angesehen und das Geschenk geöffnet.
+
+Steht auf dem Bildschirm **This house is further along than this version of the app**, fehlt auf diesem iPhone nur die neue Version. Tippe unten auf **Update**. Ist dort nichts zu sehen, tippe erst in Settings auf **Check for updates**, dann erscheint unten **Update**.
+
+### Was sich auf Home ändert
+
+- **Karte:** Oben seht ihr, wo ihr seid und wohin es als Nächstes geht. Spätere Halte sind nur Punkte, ihre Namen bleiben eine Überraschung.
+- **Bus:** Darunter steht euer Bus. Er ist breiter als der Bildschirm: Wischt ihn zur Seite oder tippt auf **‹** und **›**.
+- **Einrichten:** Der Bus ist am Anfang leer. Ein neues Stück gibt es nach jeder dritten Aufgabe, gewählt und aufgestellt wird wie im Haus.
+- **Postkarte:** An jedem neuen Halt wartet eine (**A postcard from …**).
+- **Travel journal:** euer Reisetagebuch. Zu jedem Halt gibt es eine Seite mit Postkarte, euren Fotos und Notizen, euren Antworten und der Geschichte des Halts.
+- **Euer altes Haus:** Oben auf Home steht es als **Our old home**. Ihr könnt es jederzeit besuchen, aber nichts mehr umstellen.
+
+Am Ende jedes Halts gibt es wieder ein Geschenk. Auch eigene Gutscheine könnt ihr weiter unter **Gifts** hinterlegen, und noch nicht eingelöste aus dem Haus bleiben gültig.
+
+### Neue Aufgaben
+
+Rätsel gibt es auf der Reise keine mehr. Dafür kommen dazu:
+
+- **Foto (A photo) und Notiz (A note):** Mal schickt einer etwas, mal beide.
+  - Beim Foto auf **Choose a photo** tippen und ein Bild auswählen oder aufnehmen. Eine Zeile dazu ist freiwillig.
+  - Mit **Send** abschicken. Danach lässt sich nichts mehr ändern.
+  - Schicken beide etwas, seht ihr den Beitrag des anderen erst, wenn beide fertig sind.
+  - Die Fotos sieht niemand außer euch beiden.
+- **Neue Fragen,** beantwortet wird wie bisher: erst für dich, dann dein Tipp für den anderen.
+  - **This or that?** Zwei Möglichkeiten, eine wählen.
+  - **Which of us?** Du, der andere oder beide.
+  - **On a scale:** eine Zahl von 1 bis 10. Dein Tipp zählt auch, wenn er um eins danebenliegt.
+  - **Your ranking:** vier Dinge der Reihe nach antippen, das liebste zuerst. Noch einmal tippen nimmt es zurück. Ein Herz gibt es, wenn Platz 1 stimmt.
+  - **Finish the sentence:** Du beendest den Satz. Danach entscheidest du, ob der Tipp des anderen zählt.

@@ -7,7 +7,7 @@ import { otherSlot } from '../shared/model.ts';
 import type { PuzzleData } from '../shared/puzzles/index.ts';
 import { canSolve, type PuzzleKind } from '../shared/puzzles/kinds.ts';
 import { nextDay } from '../shared/time.ts';
-import { closePhones, giftsFromMe, openTab, openTask, pair, passMilestone, type Phone, recordResponses, returnToApp, setClock, taskCard, wrapGift } from './phones.ts';
+import { closePhones, giftsFromMe, openTab, openTask, pair, passMilestone, type Phone, recordResponses, returnToApp, setClock, syncStatus, taskCard, wrapGift } from './phones.ts';
 import type { PuzzleDriver } from './puzzle-drivers/driver.ts';
 import { DRIVERS } from './puzzle-drivers/index.ts';
 
@@ -209,14 +209,14 @@ test('Aufgabe im echten Leben für beide: Beide bestätigen', async ({ browser }
   const { a, b } = await pair(browser);
   await openTask([a, b], forBoth.id);
 
-  await a.page.getByRole('button', { name: 'It arrived' }).click();
+  await a.page.getByRole('button', { name: 'We did it' }).click();
   await expect(a.page.getByTestId('task-waiting')).toContainText('Bao');
   await expect(a.page.getByTestId('task-done')).toHaveCount(0);
 
   await returnToApp(b.page);
   await expect(b.page.getByTestId('partner-confirmed')).toContainText('Ada');
   await expect(progress(b.page)).toHaveText(new RegExp(`^${done(forBoth.id)} of `));
-  await b.page.getByRole('button', { name: 'It arrived' }).click();
+  await b.page.getByRole('button', { name: 'We did it' }).click();
 
   await expect(b.page.getByTestId('task-done')).toBeVisible();
   await returnToApp(a.page);
@@ -297,4 +297,38 @@ test('offline: Ein Schritt wartet auf dem Gerät und kommt nach – der andere h
   await seeReveal(a.page);
   await returnToApp(b.page);
   await seeReveal(b.page);
+});
+
+test('eine neue Aufgabe steht im Bild, auch wenn Today vorher weit unten stand; ein Tippen auf den offenen Reiter führt nach oben', async ({ browser }) => {
+  const { a, b } = await pair(browser);
+  const { page } = a;
+  const main = page.locator('main');
+  const scrolled = () => main.evaluate((element) => element.scrollTop);
+  const toEnd = async (): Promise<void> => {
+    await main.evaluate((element) => element.scrollTo(0, element.scrollHeight));
+    expect(await scrolled(), 'Today ist länger als der Bildschirm').toBeGreaterThan(0);
+  };
+  const [first, second] = [chapter.taskOrder[0]!, chapter.taskOrder[1]!];
+  await openTask([a, b], first);
+  await openTab(page, 'Today');
+  // Ein kleiner Bildschirm, damit auch eine kurze Aufgabe nicht ganz hineinpasst.
+  await page.setViewportSize({ width: 375, height: 480 });
+
+  // Nach unten gerollt und noch einmal auf den Reiter getippt: wieder oben.
+  await toEnd();
+  await openTab(page, 'Today');
+  expect(await scrolled()).toBe(0);
+
+  // Ein Abgleich ohne neue Aufgabe lässt den Bildschirm in Ruhe.
+  await toEnd();
+  const before = await scrolled();
+  await returnToApp(page);
+  await expect(syncStatus(page)).toHaveText('Up to date.');
+  expect(await scrolled()).toBe(before);
+
+  // Abends weit unten verlassen, am Morgen zurück: Die neue Aufgabe ist da und steht im Bild.
+  await openTask([b], second);
+  await returnToApp(page);
+  await expect(taskCard(page)).toHaveAttribute('data-task', second);
+  await expect(page.locator('#task-title')).toBeInViewport();
 });

@@ -217,6 +217,10 @@ button.plain {
  * darüber; dahinter glüht das Abendrot.
  */
 .dusk {
+  /* Links steht Text: Ein Stern mitten in "Today" sähe aus wie ein Punkt. Also nur die Sterne oben und rechts. */
+  --stars:
+    radial-gradient(1.4px 1.4px at 46% 12%, var(--cream) 50%, transparent 52%), radial-gradient(1.2px 1.2px at 63% 40%, var(--cream-deep) 50%, transparent 52%),
+    radial-gradient(1.6px 1.6px at 78% 18%, var(--cream) 50%, transparent 52%), radial-gradient(1.2px 1.2px at 92% 58%, var(--cream-deep) 50%, transparent 52%);
   display: flex;
   flex-direction: column;
   gap: 2px;

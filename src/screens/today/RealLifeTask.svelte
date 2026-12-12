@@ -26,7 +26,7 @@
   <p class="what">{spec.text}</p>
 
   {#if spec.doer === 'both'}
-    <p class="note">This one is for both of you. Each of you confirms here once the other's part has arrived.</p>
+    <p class="note">This one is for both of you. Each of you confirms here once it's done.</p>
   {:else if spec.doer === you}
     <p class="note">This one is yours to do. It counts once {partner} confirms that it arrived.</p>
   {:else}
@@ -44,7 +44,8 @@
       <p class="note" data-testid="task-sent">Saved on this phone. It's on its way.</p>
     {:else}
       <div class="row">
-        <button type="button" onclick={confirm}>It arrived</button>
+        <!-- Gemeinsames kommt nicht an, es ist getan. -->
+        <button type="button" onclick={confirm}>{spec.doer === 'both' ? 'We did it' : 'It arrived'}</button>
       </div>
     {/if}
   {/if}

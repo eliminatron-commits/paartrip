@@ -270,6 +270,8 @@ export const stopFileSchema = z.strictObject({
   /** Name auf Karte, Postkarte und im Tagebuch ("Kyoto"). */
   name: text,
   nameVi: text.optional(),
+  /** Der Name mitten im Satz, wenn er dort anders lautet: "A postcard from the Alps". Ohne ihn gilt `name`. */
+  nameInText: text.optional(),
   /** Land oder Gegend ("Japan", "Lake Garda & Tuscany"). */
   region: text,
   /** Karte, auf der der Halt liegt, und sein Punkt darin. */
@@ -571,7 +573,7 @@ function checkTrip(
   route.stops.forEach((stop, i) => {
     const where = `${at} Halt "${stop.id}"`;
     if (stop.nameVi) needTerm(stop.nameVi, `${where} nameVi`);
-    needWords([stop.name, stop.region, stop.postcard.text], where);
+    needWords([stop.name, stop.nameInText ?? '', stop.region, stop.postcard.text], where);
     needOwnIds(stop.art, `${stop.id}-`, `Landschaft von Halt "${stop.id}"`);
 
     const box = viewBoxOf(stop.art);

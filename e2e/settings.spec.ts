@@ -94,8 +94,10 @@ test('eingeschaltet erklingt beim Lösen ein Klang, ausgeschaltet nicht', async 
   await closeSettings(page);
   const before = await tones(page);
   await openTask([a, b], errand.id);
-  await page.getByRole('button', { name: 'It arrived' }).click();
-  await expect(page.getByRole('button', { name: 'It arrived' })).toHaveCount(0);
+  // Bei einer Aufgabe für beide heißt der Knopf anders als bei einer, die der andere für einen tut.
+  const confirm = page.getByRole('button', { name: /^(It arrived|We did it)$/ });
+  await confirm.click();
+  await expect(confirm).toHaveCount(0);
   expect(await tones(page)).toBe(before);
 
   // Wieder an: Schon das Einschalten gibt eine Kostprobe.

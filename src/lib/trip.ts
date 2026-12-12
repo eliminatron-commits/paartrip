@@ -141,12 +141,22 @@ export function arrival(view: HouseView, chapter: Chapter, seen: readonly string
   return leg && !seen.includes(postcardKey(view, chapter, leg.stop)) ? leg : null;
 }
 
-/** Der Halt, der an diesem Meilenstein endet (für die Szene: "Farewell, Kyoto"); null bei einem Haus. */
+/** Der Halt, der an diesem Meilenstein endet (für die Szene, siehe `partingLine`); null bei einem Haus. */
 export function legEndingAt(chapter: Chapter, milestone: number): Leg | null {
   return isTrip(chapter) ? (legsOf(chapter).find((leg) => leg.last === milestone) ?? null) : null;
 }
 
 // ---------------------------------------------------------------- Wörter
+
+/** Der Name eines Halts mitten im Satz ("from the Alps"); auf der Karte und als Überschrift steht `name`. */
+export function nameInText(stop: Pick<Stop, 'name' | 'nameInText'>): string {
+  return stop.nameInText ?? stop.name;
+}
+
+/** Die Zeile über der Szene am Ende eines Halts: ein Abschied – nur am letzten nicht, dort ist das Paar am Ziel. */
+export function partingLine(chapter: TripChapter, leg: Leg): string {
+  return leg.index === legsOf(chapter).length - 1 ? `Journey's end: ${leg.stop.name}` : `Farewell, ${leg.stop.name}`;
+}
 
 /** Wie die Oberfläche das nennt, was das Paar einrichtet. */
 export function placeNoun(chapter: Pick<Chapter, 'kind'>): 'house' | 'bus' {

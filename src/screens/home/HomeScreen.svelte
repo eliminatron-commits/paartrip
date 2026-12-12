@@ -10,7 +10,7 @@
   import { type Move, nextMilestone, pastChapters } from '../../lib/house.ts';
   import { peek } from '../../lib/motion.ts';
   import { session } from '../../lib/session.svelte.ts';
-  import { arrival, currentLeg, legsOf } from '../../lib/trip.ts';
+  import { arrival, currentLeg, legsOf, nameInText } from '../../lib/trip.ts';
   import { ui } from '../../lib/ui.svelte.ts';
   import House from './House.svelte';
   import Lanterns from './Lanterns.svelte';
@@ -77,7 +77,7 @@
                   <rect class="stamp" x="43" y="8" width="13" height="16" rx="2" />
                   <path class="lines" d="M10 15h24M10 22h24M10 29h16" />
                 </svg>
-                <span>A postcard from {postcard.stop.name}</span>
+                <span>A postcard from {nameInText(postcard.stop)}</span>
               </button>
             {/if}
             <button type="button" class="quiet outline" data-testid="journal-button" onclick={() => leg && openJournal(leg.index)} disabled={!leg}>Travel journal</button>

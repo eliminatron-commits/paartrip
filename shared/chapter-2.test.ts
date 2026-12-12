@@ -279,7 +279,7 @@ describe('Kapitel 2: Vietnamesische Begriffe', () => {
     for (const piece of chapter.pieces) map.set(`${dir}/pieces/${piece.id}.json`, `${piece.name} ${piece.nameVi ?? ''}`);
     for (const task of chapter.tasks) map.set(`${dir}/tasks/${task.id}.json`, JSON.stringify(task));
     for (const scene of chapter.story) map.set(`${dir}/story/${scene.id}.json`, `${scene.title} ${scene.text}`);
-    for (const stop of chapter.route.stops) map.set(`${dir}/stops/${stop.id}.json`, `${stop.name} ${stop.nameVi ?? ''} ${stop.region} ${stop.postcard.text}`);
+    for (const stop of chapter.route.stops) map.set(`${dir}/stops/${stop.id}.json`, `${stop.name} ${stop.nameInText ?? ''} ${stop.nameVi ?? ''} ${stop.region} ${stop.postcard.text}`);
     for (const m of chapter.route.maps) map.set(`${dir}/maps/${m.id}.json`, m.name);
     for (const room of chapter.rooms) map.set(`${dir}/rooms/${room.id}.json`, room.name);
     map.set(`${dir}/coupons.json`, chapter.coupons.map((c) => c.text).join(' '));

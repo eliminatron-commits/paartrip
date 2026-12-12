@@ -22,6 +22,7 @@ import {
   tripChapter,
   tripStartDay,
 } from './phones.ts';
+import { nameInText } from '../src/lib/trip.ts';
 import { checkScreen } from './screen-checks.ts';
 import { testChapters } from './test-chapters.ts';
 
@@ -302,7 +303,7 @@ test('Ankunft an einem Halt: die Karte rückt weiter, die Landschaft hinter dem 
   await expect(stop(a.page, stops[3]!.id)).toHaveText('');
   await expect(a.page.getByTestId('progress')).toContainText(`Stop 2 of ${stops.length}`);
   await expect(a.page.getByTestId('progress')).toContainText(second.name);
-  await expect(a.page.getByTestId('postcard-hint')).toHaveText(`A postcard from ${second.name}`);
+  await expect(a.page.getByTestId('postcard-hint')).toHaveText(`A postcard from ${nameInText(second)}`);
   // Besuchte Halte tragen ihren Namen und sind Knöpfe, auch der erste, an dem sie nicht mehr sind.
   await expect(map(a.page).getByRole('button')).toHaveCount(2);
   await expect(stop(a.page, first.id)).toHaveText(first.name);

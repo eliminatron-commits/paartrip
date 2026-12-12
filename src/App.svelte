@@ -65,13 +65,21 @@
     setMusicScreen(ui.settings ? 'settings' : view ? ui.tab : 'welcome');
   });
 
-  // Ein neuer Bildschirm beginnt oben.
+  /**
+   * Die Aufgabe auf Today, wenn Today gerade zu sehen ist (nicht hinter den Einstellungen). Als Wert: Der Effekt unten läuft nur, wenn eine neue erscheint, nicht bei jedem Abgleich.
+   * Wer die App abends weit unten auf Today verlässt, sähe die neue Aufgabe morgens sonst nicht – sie steht ganz oben.
+   */
+  const shownTask = $derived(ui.tab === 'today' && !ui.settings ? (view?.task?.taskId ?? null) : null);
+
+  // Ein neuer Bildschirm beginnt oben, ebenso eine neue Aufgabe und der Reiter, auf den man noch einmal tippt.
   let main = $state<HTMLElement | null>(null);
   $effect(() => {
     void ui.tab;
     void ui.settings;
     void ui.pastChapter;
     void ui.journal;
+    void ui.visits;
+    void shownTask;
     main?.scrollTo(0, 0);
   });
 </script>

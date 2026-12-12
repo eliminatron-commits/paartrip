@@ -19,6 +19,42 @@ Wiedereinstieg: diese Datei, `tests.json`, `git log`. Regeln und Architektur: `C
 - **Phase 9 – Notizen und Fotos | Opus 5.5 (hoch):** abgeschlossen am 2026-12-07, P9-01 bis P9-10 erfüllt. Live seit Commit `ca9d0d2`.
 - **Phase 10 – Reise-Oberfläche | Opus 5.5 (hoch):** abgeschlossen am 2026-12-10, P10-01 bis P10-13 erfüllt (Karte und Tagebuchseite am 2026-12-10 vom Nutzer freigegeben, Bus und Landschaften schon vorher). Live seit Commit `159ae93` (mit Zustimmung des Nutzers am 2026-12-10 hochgeladen). Kapitel 1 ändert sich dadurch nicht, die Reise bleibt in `drafts/`.
 - **Phase 11 – Inhalte Kapitel 2:** abgeschlossen am 2026-12-12, P11-01 bis P11-13 erfüllt (Gutscheintexte und Bus im Endstand am 2026-12-12 vom Nutzer freigegeben), nur lokal committet (`3fc5882`). **Nicht hochgeladen:** Sobald dieser Commit auf `main` liegt, veröffentlicht jeder Push Kapitel 2 auf beiden iPhones, auch eine kleine Korrektur. Hochladen gehört zu Phase 12 und braucht die Zustimmung des Nutzers.
+- **Phase 12 – Abnahme Kapitel 2 | Opus 5.5 (mittel):** geprüft am 2026-12-12, P12-01 bis P12-04, P12-06 und P12-07 erfüllt, lokal committet. Offen sind das Hochladen mit Zustimmung des Nutzers (P12-08) und danach der Blick auf beide iPhones (P12-05). Einzelheiten im Abschnitt „Phase 12“.
+
+## Phase 12 – Abnahme Kapitel 2: geprüft am 2026-12-12, noch nicht hochgeladen
+
+**Stand des echten Hauses:** nur lesend abgefragt, ohne Namen und Texte, und nur lokal nachgestellt. Zahlen daraus stehen bewusst nicht hier, denn das Repo ist öffentlich. Die Reise beginnt am Tag nach der 30. Aufgabe; wird später hochgeladen, beim ersten Abgleich danach.
+
+**Durchlauf (P12-01):** `npm run test:playthrough` spielt Kapitel 2 ganz über die Oberfläche auf zwei nachgestellten iPhones, Tag für Tag, rund 20 Minuten.
+- Alle 60 Aufgaben, 20 Bauzüge, 7 Dekostücke, 12 Szenen, 27 Stücke im Bus: grün am endgültigen Stand. Keine Meldung in der Konsole, keine hängende Aktion, kein verborgener Gutscheintext in einer Antwort des Servers.
+- Zweite Variante mit `PLAYTHROUGH_SECRETS=1`, ebenfalls grün am endgültigen Stand: Beide hinterlegen unterwegs einen geheimen Gutschein. Dann stehen 25 Stücke, denn ein geheimer Gutschein nimmt dem Dekostück seines Meilensteins den Platz.
+
+**Übergang vom Altstand (P12-02):**
+- `worker/test/old-house.test.ts`: ein Haus aus der Zeit vor Phase 7 liegt unverändert in D1 und spielt über die echte Schnittstelle bis in die Reise. Nichts geht verloren, ein Gutschein aus Kapitel 1 lässt sich unterwegs einlösen.
+- Einmalig, nur lokal: der nachgestellte Stand des echten Hauses (Struktur ohne Namen und Texte). Die Reise beginnt am Tag nach der 30. Aufgabe, alles bleibt erhalten. Jede mögliche Wahl in den letzten beiden Bauzügen wurde durchprobiert, keiner geht leer aus.
+
+**Ältere App (P12-03):**
+- `e2e/old-app.spec.ts` mit einem Build ohne das letzte Kapitel.
+- Einmalig mit dem Build aus `159ae93`, der Version auf den iPhones: Kapitel 1 läuft gegen den neuen Worker weiter, nach dem Wechsel steht ein Hinweis, „Update“ führt ohne neues Koppeln nach Hamburg. Eine liegengebliebene Aktion wird abgelehnt und hält nichts auf.
+
+**Gratis-Tarif (P12-04), lokal gemessen:**
+- Stand am Ende von Kapitel 2: gespielt 91 KB, größtmöglich 184 KB (theoretisch 315 KB); Grenze 2 MB.
+- Antwort auf einen Abgleich: 88 KB, gzip 5 KB.
+- Rechenzeit je Abgleich in Node: Median 0,5 bis 0,8 ms, 95 % unter 1,3 ms; Grenze 10 ms. Nicht gemessen ist die Zeit in der echten Umgebung.
+- Zugriffe: höchstens 10 je Abgleich mit einer Aktion, 7 je Cron-Lauf; Grenze 50. Über 50 käme nur ein Abgleich mit rund 24 wartenden Mitteilungen auf einmal. Offline sammelt sich so viel nicht an, und verloren gingen nur Mitteilungen, denn gespeichert ist dann schon.
+
+**Review durch `pruefer`** (fünf Blickwinkel, Gegenprobe jedes Befunds): 27 Befunde, 25 bestätigt (mehrere doppelt), zwei Geschmackssache. Alle bestätigten sind behoben:
+- **Neue Aufgabe nicht im Bild:** Wer die App weit unten auf Today verließ, sah am nächsten Tag nur alte Antworten. Today beginnt jetzt bei einer neuen Aufgabe oben, ebenso beim Tippen auf den offenen Reiter.
+- **Gemeinsame Aufgaben im echten Leben:** „We did it“ statt „It arrived“, denn dort kommt nichts an. Das gilt auch für Kapitel 1.
+- **Wortlaut der Reise:** „from the Alps“ (`nameInText`), „Journey's end: Đà Nẵng“ statt „Farewell“, „for your bus“, „Something waits in the bus“.
+- **Bild:** Der Lichtkegel unter der Trittstufe hatte harte Kanten und ist weg. Ein Stern im Kopf des Tagebuchs sah aus wie ein Trennpunkt. Ortsname und Auslassungspunkte brechen nicht mehr ungünstig um.
+- **Anleitung:** Bei „This phone isn't linked …“ riet sie, ein neues Haus anzulegen, auch wenn der Platz nur auf ein anderes iPhone umgezogen war. Dazu fehlten Tipp und Herz bei „Kennst du mich?“.
+- **Tests:** schärfer bei verhüllten Gutscheinen, Landschaft je Halt und angenommenen Aktionen der älteren App.
+- **Nachprüfung der Korrekturen** (zwei `pruefer`): fünf kleine Nachträge, alle behoben. Die Anleitung verrät das Reiseziel nicht mehr. Ein Stern stand mitten in der Überschrift „Today“. Das Licht unter der Markise läuft seitlich weich aus. `nameInText` geht durch die Prüfung der vietnamesischen Begriffe. Die Einstellungen springen nicht nach oben, wenn im Hintergrund eine neue Aufgabe kommt.
+
+**Anleitung (P12-06):** Die Reise steht in `ANLEITUNG.md` als Abschnitt 8 am Ende hinter einer Warnung. Der Hinweis zum Teilen-Knopf in Safari stützt sich auf Wissen über iOS 26 und ist nicht am Gerät geprüft.
+
+**Checks am endgültigen Stand:** Typecheck 0 Fehler, Vitest 636/636, Playwright 91/91, beide Durchläufe grün, Produktions-Build ohne Fehler. Die fünf letzten Nachträge hat nach der Nachprüfung niemand mehr unabhängig gelesen, sie sind durch die Tests und die Bilder belegt.
 
 ## Phase 11 – Inhalte Kapitel 2: abgeschlossen am 2026-12-12
 

@@ -7,7 +7,7 @@
   import { type ActiveTaskView, type KnowMeAnswer, otherSlot, type Slot } from '../../../shared/model.ts';
   import { answerText, type Names } from '../../lib/house.ts';
   import { dispatch, session, updateSettings } from '../../lib/session.svelte.ts';
-  import { taskSent } from '../../lib/tasks.ts';
+  import { holdDots, taskSent } from '../../lib/tasks.ts';
 
   let { task, spec, you, names }: { task: ActiveTaskView; spec: KnowMeTask; you: Slot; names: Names } = $props();
 
@@ -172,7 +172,7 @@
 
 <section class="panel" aria-labelledby="task-title" data-testid="task" data-task={spec.id} data-type="knowme" data-answer={either ? 'either' : kind}>
   <p class="eyebrow">{eyebrow}</p>
-  <h2 id="task-title">{spec.question}</h2>
+  <h2 id="task-title">{holdDots(spec.question)}</h2>
 
   {#if progress?.mine}
     <p>

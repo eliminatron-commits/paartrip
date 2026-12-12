@@ -5,6 +5,7 @@
   import type { HouseView } from '../../../shared/model.ts';
   import Sheet from '../../components/Sheet.svelte';
   import { memories, type Memory, namesOf } from '../../lib/house.ts';
+  import { holdDots } from '../../lib/tasks.ts';
 
   let { done, chapter, players }: { done: HouseView['done']; chapter: Chapter; players: HouseView['players'] } = $props();
 
@@ -37,7 +38,7 @@
 {#if open}
   <Sheet title="A memory" onclose={() => (open = null)}>
     <p class="eyebrow">A memory</p>
-    <h3>{open.question}</h3>
+    <h3>{holdDots(open.question)}</h3>
     <dl>
       {#each ['a', 'b'] as const as slot (slot)}
         <div>

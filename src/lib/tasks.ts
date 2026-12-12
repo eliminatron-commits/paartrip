@@ -8,6 +8,11 @@ import { receiversOf } from '../../shared/rules.ts';
 import { isFree, samePlaces } from '../../shared/knowme.ts';
 import { answerText, type Names, namesOf } from './house.ts';
 
+/** Ein Satzanfang ("… It is called …"): Die Auslassungspunkte am Ende bleiben beim letzten Wort, statt allein in einer Zeile zu stehen. */
+export function holdDots(question: string): string {
+  return question.replace(/ …$/, '\u00A0…');
+}
+
 export interface Today {
   task: ActiveTaskView;
   spec: Task;

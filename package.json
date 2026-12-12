@@ -17,7 +17,8 @@
     "preview": "vite preview",
     "typecheck": "npm run content && npm run content:next && svelte-check --tsconfig ./tsconfig.json && tsc -p tsconfig.node.json && tsc -p worker/tsconfig.json",
     "test": "npm run content && npm run content:next && vitest run",
-    "test:e2e": "npm run gen && npm run content:next && node e2e/build-versions.ts && playwright test"
+    "test:e2e": "npm run gen && npm run content:next && node e2e/build-versions.ts && playwright test",
+    "test:playthrough": "npm run gen && node e2e/build-playthrough.ts && playwright test --config playwright.playthrough.config.ts"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261110.1",

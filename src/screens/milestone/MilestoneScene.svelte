@@ -2,12 +2,12 @@
   // Meilenstein: erst die Story-Szene, dann das verhüllte Geschenk. Darin liegen die Gutscheine, die an
   // diesem Meilenstein gewartet haben – oder, wenn keiner dort lag, ein besonderes Dekostück.
   // Liegt über der ganzen App, bis der Spieler weitergeht; dann merkt sich der Server "gesehen".
-  import type { Chapter } from '../../../shared/content-schema.ts';
+  import { type Chapter, isTrip } from '../../../shared/content-schema.ts';
   import { type HouseView, otherSlot, type ReachedMilestone } from '../../../shared/model.ts';
   import PieceArt from '../../components/PieceArt.svelte';
   import { playSound } from '../../lib/audio.ts';
   import { pieceMap, sceneFor, unwrappedAt } from '../../lib/house.ts';
-  import { legEndingAt, placeNoun } from '../../lib/trip.ts';
+  import { legEndingAt, partingLine, placeNoun } from '../../lib/trip.ts';
   import { dispatch } from '../../lib/session.svelte.ts';
   import { go, startPlacing } from '../../lib/ui.svelte.ts';
 
@@ -15,8 +15,9 @@
 
   const partner = $derived(view.players[otherSlot(view.you)]?.name ?? 'your partner');
   const scene = $derived(sceneFor(chapter, milestone.at));
-  // Auf einer Reise endet an jedem Meilenstein ein Halt: Die Szene beginnt mit dem Abschied.
-  const farewell = $derived(legEndingAt(chapter, milestone.at));
+  // Auf einer Reise endet an jedem Meilenstein ein Halt: Die Szene beginnt mit dem Abschied, am letzten mit der Ankunft am Ziel.
+  const leg = $derived(legEndingAt(chapter, milestone.at));
+  const line = $derived(isTrip(chapter) && leg ? partingLine(chapter, leg) : `${milestone.at} tasks together`);
   const unwrapped = $derived(unwrappedAt(view, chapter, milestone.at));
   const forMe = $derived(unwrapped.filter((c) => c.to === view.you));
   const fromMe = $derived(unwrapped.filter((c) => c.from === view.you));
@@ -64,7 +65,7 @@
     </svg>
   </div>
   <div class="content">
-    <p class="eyebrow">{farewell ? `Farewell, ${farewell.stop.name}` : `${milestone.at} tasks together`}</p>
+    <p class="eyebrow">{line}</p>
     <h2 id="scene-title" tabindex="-1" bind:this={heading}>{scene?.title ?? 'A milestone'}</h2>
     {#if scene}
       <p class="story">{scene.text}</p>
@@ -112,7 +113,7 @@
         {#if deco}
           <div class="reveal">
             <span class="deco"><PieceArt art={deco.art} /></span>
-            <p class="eyebrow">A special piece for your home</p>
+            <p class="eyebrow">A special piece for your {isTrip(chapter) ? placeNoun(chapter) : 'home'}</p>
             <p class="promise">
               {deco.name}
               {#if deco.nameVi}<span class="vi" lang="vi">{deco.nameVi}</span>{/if}

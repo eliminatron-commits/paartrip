@@ -14,9 +14,12 @@ export const ui = $state<{
   pastChapter: number | null;
   /** Offene Seite des Reisetagebuchs (seit Phase 10): Kapitel und Index des Halts; null = Tagebuch zu. */
   journal: { chapter: number; stop: number } | null;
-}>({ tab: 'home', settings: false, placing: null, pastChapter: null, journal: null });
+  /** Zählt jedes Tippen auf einen Reiter – auch auf den, der schon offen ist: Der Bildschirm beginnt dann wieder oben. */
+  visits: number;
+}>({ tab: 'home', settings: false, placing: null, pastChapter: null, journal: null, visits: 0 });
 
 export function go(tab: Tab): void {
+  ui.visits += 1;
   ui.tab = tab;
   ui.settings = false;
   // Ein Wechsel (auch zum selben Reiter) führt zurück ins laufende Haus und schließt das Tagebuch.

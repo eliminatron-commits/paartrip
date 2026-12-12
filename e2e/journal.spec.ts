@@ -20,6 +20,7 @@ import {
   tripChapter,
   tripStartDay,
 } from './phones.ts';
+import { nameInText } from '../src/lib/trip.ts';
 import { checkScreen } from './screen-checks.ts';
 import { testChapters } from './test-chapters.ts';
 
@@ -253,7 +254,7 @@ test('Tagebuch: Postkarte, Fotos, Fragen und Szene je Halt – nur Erledigtes, n
   await openJournal(a.page);
   await expect(journal(a.page)).toHaveAttribute('data-stop', ALPS.id);
   await expect(a.page.getByText('Stop 2 of 12')).toBeVisible();
-  await expect(a.page.getByText(`Greetings from ${ALPS.name}`)).toBeVisible();
+  await expect(a.page.getByText(`Greetings from ${nameInText(ALPS)}`)).toBeVisible();
   await expect(items(a.page)).toHaveCount(0);
   // Zurück nach Hamburg und wieder vor – und nirgends weiter als bis hierher.
   await expect(a.page.getByTestId('journal-next')).toHaveCount(0);

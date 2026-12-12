@@ -80,7 +80,7 @@
 
     {#if move}
       <section class="panel" aria-labelledby="build-title">
-        <h2 id="build-title">Something waits at home</h2>
+        <h2 id="build-title">Something waits {noun === 'bus' ? 'in the bus' : 'at home'}</h2>
         <p>{every > 1 ? `Every ${ORDINALS[every]} finished task brings` : 'A finished task brings'} a new piece for the {noun}.</p>
         <div class="row">
           <button type="button" class="quiet" onclick={() => go('home')}>Go to the {noun}</button>
