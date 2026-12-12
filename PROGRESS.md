@@ -18,9 +18,9 @@ Wiedereinstieg: diese Datei, `tests.json`, `git log`. Regeln und Architektur: `C
 - **Phase 8 – Frageformate | Opus 5.5 (hoch):** abgeschlossen am 2026-12-06, P8-01 bis P8-09 erfüllt. Live seit Commit `6943024`.
 - **Phase 9 – Notizen und Fotos | Opus 5.5 (hoch):** abgeschlossen am 2026-12-07, P9-01 bis P9-10 erfüllt. Live seit Commit `ca9d0d2`.
 - **Phase 10 – Reise-Oberfläche | Opus 5.5 (hoch):** abgeschlossen am 2026-12-10, P10-01 bis P10-13 erfüllt (Karte und Tagebuchseite am 2026-12-10 vom Nutzer freigegeben, Bus und Landschaften schon vorher). Live seit Commit `159ae93` (mit Zustimmung des Nutzers am 2026-12-10 hochgeladen). Kapitel 1 ändert sich dadurch nicht, die Reise bleibt in `drafts/`.
-- **Phase 11 – Inhalte Kapitel 2:** gebaut und geprüft am 2026-12-12, nur lokal committet. Erfüllt sind P11-01, -03 bis -06, -08, -09 und -11 bis -13. Offen sind nur Freigaben des Nutzers: die englischen Gutscheintexte (P11-02, P11-07) und der Bus im Endstand (P11-10). **Nicht hochgeladen:** Sobald dieser Commit auf `main` liegt, veröffentlicht jeder Push Kapitel 2 auf beiden iPhones, auch eine kleine Korrektur. Hochladen gehört zu Phase 12 und braucht die Zustimmung des Nutzers.
+- **Phase 11 – Inhalte Kapitel 2:** abgeschlossen am 2026-12-12, P11-01 bis P11-13 erfüllt (Gutscheintexte und Bus im Endstand am 2026-12-12 vom Nutzer freigegeben), nur lokal committet (`3fc5882`). **Nicht hochgeladen:** Sobald dieser Commit auf `main` liegt, veröffentlicht jeder Push Kapitel 2 auf beiden iPhones, auch eine kleine Korrektur. Hochladen gehört zu Phase 12 und braucht die Zustimmung des Nutzers.
 
-## Phase 11 – Inhalte Kapitel 2: gebaut 2026-12-10 bis 2026-12-12, Freigaben offen
+## Phase 11 – Inhalte Kapitel 2: abgeschlossen am 2026-12-12
 
 **Akzeptanzpunkte:** P11-01 bis P11-13 in `tests.json`. Der Entwurf wurde vor dem Eintragen geprüft: ein Workflow mit vier Blickwinkeln (Plan und Regeln, technische Folgen des Umzugs, Prüfbarkeit, Machbarkeit der Zahlen), jeder Befund von einem Skeptiker gegengeprüft. 28 Befunde wurden bestätigt und eingearbeitet. Die wichtigsten:
 - Der Bus hatte damals 26 Plätze für 20 Bauzüge, also höchstens 6 Dekostücke (später auf 27 erweitert, siehe unten).
@@ -42,7 +42,7 @@ Wiedereinstieg: diese Datei, `tests.json`, `git log`. Regeln und Architektur: `C
     - Kyoto: Bonsai
     - Chiang Mai: bemalter Papierschirm
     - Hạ Long: Holz-Dschunke
-  - Feste Gutscheine: **klassische Gutscheine von Alex an sie** (a → b), wie in Kapitel 1. Verteilung (Vorschlag an den Nutzer):
+  - Feste Gutscheine: **klassische Gutscheine von Alex an sie** (a → b), wie in Kapitel 1. Verteilung (vom Nutzer freigegeben):
     - Alpen: Fußmassage
     - Provence: Frühstück ans Bett
     - Seoul: Filmabend, sie wählt den Film
@@ -158,7 +158,7 @@ Wiedereinstieg: diese Datei, `tests.json`, `git log`. Regeln und Architektur: `C
   - Tests geschärft: Sechs absichtlich eingebaute Fehler (Platz auf der Sitzbank, Platz im Gang, Szene nennt ein Geschenk, Vertipper in einer Fundstelle, Bau liest `drafts/`, Test liest `drafts/`) machen jetzt je einen Test rot. Neu ist der Test für den leeren Bus (P11-13). Im Querformat prüft `trip-real.spec.ts` jetzt jeden Raum des Busses, vorher nur den Innenraum. „Kein Hinweis auf Kapitel 2“ gilt am Ende von Kapitel 1 wieder auf Today, Home und Gifts.
 - **Zwei Zeichenfehler aus Phase 10, beim Ansehen der Bilder gefunden (2026-12-12):** Der Lichtschein des Scheinwerfers sowie Licht und Halbdunkel am Boden endeten an der Raumgrenze als eckige Kante, und die weichen Ränder des Wischbereichs begannen oben mit einer waagerechten Kante. Alles läuft jetzt weich aus. Nachgemessen an allen zwölf Halten (Helligkeitssprung an der Raumgrenze, mit und ohne Bus): Übrig ist nur die Spitze des Schattens unter dem Bus.
 - **Abschluss (2026-12-12), alles am endgültigen Stand:** Typecheck 0 Fehler, Vitest 634/634, Produktions-Build ohne Fehler (App-Bündel 1,99 MB, Precache 8,9 MB). Playwright im vollen Lauf 87/88: Der eine rote Test suchte den Knopf „Back“ und traf auch das Stück „Backpacks“ – nur wenn die Rucksäcke zufällig im Bus stehen, deshalb war der Lauf davor 88/88. Die drei Stellen verlangen jetzt den genauen Namen; danach die Specs chapters und journal 5/5 und der betroffene Test achtmal hintereinander grün. Ein Browser-Durchlauf mit 16 Browsern gleichzeitig riss an einem Test die Zeitgrenze, weil nebenher ein Spiel über acht Kerne belegte; mit `npm run test:e2e -- --workers=6` ist er grün.
-- **Meine Setzungen, vom Nutzer noch nicht bestätigt:** Titel „On the Road“ / „Lên đường“; im ersten Bauzug wählt b.
+- **Vom Nutzer freigegeben am 2026-12-12** („Ja, passt so“): die fünf Gutscheintexte samt Verteilung auf die Halte, der Bus im Endstand (App-Bild), der Titel „On the Road“ / „Lên đường“ und dass b im ersten Bauzug wählt. Das Hochladen ist damit nicht freigegeben.
 - **Panne beim Aufräumen (2026-12-12):**
   - Der Startzeit-Vergleich lief in einem temporären Worktree mit Junction auf `node_modules`. Das Entfernen der Junction scheiterte an der Shell-Syntax, danach löschte `git worktree remove` über die Junction das echte `node_modules`.
   - Wiederhergestellt mit `npm ci` aus `package-lock.json`. Vorher mussten zwei eigene `vite preview`-Prozesse beendet werden, die eine Datei sperrten.
