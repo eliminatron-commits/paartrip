@@ -1,4 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
+import { timeLimit } from './e2e/time-limit.ts';
 
 const PORT = 4173;
 const ORIGIN = `http://localhost:${PORT}`;
@@ -29,7 +30,9 @@ export default defineConfig({
   testDir: 'e2e',
   forbidOnly: !!process.env.CI,
   // Zwei Geräte, mehrere Abgleiche: Einzelne Tests brauchen allein bis zu 27 s; unter Last risse die Vorgabe von 30 s.
-  timeout: 60_000,
+  timeout: timeLimit(60_000),
+  // Wie lange eine einzelne Prüfung auf ihr Ergebnis wartet (lokal die Vorgabe von Playwright).
+  expect: { timeout: timeLimit(5000) },
   reporter: 'list',
   use: {
     baseURL: URL,

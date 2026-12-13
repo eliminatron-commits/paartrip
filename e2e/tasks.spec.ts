@@ -8,6 +8,7 @@ import type { PuzzleData } from '../shared/puzzles/index.ts';
 import { canSolve, type PuzzleKind } from '../shared/puzzles/kinds.ts';
 import { nextDay } from '../shared/time.ts';
 import { closePhones, giftsFromMe, openTab, openTask, pair, passMilestone, type Phone, recordResponses, returnToApp, setClock, syncStatus, taskCard, wrapGift } from './phones.ts';
+import { timeLimit } from './time-limit.ts';
 import type { PuzzleDriver } from './puzzle-drivers/driver.ts';
 import { DRIVERS } from './puzzle-drivers/index.ts';
 
@@ -27,7 +28,7 @@ const first = chapter.tasks[0]!;
 
 test.afterEach(closePhones);
 // Zwei Geräte, die erst bis zur gesuchten Aufgabe spielen: Unter Last reicht die übliche halbe Minute nicht.
-test.describe.configure({ timeout: 90_000 });
+test.describe.configure({ timeout: timeLimit(90_000) });
 
 const reveal = (page: Page) => page.getByTestId('reveal');
 const progress = (page: Page) => page.getByTestId('today-progress');

@@ -7,6 +7,7 @@ import { expect, type Page, test } from '@playwright/test';
 import { closePhones, daysLater, finishChapters, openTab, pair, type Phone, refresh, returnToApp, SAFE_AREA, taskCard } from './phones.ts';
 import { checkScreen } from './screen-checks.ts';
 import { testChapters } from './test-chapters.ts';
+import { timeLimit } from './time-limit.ts';
 
 test.afterEach(closePhones);
 
@@ -45,7 +46,7 @@ async function realChaptersDone(
 }
 
 test('das Testkapitel beginnt erst am Tag nach der letzten Aufgabe – am selben Tag bleibt das letzte echte Kapitel stehen', async ({ browser }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(timeLimit(120_000));
   const { a, b } = await realChaptersDone(browser);
 
   // Am selben Tag: Refresh ändert nichts, die nächste Aufgabe kommt morgen.
@@ -75,7 +76,7 @@ test('das Testkapitel beginnt erst am Tag nach der letzten Aufgabe – am selben
 
 test('ein altes Kapitel lässt sich ansehen: dieselben Stücke, nichts zum Umstellen, mit Rückweg – jedes echte Kapitel', async ({ browser }) => {
   // Jedes echte Kapitel wird ganz gespielt (das zweite ist eine Reise mit 60 Aufgaben).
-  test.setTimeout(180_000);
+  test.setTimeout(timeLimit(180_000));
   // Wie viele Stücke am Ende eines Kapitels stehen: Das alte Kapitel muss danach dasselbe zeigen.
   const standing: number[] = [];
   const { a, b } = await realChaptersDone(browser, { safeArea: SAFE_AREA }, async (index, phone) => {
@@ -120,7 +121,7 @@ test('ein altes Kapitel lässt sich ansehen: dieselben Stücke, nichts zum Umste
 });
 
 test('ein fester Gutschein aus dem ersten Kapitel lässt sich nach dem Wechsel noch einlösen', async ({ browser }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(timeLimit(120_000));
   const { a, b } = await realChaptersDone(browser);
   await daysLater([a, b], real.length);
   for (const { page } of [a, b]) await refresh(page);

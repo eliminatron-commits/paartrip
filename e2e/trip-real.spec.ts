@@ -22,6 +22,7 @@ import {
   testRoute,
 } from './phones.ts';
 import { checkScreen } from './screen-checks.ts';
+import { timeLimit } from './time-limit.ts';
 
 test.afterEach(closePhones);
 
@@ -142,7 +143,7 @@ async function checkEverywhere(page: Page, name: string): Promise<void> {
 }
 
 test('der Bus im Endstand von Kapitel 2: 20 Stücke aus Bauzügen und alle Dekostücke – nichts in den Rändern, keine doppelte id', async ({ browser }) => {
-  test.setTimeout(180_000);
+  test.setTimeout(timeLimit(180_000));
   await mkdir('screenshots', { recursive: true });
   const { a, b } = await pair(browser, { safeArea: SAFE_AREA });
   // Kapitel 1 und 2 auf dem Server ganz gespielt: jeder Bauzug gewählt und platziert, jedes Dekostück aufgestellt.
@@ -161,7 +162,7 @@ test('der Bus im Endstand von Kapitel 2: 20 Stücke aus Bauzügen und alle Dekos
 });
 
 test('der Bus ganz belegt (fill-house, Obergrenze): jeder Platz besetzt – nichts in den Rändern, keine doppelte id', async ({ browser }) => {
-  test.setTimeout(180_000);
+  test.setTimeout(timeLimit(180_000));
   await mkdir('screenshots', { recursive: true });
   const { a, b } = await pair(browser, { safeArea: SAFE_AREA });
   // Kapitel 2 beginnt am Tag nach Kapitel 1; dort jeden freien Platz besetzen.

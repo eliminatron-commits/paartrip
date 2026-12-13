@@ -16,7 +16,7 @@ test.afterEach(closePhones);
 
 /**
  * Zählt, wie viele Töne die Seite über WebAudio anlegt – so lässt sich "es klingt" ohne Lautsprecher prüfen.
- * Der Test-Browser hat kein Audio (der Konstruktor von AudioContext wirft dort); deshalb steht an seiner
+ * Der Test-Browser kennt auf Windows keinen AudioContext, unter Linux schon; deshalb steht überall an seiner
  * Stelle ein Zähler mit derselben Schnittstelle. Geprüft wird damit der Weg von der Geste bis zum Ton,
  * nicht der Klang selbst.
  */

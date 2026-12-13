@@ -25,6 +25,7 @@ import {
 import { nameInText } from '../src/lib/trip.ts';
 import { checkScreen } from './screen-checks.ts';
 import { testChapters } from './test-chapters.ts';
+import { timeLimit } from './time-limit.ts';
 
 test.afterEach(closePhones);
 
@@ -118,7 +119,7 @@ async function expectTagsReadable(page: Page, where: string): Promise<void> {
       return found;
     });
   });
-  await expect.poll(measure, { message: `${where}: Namen auf der Karte`, timeout: 5000 }).toEqual([]);
+  await expect.poll(measure, { message: `${where}: Namen auf der Karte` }).toEqual([]);
 }
 
 /**
@@ -191,7 +192,7 @@ async function checkHome(page: Page, name: string, area?: Parameters<typeof chec
 
 test('Home am Start der Reise: Karte mit allen Halten, nur der erste erreicht, Bus mit Postkarte – ohne Haus und Laternen', async ({ browser }) => {
   // Allein rund 13 s; im vollen Lauf neben den anderen Projekten bis zum Vierfachen (einmal über 60 s gemessen).
-  test.setTimeout(120_000);
+  test.setTimeout(timeLimit(120_000));
   const { a, b } = await tripChapter(browser);
   const { page } = a;
 
@@ -512,7 +513,7 @@ test('ist der Bildschirm breiter als der Bus, steht er mittig – die Landschaft
 
 test('eine abgeschlossene Reise ist nur lesbar: ganze Route gefahren, Bus ohne Umstellen, Weg ins Tagebuch', async ({ browser }) => {
   // Zwölf Seiten Tagebuch mit Sichtprüfung kommen dazu.
-  test.setTimeout(120_000);
+  test.setTimeout(timeLimit(120_000));
   const { a, b } = await tripChapter(browser);
   await finishChapter(a);
   await daysLater([a, b], tripStartDay() + 1);
@@ -587,7 +588,7 @@ test('eine abgeschlossene Reise ist nur lesbar: ganze Route gefahren, Bus ohne U
 });
 
 test('Sichtprüfung der Reise: 440×956 mit Safe Area, 375 px Breite und im Querformat', async ({ browser }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(timeLimit(120_000));
   const { a, b } = await tripChapter(browser);
   const { page } = a;
   await checkHome(page, 'trip-start');
@@ -644,7 +645,7 @@ test('Sichtprüfung der Reise: 440×956 mit Safe Area, 375 px Breite und im Quer
 
 test('Sichtprüfung an allen zwölf Halten: Schilder frei, Tippflächen getrennt, keine doppelte id – bei 440 und 375 px', async ({ browser }) => {
   // Je Halt ein Abgleich und vier Bildschirme; allein rund eine Minute.
-  test.setTimeout(300_000);
+  test.setTimeout(timeLimit(300_000));
   const { a } = await tripChapter(browser);
   const { page } = a;
   for (const [i, here] of stops.entries()) {
@@ -665,7 +666,7 @@ test('Sichtprüfung an allen zwölf Halten: Schilder frei, Tippflächen getrennt
 
 test('Umstellen im laufenden Bus: ein Stück zieht auf einen anderen leuchtenden Platz – ein Ziel rechts der Busmitte schneidet den Bus nicht ab', async ({ browser }) => {
   // Bis zu sieben Bauzüge über die Oberfläche; meist genügen einer oder zwei.
-  test.setTimeout(240_000);
+  test.setTimeout(timeLimit(240_000));
   const { a, b } = await tripChapter(browser);
   const every = trip.build.every ?? 1;
   const other = (phone: Phone) => (phone === a ? b : a);

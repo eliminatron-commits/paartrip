@@ -7,6 +7,7 @@ import type { Content } from '../shared/content-schema.ts';
 import type { PuzzleData } from '../shared/puzzles/index.ts';
 import { canSolve, type PuzzleKind, SOLVER } from '../shared/puzzles/kinds.ts';
 import { closePhones, moveCard, openTab, openTabPastMilestone, openTask, pair, returnToApp, taskCard } from './phones.ts';
+import { timeLimit } from './time-limit.ts';
 import type { PuzzleDriver } from './puzzle-drivers/driver.ts';
 import { DRIVERS } from './puzzle-drivers/index.ts';
 
@@ -16,7 +17,7 @@ const puzzles = chapter.tasks.filter((task) => task.type === 'puzzle');
 
 test.afterEach(closePhones);
 // Zwei Geräte, die erst bis zur gesuchten Aufgabe spielen: Unter Last reicht die übliche halbe Minute nicht.
-test.describe.configure({ timeout: 90_000 });
+test.describe.configure({ timeout: timeLimit(90_000) });
 
 for (const task of puzzles) {
   test(`${task.kind} · ${task.id}: jeder sieht nur seine Hälfte, zu zweit ist es lösbar`, async ({ browser }) => {

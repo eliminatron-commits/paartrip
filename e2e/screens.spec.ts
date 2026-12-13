@@ -29,6 +29,7 @@ import {
   wrapGift,
 } from './phones.ts';
 import { inSafeAreas, smallTargets } from './screen-checks.ts';
+import { timeLimit } from './time-limit.ts';
 
 test.afterEach(closePhones);
 
@@ -57,7 +58,7 @@ async function check(page: Page, name: string, area: SafeArea = SAFE_AREA): Prom
 const scrollToEnd = (page: Page) => page.locator('main').evaluate((main) => main.scrollTo(0, main.scrollHeight));
 
 test('alle Bildschirme: nichts in den Rändern, Tap-Ziele groß genug', async ({ browser }) => {
-  test.setTimeout(240_000);
+  test.setTimeout(timeLimit(240_000));
   await mkdir('screenshots', { recursive: true });
   shot = 0;
 
@@ -156,7 +157,7 @@ test('alle Bildschirme: nichts in den Rändern, Tap-Ziele groß genug', async ({
 
 test('Geschenk mit Dekostück und volles Haus: auch diese Zustände halten die Ränder frei', async ({ browser, request }) => {
   // Jeder Raum des vollen Hauses einmal im Hoch- und einmal im Querformat: viele Bilder.
-  test.setTimeout(120_000);
+  test.setTimeout(timeLimit(120_000));
   const { a, b, code } = await pair(browser, { safeArea: SAFE_AREA });
   // Wer im ersten Bauzug nicht wählt, hat im Haus nur das Dekostück vor sich.
   const { page } = chapter.build.firstChooser === 'a' ? b : a;
@@ -225,7 +226,7 @@ async function pastIntro(phones: Phone[], kind: string, explained: Set<string>):
 }
 
 test('Aufgaben-Bildschirme: jede Rätselvariante in beiden Rollen, Fragen und Aufgaben im echten Leben – nichts in den Rändern, Tap-Ziele groß genug', async ({ browser }) => {
-  test.setTimeout(360_000);
+  test.setTimeout(timeLimit(360_000));
   await mkdir('screenshots', { recursive: true });
   shot = 100;
   const { a, b } = await pair(browser, { safeArea: SAFE_AREA });
@@ -263,7 +264,7 @@ test('Aufgaben-Bildschirme: jede Rätselvariante in beiden Rollen, Fragen und Au
 const HALVES = [0, 1] as const;
 for (const half of HALVES) {
   test(`Aufgaben-Bildschirme von Kapitel 2, Teil ${half + 1} von ${HALVES.length}: nichts in den Rändern, Tap-Ziele groß genug`, async ({ browser }) => {
-    test.setTimeout(600_000);
+    test.setTimeout(timeLimit(600_000));
     await mkdir('screenshots', { recursive: true });
     shot = 500 + half * 100;
     const { a, b } = await pair(browser, { safeArea: SAFE_AREA });
@@ -288,7 +289,7 @@ for (const half of HALVES) {
 }
 
 test('Aufgaben im Querformat: kein waagerechtes Rollen, Ränder frei', async ({ browser }) => {
-  test.setTimeout(240_000);
+  test.setTimeout(timeLimit(240_000));
   shot = 300;
   const { a, b } = await pair(browser, { safeArea: SAFE_AREA_LANDSCAPE });
   for (const { page } of [a, b]) await page.setViewportSize({ width: 956, height: 440 });
@@ -307,7 +308,7 @@ test('Aufgaben im Querformat: kein waagerechtes Rollen, Ränder frei', async ({ 
 });
 
 test('Rätsel auf dem schmalsten iPhone (375 px breit): Tap-Ziele groß genug, kein waagerechtes Rollen', async ({ browser }) => {
-  test.setTimeout(240_000);
+  test.setTimeout(timeLimit(240_000));
   shot = 400;
   const { a, b } = await pair(browser, { safeArea: SAFE_AREA });
   // iPhone SE und iPhone mini; schmaler ist kein iPhone, auf dem die App läuft.

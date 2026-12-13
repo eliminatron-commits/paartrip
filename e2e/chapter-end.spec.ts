@@ -10,6 +10,7 @@ import { readFile } from 'node:fs/promises';
 import { expect, type Page, test } from '@playwright/test';
 import { type Content, isTrip } from '../shared/content-schema.ts';
 import { closePhones, daysLater, finishChapter, finishChapters, openTab, openTask, pair, refresh, returnToApp, taskCard } from './phones.ts';
+import { timeLimit } from './time-limit.ts';
 
 test.afterEach(closePhones);
 
@@ -44,7 +45,7 @@ async function nothingOfTheTrip(page: Page, where: string): Promise<void> {
 }
 
 test('bis zur 30. Aufgabe von Kapitel 1 zeigt die App nichts aus Kapitel 2', async ({ browser }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(timeLimit(120_000));
   const { a, b } = await pair(browser);
   for (const { page } of [a, b]) await nothingOfTheTrip(page, 'am Anfang');
 
@@ -54,7 +55,7 @@ test('bis zur 30. Aufgabe von Kapitel 1 zeigt die App nichts aus Kapitel 2', asy
 });
 
 test('am Tag der 30. Aufgabe: "A new task arrives tomorrow", nichts von der Reise; am Folgetag beginnt Kapitel 2 in Hamburg', async ({ browser }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(timeLimit(120_000));
   const { a, b } = await pair(browser);
   await finishChapter(a);
 
@@ -95,7 +96,7 @@ test('am Tag der 30. Aufgabe: "A new task arrives tomorrow", nichts von der Reis
 });
 
 test('am Ende von Kapitel 2 bleibt es still, auch am Tag danach: "That was the last one", Hinterlegen geschlossen, kein Hinweis auf ein weiteres Kapitel', async ({ browser }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(timeLimit(120_000));
   const { a, b } = await pair(browser);
   // Kapitel 1 und 2 auf dem Server ganz gespielt (je ein Tag); das Ende von Kapitel 2 liegt am Tag der gestellten Uhr.
   await finishChapters(a, b, 2);

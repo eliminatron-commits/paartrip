@@ -28,6 +28,7 @@ import {
 } from './phones.ts';
 import { checkScreen } from './screen-checks.ts';
 import { type StaticServer, startStaticServer } from './static-server.ts';
+import { timeLimit } from './time-limit.ts';
 
 // Eigener Server auf eigenem Port (playwright.config.ts): Die Spec stellt den zweiten Deploy nach, indem sie den
 // ausgelieferten Build austauscht. Die Commit-Kennungen schreibt e2e/build-versions.ts in die Builds.
@@ -48,7 +49,7 @@ test.beforeEach(() => {
 });
 test.afterEach(closePhones);
 // Zwei Geräte, mehrere Kapitel auf dem Server, ein Update: Unter Last reicht die übliche Minute nicht.
-test.describe.configure({ timeout: 120_000 });
+test.describe.configure({ timeout: timeLimit(120_000) });
 
 const content = JSON.parse(await readFile('generated/content.json', 'utf8')) as Content;
 /** Das Kapitel, das die alte App nicht kennt, und die Zahl der Kapitel davor. */

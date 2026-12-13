@@ -9,6 +9,7 @@ import { TEST_PREFIX } from '../scripts/test-chapter.ts';
 import { closePhones, houseChapter, openTab, openTabPastMilestone, openTask, refresh, returnToApp } from './phones.ts';
 import { checkScreen } from './screen-checks.ts';
 import { testChapters } from './test-chapters.ts';
+import { timeLimit } from './time-limit.ts';
 
 test.afterEach(closePhones);
 
@@ -79,7 +80,7 @@ async function shown(page: Page, scope: string): Promise<{ width: number; height
 }
 
 test('Foto für beide: verkleinert, nach Neustart noch da, verborgen bis beide abgeschickt haben, offline nachgereicht', async ({ browser }) => {
-  test.setTimeout(180_000);
+  test.setTimeout(timeLimit(180_000));
   const { a, b } = await houseChapter(browser);
   await openTask([a, b], PHOTO.id);
 
@@ -184,7 +185,7 @@ const storedPhotos = (page: Page): Promise<number> =>
   );
 
 test('lehnt der Server eine Abgabe ab, ist die Eingabe samt Foto wieder da; "Start over" leert den Fotospeicher', async ({ browser, request }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(timeLimit(120_000));
   const { a, b } = await houseChapter(browser);
   await openTask([a, b], PHOTO.id);
   await choosePhoto(a.page, 3);

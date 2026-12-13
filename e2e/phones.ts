@@ -231,6 +231,14 @@ export async function finishTask(phone: Phone): Promise<void> {
 export const nextTask = (phone: Phone): Promise<void> => testRoute(phone, 'next-task');
 
 /**
+ * Wie lange ein einzelner Klick in den Schleifen unten dauern darf, bevor sie von vorn hinsehen (es könnte sich gerade eine
+ * Szene über die App gelegt haben). Nicht knapper: Der Test-Browser zeichnet ohne Grafikkarte. Auf einem Rechner mit zwei
+ * freien Kernen braucht ein Klick auf Home mehr als eine Sekunde – eine zu kurze Frist bräche dann jeden Versuch ab, und die
+ * Schleife käme nie ans Ziel (so geschehen im Workflow am 2026-12-12).
+ */
+const ONE_TRY = 10_000;
+
+/**
  * Liegt eine Meilenstein-Szene über der App, öffnet das Geschenk und geht weiter, ohne etwas damit zu tun.
  * Tut nichts, wenn keine da ist.
  */
@@ -238,16 +246,16 @@ export async function passMilestone(page: Page): Promise<void> {
   const scene = page.getByTestId('milestone');
   if (!(await scene.isVisible())) return;
   const gift = scene.getByRole('button', { name: 'Open the gift' });
-  if (await gift.isVisible()) await gift.click({ timeout: 2000 });
-  // Kurze Frist: Ist die Szene inzwischen weg, soll der Aufrufer neu hinsehen, statt hier zu warten.
-  await scene.getByRole('button', { name: /^(Later|Continue)$/ }).click({ timeout: 2000 });
+  if (await gift.isVisible()) await gift.click({ timeout: ONE_TRY });
+  // Begrenzte Frist: Ist die Szene inzwischen weg, soll der Aufrufer neu hinsehen, statt hier zu warten.
+  await scene.getByRole('button', { name: /^(Later|Continue)$/ }).click({ timeout: ONE_TRY });
 }
 
 /** Wie `openTab`, geht aber vorher an einer Meilenstein-Szene vorbei, falls eine über der App liegt. */
 export async function openTabPastMilestone(page: Page, name: TabName): Promise<void> {
   await expect(async () => {
     await passMilestone(page);
-    await page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name }).click({ timeout: 1000 });
+    await page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name }).click({ timeout: ONE_TRY });
     await expect(page.getByTestId('milestone')).toHaveCount(0, { timeout: 500 });
   }).toPass();
 }
@@ -256,11 +264,14 @@ export async function openTabPastMilestone(page: Page, name: TabName): Promise<v
 export async function openTask(phones: Phone[], taskId: string): Promise<void> {
   await testRoute(phones[0]!, 'open-task', `&task=${taskId}`);
   for (const { page } of phones) {
-    await returnToApp(page);
+    let tries = 0;
     // Der Abgleich läuft noch; unterwegs erreichte Meilensteine zeigen erst ihre Szene.
     await expect(async () => {
+      // Kam der Stand nicht an (eine Anfrage kann verloren gehen), kehrt der Spieler noch einmal in die App zurück – von selbst
+      // versucht sie es nicht ständig neu.
+      if (tries++ % 5 === 0) await returnToApp(page);
       await passMilestone(page);
-      await page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'Today' }).click({ timeout: 1000 });
+      await page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'Today' }).click({ timeout: ONE_TRY });
       await expect(page.locator(`[data-testid="task"][data-task="${taskId}"]`)).toBeVisible({ timeout: 1000 });
       // Mit dem Stand, der die Aufgabe bringt, kann auch erst die Szene gekommen sein – dann noch eine Runde.
       await expect(page.getByTestId('milestone')).toHaveCount(0, { timeout: 500 });

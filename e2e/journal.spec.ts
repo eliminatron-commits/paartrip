@@ -23,6 +23,7 @@ import {
 import { nameInText } from '../src/lib/trip.ts';
 import { checkScreen } from './screen-checks.ts';
 import { testChapters } from './test-chapters.ts';
+import { timeLimit } from './time-limit.ts';
 
 test.afterEach(closePhones);
 
@@ -153,7 +154,7 @@ const scrollToTop = (page: Page) => page.locator('main').evaluate((main) => main
 // ---------------------------------------------------------------- Test
 
 test('Tagebuch: Postkarte, Fotos, Fragen und Szene je Halt – nur Erledigtes, nur erreichte Halte', async ({ browser }) => {
-  test.setTimeout(420_000);
+  test.setTimeout(timeLimit(420_000));
   await mkdir('screenshots', { recursive: true });
   day = tripStartDay();
   const { a, b } = await tripChapter(browser);
@@ -361,7 +362,7 @@ test('Tagebuch: Postkarte, Fotos, Fragen und Szene je Halt – nur Erledigtes, n
 });
 
 test('Tagebuch auf dem schmalsten iPhone und im Querformat: Ränder, Tap-Ziele, Seiten nebeneinander', async ({ browser }) => {
-  test.setTimeout(300_000);
+  test.setTimeout(timeLimit(300_000));
   await mkdir('screenshots', { recursive: true });
   const { a, b } = await tripChapter(browser);
   // Ein Halt mit allem: Foto beider, eine Frage, die Szene; dazu ein zweiter Halt, damit es etwas zum Blättern gibt.

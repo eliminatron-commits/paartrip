@@ -8,6 +8,7 @@ import { TEST_PREFIX } from '../scripts/test-chapter.ts';
 import { closePhones, houseChapter, nextTask, openTab, openTabPastMilestone, openTask, type Phone, refresh, taskCard } from './phones.ts';
 import { checkScreen } from './screen-checks.ts';
 import { testChapters } from './test-chapters.ts';
+import { timeLimit } from './time-limit.ts';
 
 test.afterEach(closePhones);
 
@@ -54,7 +55,7 @@ async function next(a: Phone, b: Phone, taskId: string): Promise<void> {
 const reveal = (page: Page, taskId: string) => page.locator(`[data-testid="reveal"][data-task="${taskId}"]`);
 
 test('jede neue Antwortart: Eingabe, Abgabe, Aufdecken mit den richtigen Herzen', async ({ browser }) => {
-  test.setTimeout(180_000);
+  test.setTimeout(timeLimit(180_000));
   const { a, b } = await houseChapter(browser);
 
   // Dies oder das: zwei Karten. a sagt die erste, tippt die zweite; b sagt die zweite, tippt die zweite.
