@@ -42,6 +42,15 @@ Wiedereinstieg: diese Datei, `tests.json`, `git log`. Regeln und Architektur: `C
 - Auf sehr kurzen iPhones (375×667, 812×375 quer) rollte die Szene. Geprüft sind jetzt sechs Größen.
 - Der Update-Hinweis konnte „Let's go“ verdecken, wenn die Einstellungen offen waren.
 - Vier Tests belegten weniger, als ihr Name sagte (Abfahrt, Tipper während der Abfahrt, Ende von Kapitel 2, Inhalt der Zeichnungen).
+- **Nachprüfung der Korrekturen:** ein fehlender Test ergänzt (Update-Hinweis über dem Knopf). Bewusst offen: Auf iPhones mit höchstens 375 px Höhe im Querformat verdeckt ein gerade wartender Update-Hinweis die letzte Textzeile.
+
+**Checks am endgültigen Stand (2026-12-14):** Typecheck 0 Fehler, Vitest 653/653, Produktions-Build ohne Fehler, Playwright 97/97 im Nachbau des Workflows (WSL, vier Kerne, zwei Testbrowser, 23 Minuten). Auf Windows 97/97 vor der letzten Korrektur am Testserver, danach dort noch einmal `trip.spec.ts`. Der Durchlauf von Kapitel 2 lief mit dem Auftakt grün, vor den Korrekturen aus dem Review.
+
+**Zwei Lehren aus den Testläufen:**
+- Ein Wegtippen nebenbei (`addLocatorHandler`) geht von der Frist der Prüfung ab, der die Szene im Weg liegt. Unter Last rissen dadurch zehn fremde Tests. Deshalb geht `refresh` ausdrücklich am Auftakt vorbei.
+- Der Testserver schloss ungenutzte Verbindungen nach sechs Sekunden. Ein Aufruf nach 5999 ms traf genau diesen Moment und riss ab. Nachgestellt (8 von 800, mit längerer Frist 0 von 800) und behoben; das hätte auch jeden früheren Lauf auf GitHub treffen können.
+
+**Freigabe:** Bild und Text dem Nutzer am 2026-12-14 gezeigt, „Ja, hochladen“.
 
 ## Phase 12 – Abnahme Kapitel 2: geprüft am 2026-12-12, live seit 2026-12-13
 
