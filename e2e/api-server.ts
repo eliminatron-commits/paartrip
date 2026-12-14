@@ -241,7 +241,7 @@ const TEST_ROUTES: Record<string, (code: string, params: URLSearchParams) => Pro
   '/__test/finish-chapter': finishChapterRoute,
 };
 
-createServer((req, res) => {
+const server = createServer((req, res) => {
   const url = new URL(req.url ?? '/', `http://localhost:${port}`);
   const helper = req.method === 'POST' ? TEST_ROUTES[url.pathname] : undefined;
   if (helper) {
@@ -263,6 +263,10 @@ createServer((req, res) => {
   );
   forward.on('error', () => res.writeHead(502).end());
   req.pipe(forward);
-}).listen(port, () => {
+});
+// Node schließt eine ungenutzte Verbindung nach sechs Sekunden. Ruft ein Test die nächste Hilfsroute genau dann auf, reißt
+// sie ab (ECONNRESET, im Nachbau des Workflows nach 5999 ms gesehen). Länger als jede Pause zwischen zwei Aufrufen:
+server.keepAliveTimeout = 10 * 60_000;
+server.listen(port, () => {
   console.log(`Lokaler Worker${withTestChapter ? ' mit Testkapitel' : ''} auf http://localhost:${port} (nimmt Anfragen von ${origin} an)`);
 });
