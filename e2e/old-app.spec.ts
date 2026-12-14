@@ -269,6 +269,26 @@ async function moveSomePiece(page: Page): Promise<string> {
   throw new Error('Im fertigen Haus lässt sich kein Stück umstellen');
 }
 
+test('wartet ein Update, während der Auftakt über den offenen Einstellungen erscheint, bleiben "Update" und "Let\'s go" beide frei', async ({ browser }) => {
+  test.skip(!last.opening, 'Das letzte Kapitel hat keinen Auftakt');
+  // Diesmal kennt die App das letzte Kapitel schon; der andere Build dient nur als neuere Version, auf die sie stößt.
+  server.deploy(CURRENT.dir);
+  const { a, b } = await oldApp(browser);
+  await openSettings(a.page);
+  server.deploy(OLD.dir);
+  await daysLater([a, b], known);
+  await returnAfterAWhile(a.page);
+
+  const button = openingScene(a.page).getByRole('button', { name: "Let's go" });
+  const banner = a.page.getByTestId('update-banner');
+  await expect(button).toBeVisible();
+  await expect(banner.getByRole('button', { name: 'Update' })).toBeVisible();
+  const [over, under] = [await banner.boundingBox(), await button.boundingBox()];
+  expect(over!.y + over!.height, 'der Hinweis endet über dem Knopf').toBeLessThanOrEqual(under!.y);
+  await passOpening(a.page);
+  await expect(banner).toBeVisible();
+});
+
 test('alte App: eine Aktion aus der Warteschlange, die erst nach dem Wechsel ankommt, hält nichts fest', async ({ browser }) => {
   const { a, b } = await oldApp(browser);
   const errors = watchErrors(b.page);

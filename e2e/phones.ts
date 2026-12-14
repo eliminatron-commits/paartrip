@@ -41,11 +41,14 @@ export interface PhoneOptions {
   /** Gestellte Serverzeit von Anfang an (siehe `setClock`). */
   now?: string;
   /**
-   * Der Auftakt eines Kapitels (Kapitel 2) bleibt stehen, bis der Test selbst auf "Let's go" tippt. Ohne diese Angabe
-   * tippt das Gerät ihn weg, sobald er im Weg liegt – für Tests, denen es um etwas anderes geht.
+   * Der Auftakt eines Kapitels (Kapitel 2) bleibt stehen, bis der Test selbst auf "Let's go" tippt. Ohne diese Angabe geht
+   * `refresh` an ihm vorbei, wenn der Abgleich das Kapitel bringt – für Tests, denen es um etwas anderes geht.
    */
   keepOpening?: boolean;
 }
+
+/** Geräte, auf denen der Auftakt stehen bleibt (`keepOpening`). */
+const keepsOpening = new WeakSet<Page>();
 
 /** Der Auftakt eines Kapitels, wenn er gerade über der App liegt. */
 export const openingScene = (page: Page): Locator => page.getByTestId('opening');
@@ -56,7 +59,7 @@ export async function passOpening(page: Page): Promise<void> {
   await expect(openingScene(page)).toHaveCount(0, { timeout: timeLimit(10_000) });
 }
 
-/** Dasselbe ohne Abfahrt: Sie ginge von der Frist der Prüfung ab, der der Auftakt im Weg liegt. */
+/** Dasselbe ohne Abfahrt, für Tests, denen es nicht um den Auftakt geht. */
 async function skipOpening(page: Page): Promise<void> {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await passOpening(page);
@@ -102,7 +105,7 @@ export async function phone(browser: Browser, options: PhoneOptions = {}): Promi
     }, options.safeArea);
   }
   const page = await context.newPage();
-  if (!options.keepOpening) await page.addLocatorHandler(openingScene(page), () => skipOpening(page));
+  if (options.keepOpening) keepsOpening.add(page);
   await page.goto('./');
   return { context, page, ...(options.now ? { clock: options.now } : {}) };
 }
@@ -380,8 +383,13 @@ export async function tripChapter(browser: Browser): Promise<{ a: Phone; b: Phon
   return { a, b };
 }
 
-/** Wie ein Tippen auf "Refresh" in der Kopfleiste und Warten, bis der Abgleich durch ist. */
+/**
+ * Wie ein Tippen auf "Refresh" in der Kopfleiste und Warten, bis der Abgleich durch ist. Bringt er Kapitel 2, liegt danach
+ * dessen Auftakt über der App: Das Gerät geht gleich daran vorbei (außer mit `keepOpening`). Das geschieht bewusst hier und
+ * nicht von selbst bei der nächsten Prüfung (`addLocatorHandler`) – dort ginge die Zeit von deren Frist ab.
+ */
 export async function refresh(page: Page): Promise<void> {
   await page.getByRole('button', { name: 'Refresh' }).click();
   await expect(page.getByRole('button', { name: 'Refresh' })).not.toHaveAttribute('aria-busy', 'true');
+  if (!keepsOpening.has(page) && (await openingScene(page).isVisible())) await skipOpening(page);
 }

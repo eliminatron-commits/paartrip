@@ -2,7 +2,7 @@
   // Hinweis statt Zwang: erscheint, sobald eine neue Version wartet; übernommen wird erst auf Tippen.
   import { applyUpdate, updates } from '../lib/update.svelte.ts';
 
-  /** Die untere Leiste ist zu sehen: Der Hinweis rückt darüber. */
+  /** Unten liegt etwas zum Antippen (die untere Leiste, der Knopf des Auftakts): Der Hinweis rückt darüber. */
   let { raised = false }: { raised?: boolean } = $props();
 </script>
 
