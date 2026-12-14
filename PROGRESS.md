@@ -20,6 +20,28 @@ Wiedereinstieg: diese Datei, `tests.json`, `git log`. Regeln und Architektur: `C
 - **Phase 10 – Reise-Oberfläche | Opus 5.5 (hoch):** abgeschlossen am 2026-12-10, P10-01 bis P10-13 erfüllt (Karte und Tagebuchseite am 2026-12-10 vom Nutzer freigegeben, Bus und Landschaften schon vorher). Live seit Commit `159ae93` (mit Zustimmung des Nutzers am 2026-12-10 hochgeladen). Kapitel 1 ändert sich dadurch nicht, die Reise bleibt in `drafts/`.
 - **Phase 11 – Inhalte Kapitel 2:** abgeschlossen am 2026-12-12, P11-01 bis P11-13 erfüllt (Gutscheintexte und Bus im Endstand am 2026-12-12 vom Nutzer freigegeben), Commit `3fc5882`, live seit 2026-12-13 (siehe Phase 12).
 - **Phase 12 – Abnahme Kapitel 2 | Opus 5.5 (mittel):** geprüft am 2026-12-12, P12-01 bis P12-04, P12-06 und P12-07 erfüllt. **Live seit Commit `67b522f`** (mit Zustimmung des Nutzers am 2026-12-13 hochgeladen). Der erste Versuch am 2026-12-12 (`7751123`) brach an drei Browser-Tests ab und veröffentlichte nichts; korrigiert wurde nur der Testaufbau. Offen ist, was nur der Nutzer sieht: ob beide iPhones aktualisiert haben (Rest von P12-08) und ob Start und Wischen im Bus flüssig sind (P12-05). Einzelheiten im Abschnitt „Phase 12“.
+- **Auftakt von Kapitel 2 | Opus 5.5 (hoch):** vom Nutzer am 2026-12-14 beauftragt („ja bauen“), gebaut am selben Tag, PA-01 bis PA-07 in `tests.json`. Einzelheiten im Abschnitt „Auftakt von Kapitel 2“.
+
+## Auftakt von Kapitel 2: gebaut am 2026-12-14
+
+**Anlass:** Der Nutzer fragte am Ende von Kapitel 1, ob es ein Intro zu Kapitel 2 gibt. Es gab keines.
+
+**Was entstanden ist:** Beim ersten Öffnen von Kapitel 2 steht der Bus am Abend vor dem Haus aus Kapitel 1, dazu 62 Wörter und „Let's go“. Beim Tippen springt der Motor an, der Bus fährt nach links aus dem Bild, dahinter kommt der Garten zum Vorschein, dann steht die App auf Home in Hamburg. Jeder sieht es einmal auf seinem Gerät, auch wenn das Kapitel schon läuft, aber nur bis zum ersten Meilenstein. Aufbau und Regeln: CLAUDE.md, „Auftakt eines Kapitels“.
+
+**Entscheidungen:**
+- Merker nur auf dem Gerät; Worker, Stand, Sicht und Aktionen sind unverändert. Die neue App läuft also mit dem Worker, der schon live ist, und umgekehrt.
+- Der Bus ist aus den Teilen der echten Bus-Zeichnungen zusammengesetzt (Dach, Fahrerhaus, Tür, Räder, Klappen), neu ist nur die geschlossene Seitenwand. Das Haus zeigt von außen, was man aus Kapitel 1 von innen kennt.
+- Keine Koffer im Bild: Sie blieben nach der Abfahrt auf dem Gehweg stehen.
+- Die Abfahrt war nicht ausdrücklich bestellt. Der Nutzer hatte nach einer „cutscene“ gefragt; ohne sie wäre es ein Standbild.
+
+**Zeichnung:** drei unabhängige Entwürfe, zwei Gutachter, der beste dreimal nachgebessert, zuletzt 8,6 von 10 ohne schweren Mangel. Danach noch Kissen und Wolkenbänder korrigiert.
+
+**Review durch `pruefer`** (drei Blickwinkel, Gegenprobe jedes Befunds): neun Befunde, acht bestätigt, alle behoben:
+- Ließ sich der Merker nicht speichern, saß der Spieler hinter der Szene fest. Jetzt geht es immer los.
+- Die Szene blendete aus, während noch ein Drittel des Busses im Bild stand.
+- Auf sehr kurzen iPhones (375×667, 812×375 quer) rollte die Szene. Geprüft sind jetzt sechs Größen.
+- Der Update-Hinweis konnte „Let's go“ verdecken, wenn die Einstellungen offen waren.
+- Vier Tests belegten weniger, als ihr Name sagte (Abfahrt, Tipper während der Abfahrt, Ende von Kapitel 2, Inhalt der Zeichnungen).
 
 ## Phase 12 – Abnahme Kapitel 2: geprüft am 2026-12-12, live seit 2026-12-13
 

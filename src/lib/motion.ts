@@ -61,6 +61,33 @@ export function dissolve(_node: Element, { fade }: { fade: 'in' | 'out' }): Tran
   return { duration: DISSOLVE_MS, css: fade === 'in' ? (t) => `opacity: ${t}` : () => 'opacity: 1' };
 }
 
+/** Dauer der Abfahrt am Ende des Auftakts. */
+export const DEPART_MS = 2200;
+/** Bis hierhin (Anteil der Dauer) läuft nur der Motor: Der Bus steht und zittert. */
+const IDLING = 0.22;
+
+/**
+ * Der Bus fährt los: Erst springt der Motor an, dann rollt er nach links aus dem Bild und wird dabei schneller. Er liegt
+ * auf einer eigenen Ebene (src/screens/opening), bewegt wird nur sie als Ganzes – das bleibt auf dem iPhone flüssig.
+ */
+export function depart(_node: Element): TransitionConfig {
+  if (calm()) return { duration: 0 };
+  return {
+    duration: DEPART_MS,
+    css: (_t, gone) => {
+      if (gone < IDLING) return `transform: translateY(${Math.sin((gone / IDLING) * Math.PI * 10) * 0.7}px)`;
+      const way = (gone - IDLING) / (1 - IDLING);
+      return `transform: translateX(${-106 * Math.pow(way, 2.1)}%)`;
+    },
+  };
+}
+
+/** Die Szene bleibt stehen, bis der Bus aus dem Bild ist, und gibt erst dann den Blick auf die App frei. */
+export function curtain(_node: Element): TransitionConfig {
+  if (calm()) return { duration: 0 };
+  return { delay: DEPART_MS - 100, duration: 400, css: (t) => `opacity: ${t}` };
+}
+
 /**
  * Eine Postkarte schaut hervor: Sie schiebt sich ein Stück von unten herein, dreht sich dabei gerade und federt
  * leicht nach. Gedacht für `in:peek|global`, damit sie auch beim Öffnen von Home erscheint.

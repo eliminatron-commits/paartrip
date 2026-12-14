@@ -6,10 +6,12 @@ import {
   type Content,
   contentSchema,
   fixedCouponSchema,
+  openingFileSchema,
   parseSvg,
   pieceFileSchema,
   storySceneSchema,
   taskSchema,
+  toRulesContent,
 } from './content-schema.ts';
 
 const words = (n: number) => Array.from({ length: n }, (_, i) => `word${i}`).join(' ');
@@ -286,6 +288,39 @@ describe('checkContent', () => {
       expect.stringContaining('Vordergrund von Raum "room": id "room-dim"'),
       expect.stringContaining('Dachs: id "tiles"'),
     ]);
+  });
+});
+
+describe('Auftakt eines Kapitels', () => {
+  const drawn = (id: string, viewBox = '0 0 400 540') => ({ viewBox, body: `<linearGradient id="${id}"/>` });
+  const opened = (opening: Partial<NonNullable<Content['chapters'][number]['opening']>> = {}) => {
+    const content = sample();
+    content.chapters[0]!.opening = { text: words(40), art: drawn('opening-sky'), front: drawn('opening-front-bus'), ...opening };
+    return content;
+  };
+
+  it('braucht es nicht in jedem Kapitel; mit passenden Zeichnungen ist er in Ordnung', () => {
+    expect(checkContent(sample())).toEqual([]);
+    expect(checkContent(opened())).toEqual([]);
+  });
+
+  it('braucht 30–75 Wörter', () => {
+    for (const [count, ok] of [[29, false], [30, true], [75, true], [76, false]] as const) expect(openingFileSchema.safeParse({ text: words(count) }).success, `${count} Wörter`).toBe(ok);
+  });
+
+  it('seine beiden Zeichnungen haben eigene ids und liegen genau übereinander', () => {
+    expect(checkContent(opened({ art: drawn('sky') }))).toEqual([expect.stringContaining('Auftakts: id "sky"')]);
+    expect(checkContent(opened({ art: drawn('opening-front-sky') }))).toEqual([expect.stringContaining('das dem Vordergrund gehört')]);
+    expect(checkContent(opened({ front: drawn('opening-bus') }))).toEqual([expect.stringContaining('Vordergrund des Auftakts: id "opening-bus"')]);
+    expect(checkContent(opened({ front: drawn('opening-front-bus', '0 0 400 500') }))).toEqual([expect.stringContaining('dieselbe viewBox')]);
+  });
+
+  it('meldet Vietnamesisches im Text, das in keinem Begriff der Liste vorkommt', () => {
+    expect(checkContent(opened({ text: `${words(40)} phở` }))).toEqual([expect.stringContaining('Auftakt: das Wort "phở"')]);
+  });
+
+  it('der Worker bekommt ihn nicht', () => {
+    expect(toRulesContent(opened()).chapters[0]).not.toHaveProperty('opening');
   });
 });
 

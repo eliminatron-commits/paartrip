@@ -11,7 +11,7 @@
 import { mkdir } from 'node:fs/promises';
 import { expect, type Page, test } from '@playwright/test';
 import type { Slot } from '../shared/model.ts';
-import { closePhones, daysLater, finishChapters, openTab, openTabPastMilestone, pair, refresh, SAFE_AREA, taskCard } from './phones.ts';
+import { closePhones, daysLater, finishChapters, openingScene, openTab, openTabPastMilestone, pair, passOpening, refresh, SAFE_AREA, taskCard } from './phones.ts';
 import { checkScreen } from './screen-checks.ts';
 import { decorations, earlier, legOf, legs, taskAt, taskCount, trip, turnCount } from './playthrough/content.ts';
 import { checkGifts, checkVeiled, depositSecret, handleScene, hiddenFor, playTurn, turnAfter } from './playthrough/house.ts';
@@ -31,7 +31,7 @@ const NEXT_CHAPTER = /next chapter|chapter 3/i;
 
 test('Kapitel 2 von der ersten bis zur letzten Aufgabe, Tag für Tag auf zwei iPhones', async ({ browser }) => {
   await mkdir('screenshots', { recursive: true });
-  const { a, b } = await pair(browser, { safeArea: SAFE_AREA });
+  const { a, b } = await pair(browser, { safeArea: SAFE_AREA, keepOpening: true });
   const run: Run = { a, b, n: 0, closing: false, questions: new Map(), shared: new Map(), deposits: [], standing: 0, placed: new Map() };
   const errors = { a: watchErrors(a.page), b: watchErrors(b.page) };
   const leaks = { a: watchLeaks(a.page, () => hiddenFor(run, 'a')), b: watchLeaks(b.page, () => hiddenFor(run, 'b')) };
@@ -91,8 +91,14 @@ test('Kapitel 2 von der ersten bis zur letzten Aufgabe, Tag für Tag auf zwei iP
       await daysLater([a, b], day0 + n);
       for (const { page } of [a, b]) {
         await refresh(page);
+        // Das Kapitel beginnt mit seinem Auftakt, bei jedem einmal; danach liegt er nie mehr über der App.
+        if (n === 1 && trip.opening) {
+          await expect(openingScene(page)).toContainText(trip.opening.text);
+          await passOpening(page);
+        }
         await openTab(page, 'Today');
         await expect(taskCard(page)).toHaveAttribute('data-task', task.id);
+        await expect(openingScene(page)).toHaveCount(0);
       }
 
       // Am Tag eines festen Gutscheins liegt er noch verhüllt da; danach zurück zur Aufgabe.

@@ -1,6 +1,6 @@
 {
   "project": "Nhà Mình – PaarTrip",
-  "updated": "2026-12-12",
+  "updated": "2026-12-14",
   "statuses": {
     "open": "noch nicht erfüllt",
     "passed": "mit echtem Check belegt",
@@ -211,6 +211,19 @@
         { "id": "P12-06", "criterion": "ANLEITUNG.md beschreibt die App, wie sie jetzt ist: alle Aufgabenarten samt Notizen und Fotos, „Which of us“, Skala und Rangliste, und in einem eigenen Abschnitt am Ende die Reise (Karte, Bus wischen, Bauzug jede dritte Aufgabe, Postkarten und Tagebuch, Haus aus Kapitel 1 besuchen). Weil vor der 30. Aufgabe nichts auf Kapitel 2 hinweisen soll (Wunsch des Nutzers), steht dieser Abschnitt hinter einer Warnung, und sonst verrät die Anleitung nichts davon. Jeder genannte Knopf heißt in der App genau so", "check": "Abgleich der genannten Beschriftungen mit src/; pruefer", "status": "passed", "note": "Beschriftungen mit src/ abgeglichen, durch pruefer gelesen. Der Hinweis zum Teilen-Knopf unter iOS 26 ist nicht am Gerät geprüft." },
         { "id": "P12-07", "criterion": "Typecheck, Vitest und Playwright grün; Review durch pruefer ohne offene Mängel; PROGRESS.md und CLAUDE.md beschreiben den neuen Stand; Commit „Phase 12: Abnahme Kapitel 2“", "check": "npm run typecheck, npm test, npm run test:e2e, npm run build; pruefer", "status": "passed", "note": "Typecheck 0 Fehler, Vitest 636/636, Playwright 91/91, Produktions-Build ohne Fehler; Review durch pruefer, alle bestätigten Befunde behoben." },
         { "id": "P12-08", "criterion": "Hochladen nur mit ausdrücklicher Zustimmung des Nutzers. Danach: Workflow grün, die Live-Adresse nennt den neuen Commit, der Worker antwortet, das Haus des Paars ist unverändert (Zahl der Aufgaben, Stücke, Meilensteine), beide iPhones haben aktualisiert", "check": "GitHub Actions, Live-Adresse, lesende Abfrage der Datenbank (nur Zahlen); Nutzer", "status": "user", "note": "Am 2026-12-13 mit Zustimmung hochgeladen, Workflow 49124302644 grün, Live-Adresse nennt 67b522f, Worker antwortet, Zahlen des Hauses vor und nach dem Hochladen gleich. Offen: ob beide iPhones aktualisiert haben (Nutzer)." }
+      ]
+    },
+    {
+      "phase": "Auftakt",
+      "name": "Auftakt von Kapitel 2 (vom Nutzer gewünscht am 2026-12-14, nach der Abnahme)",
+      "tests": [
+        { "id": "PA-01", "criterion": "Mit Kapitel 2 sieht jeder auf seinem Gerät einmal die Szene: Der Bus steht am Abend vor dem Haus aus Kapitel 1, dazu ein kurzer Text und „Let's go“. Der Knopf führt nach Home an den ersten Halt, der Bus fährt dabei aus dem Bild; nach einem Neustart kommt die Szene nicht wieder", "check": "e2e/opening.spec.ts, src/lib/opening.test.ts", "status": "open" },
+        { "id": "PA-02", "criterion": "Vor dem Beginn von Kapitel 2 ist davon nichts zu sehen", "check": "e2e/chapter-end.spec.ts, src/lib/opening.test.ts", "status": "open" },
+        { "id": "PA-03", "criterion": "Wer Kapitel 2 schon begonnen hat, bevor die neue Version da ist, sieht die Szene nach „Update“ noch, aber nur bis zum Ende des ersten Halts; Einstellungen und Stand der vorigen Version bleiben erhalten", "check": "e2e/old-app.spec.ts, e2e/opening.spec.ts, src/lib/store.test.ts", "status": "open" },
+        { "id": "PA-04", "criterion": "Text, Knopf und Bild liegen bei 440×956, bei 375 px Breite und im Querformat frei: nichts in den Rändern, kein Rollen, keine doppelte id; mit „Bewegung reduzieren“ fährt nichts. Während der Abfahrt trifft ein Tipper nichts hinter der Szene", "check": "e2e/opening.spec.ts mit Bildern in screenshots/", "status": "open" },
+        { "id": "PA-05", "criterion": "Der Worker bleibt unverändert: Der Auftakt steht nicht in seinem Bündel, Stand, Sicht und Aktionen kennen ihn nicht. Fehlt eine der drei Dateien oder stimmt etwas nicht, bricht der Bau ab", "check": "scripts/production-content.test.ts, scripts/content-pipeline.test.ts, shared/content-schema.test.ts", "status": "open" },
+        { "id": "PA-06", "criterion": "Typecheck, Vitest und Playwright grün, dazu der Durchlauf von Kapitel 2; Review durch pruefer ohne offene Mängel", "check": "npm run typecheck, npm test, npm run test:e2e, npm run test:playthrough, npm run build; pruefer", "status": "open" },
+        { "id": "PA-07", "criterion": "Bild und Text vom Nutzer freigegeben; Hochladen nur mit seiner ausdrücklichen Zustimmung. Danach Workflow grün, Live-Adresse nennt den neuen Commit, Haus des Paars unverändert", "check": "Nutzer; GitHub Actions, Live-Adresse, lesende Abfrage (nur Zahlen)", "status": "open" }
       ]
     }
   ]

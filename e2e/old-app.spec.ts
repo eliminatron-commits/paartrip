@@ -4,7 +4,8 @@
 // die Kapitelgrenzen kommen aus den Inhalten.
 // - Bis zum Wechsel läuft das vorletzte Kapitel unverändert.
 // - Danach zeigt die alte App einen Hinweis statt der Aufgabe, ohne Fehler, und Reiter und Einstellungen bleiben bedienbar.
-// - Nach "Update" steht das Telefon ohne neues Koppeln im letzten Kapitel; was der schon aktualisierte Partner tat, ist da.
+// - Nach "Update" steht das Telefon ohne neues Koppeln im letzten Kapitel und sieht erst dessen Auftakt; was der schon
+//   aktualisierte Partner tat, ist da.
 // - Eine Aktion, die in der alten App noch in der Warteschlange lag, hält nichts auf.
 import { mkdir, readFile } from 'node:fs/promises';
 import { type Browser, expect, type Page, test } from '@playwright/test';
@@ -15,10 +16,12 @@ import {
   daysLater,
   finishChapters,
   localApi,
+  openingScene,
   openSettings,
   openTab,
   pair,
   passMilestone,
+  passOpening,
   type Phone,
   refresh,
   returnToApp,
@@ -98,8 +101,12 @@ async function applyUpdate(page: Page, commit: string): Promise<void> {
   const banner = page.getByTestId('update-banner');
   await expect(banner).toContainText('New version');
   await banner.getByRole('button', { name: 'Update' }).click();
-  // Die Seite lädt neu; das Telefon bleibt gekoppelt.
+  // Die Seite lädt neu; das Telefon bleibt gekoppelt. Das Kapitel hat schon begonnen, seinen Auftakt kennt erst die neue App.
   await expect(banner).toBeHidden();
+  if (last.opening) {
+    await expect(openingScene(page)).toContainText(last.title);
+    await passOpening(page);
+  }
   await expect(page.getByTestId('house-names')).toHaveText(/^(Ada & Bao|Bao & Ada)$/);
   await expectVersion(page, commit);
 }
@@ -125,7 +132,7 @@ async function answerFirst(page: Page, own: number, guess: number): Promise<void
 
 /** Zwei Geräte mit der alten App; alle Kapitel, die sie kennt, sind auf dem Server gespielt (das letzte davon am heutigen Tag der Uhr). */
 async function oldApp(browser: Browser): Promise<{ a: Phone; b: Phone }> {
-  const { a, b } = await pair(browser, { safeArea: SAFE_AREA });
+  const { a, b } = await pair(browser, { safeArea: SAFE_AREA, keepOpening: true });
   for (const { page } of [a, b]) await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
   await finishChapters(a, b, known);
   return { a, b };

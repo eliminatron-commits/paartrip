@@ -14,9 +14,11 @@ export const ui = $state<{
   pastChapter: number | null;
   /** Offene Seite des Reisetagebuchs (seit Phase 10): Kapitel und Index des Halts; null = Tagebuch zu. */
   journal: { chapter: number; stop: number } | null;
+  /** Auftakte, aus denen es schon losging (openingKey) – gilt sofort, auch wenn das Gerät den Merker nicht sichern kann. */
+  openingsLeft: string[];
   /** Zählt jedes Tippen auf einen Reiter – auch auf den, der schon offen ist: Der Bildschirm beginnt dann wieder oben. */
   visits: number;
-}>({ tab: 'home', settings: false, placing: null, pastChapter: null, journal: null, visits: 0 });
+}>({ tab: 'home', settings: false, placing: null, pastChapter: null, journal: null, openingsLeft: [], visits: 0 });
 
 export function go(tab: Tab): void {
   ui.visits += 1;

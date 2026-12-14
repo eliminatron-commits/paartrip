@@ -31,9 +31,9 @@ it('Kapitel 2 steckt mit Route und Zeichnungen im App-Bündel, der Worker bekomm
   const rulesText = readFileSync('generated/content-rules.json', 'utf8');
   const rules = JSON.parse(rulesText) as { chapters: Record<string, unknown>[] };
   expect(rules.chapters.length).toBe(app.chapters.length);
-  // Keine Route, keine Szenen, kein Dach und keine Zeichnungen – nur, was die Spielregeln brauchen.
+  // Keine Route, keine Szenen, kein Auftakt, kein Dach und keine Zeichnungen – nur, was die Spielregeln brauchen.
   for (const chapter of rules.chapters) {
-    for (const key of ['route', 'story', 'roof']) expect(chapter, key).not.toHaveProperty(key);
+    for (const key of ['route', 'story', 'roof', 'opening']) expect(chapter, key).not.toHaveProperty(key);
   }
   expect(rulesText).not.toMatch(/"(art|front|ferryArt|postcard|viewBox)"/);
   expect(rulesText).not.toContain('<svg');

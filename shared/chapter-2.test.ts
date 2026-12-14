@@ -140,6 +140,20 @@ describe('Kapitel 2: Eckdaten', () => {
   });
 });
 
+describe('Kapitel 2: Auftakt', () => {
+  it('hat einen Auftakt: zwei gefüllte Zeichnungen nur mit den bekannten fx-Klassen, kein Geschenk im Text – Kapitel 1 hat keinen', () => {
+    const { opening } = chapter;
+    expect(opening).toBeDefined();
+    const known = new Set(['fx-flicker', 'fx-twinkle', 'fx-steam', 'fx-smoke', 'fx-drift', 'fx-sway']);
+    for (const art of [opening!.art, opening!.front]) {
+      expect(art.body.length).toBeGreaterThan(1000);
+      for (const [, classes = ''] of art.body.matchAll(/\bclass="([^"]*)"/g)) for (const name of classes.split(/\s+/).filter(Boolean)) expect(known.has(name), name).toBe(true);
+    }
+    for (const gift of GIFTS) expect(opening!.text).not.toMatch(gift.named);
+    expect(one.opening).toBeUndefined();
+  });
+});
+
 describe('Kapitel 2: Mischung der Aufgaben', () => {
   it('36 Fragen, 12 Aufgaben im echten Leben, 12 mit Notiz oder Foto und keine Rätsel', () => {
     expect(count(chapter.tasks, (t) => t.type === 'knowme')).toBe(36);

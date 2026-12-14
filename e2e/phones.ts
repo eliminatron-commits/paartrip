@@ -3,6 +3,7 @@
 import { type Browser, type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 import { dayKey, nextDay } from '../shared/time.ts';
 import { realChapterCount } from './test-chapters.ts';
+import { timeLimit } from './time-limit.ts';
 
 export interface Phone {
   context: BrowserContext;
@@ -39,6 +40,27 @@ export interface PhoneOptions {
   safeArea?: SafeArea;
   /** Gestellte Serverzeit von Anfang an (siehe `setClock`). */
   now?: string;
+  /**
+   * Der Auftakt eines Kapitels (Kapitel 2) bleibt stehen, bis der Test selbst auf "Let's go" tippt. Ohne diese Angabe
+   * tippt das Gerät ihn weg, sobald er im Weg liegt – für Tests, denen es um etwas anderes geht.
+   */
+  keepOpening?: boolean;
+}
+
+/** Der Auftakt eines Kapitels, wenn er gerade über der App liegt. */
+export const openingScene = (page: Page): Locator => page.getByTestId('opening');
+
+/** Tippt im Auftakt auf "Let's go" und wartet, bis der Bus aus dem Bild gefahren ist (gut zwei Sekunden). Danach steht die App auf Home. */
+export async function passOpening(page: Page): Promise<void> {
+  await openingScene(page).getByRole('button', { name: "Let's go" }).click();
+  await expect(openingScene(page)).toHaveCount(0, { timeout: timeLimit(10_000) });
+}
+
+/** Dasselbe ohne Abfahrt: Sie ginge von der Frist der Prüfung ab, der der Auftakt im Weg liegt. */
+async function skipOpening(page: Page): Promise<void> {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await passOpening(page);
+  await page.emulateMedia({ reducedMotion: null });
 }
 
 /**
@@ -80,6 +102,7 @@ export async function phone(browser: Browser, options: PhoneOptions = {}): Promi
     }, options.safeArea);
   }
   const page = await context.newPage();
+  if (!options.keepOpening) await page.addLocatorHandler(openingScene(page), () => skipOpening(page));
   await page.goto('./');
   return { context, page, ...(options.now ? { clock: options.now } : {}) };
 }

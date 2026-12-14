@@ -1,6 +1,6 @@
 <script lang="ts">
   // Gerüst der App: Kopfleiste, der Bildschirm des gewählten Reiters, untere Leiste. Über allem liegen
-  // der Update-Hinweis und – wenn ein Meilenstein erreicht ist – dessen Szene.
+  // der Update-Hinweis und – wenn ein Meilenstein erreicht ist – dessen Szene; am Anfang eines Kapitels sein Auftakt.
   import Pairing from './components/Pairing.svelte';
   import SyncNotice from './components/SyncNotice.svelte';
   import TabBar from './components/TabBar.svelte';
@@ -9,6 +9,7 @@
   import { isTrip } from '../shared/content-schema.ts';
   import { content } from './lib/content.ts';
   import { awaitsMyConfirm, chapterFor, myTurn, nextMove, openMoves, pastChapters, unseenMilestone } from './lib/house.ts';
+  import { openingFor } from './lib/opening.ts';
   import { session } from './lib/session.svelte.ts';
   import { todayWaits } from './lib/tasks.ts';
   import { arrive } from './lib/motion.ts';
@@ -19,6 +20,7 @@
   import PastChapterScreen from './screens/home/PastChapterScreen.svelte';
   import JournalScreen from './screens/journal/JournalScreen.svelte';
   import MilestoneScene from './screens/milestone/MilestoneScene.svelte';
+  import OpeningScene from './screens/opening/OpeningScene.svelte';
   import SettingsScreen from './screens/settings/SettingsScreen.svelte';
   import TodayScreen from './screens/today/TodayScreen.svelte';
 
@@ -29,6 +31,7 @@
   const moves = $derived(view ? openMoves(view, session.queued) : []);
   const move = $derived(nextMove(moves));
   const milestone = $derived(view ? unseenMilestone(view, session.queued) : null);
+  const opening = $derived(view && chapter ? openingFor(view, chapter, [...session.settings.openingsSeen, ...ui.openingsLeft]) : null);
   const waiting = $derived({
     home: myTurn(moves),
     today: view && chapter ? todayWaits(view, chapter, session.queued, content) : false,
@@ -127,12 +130,15 @@
     <!-- Ohne untere Leiste endet der Inhalt über dem Home-Indikator. -->
     <div class="floor"></div>
   {/if}
-  <UpdateBanner raised={view !== null && !ui.settings} />
+  <!-- Über der unteren Leiste – und über dem Knopf des Auftakts, der auch aus den Einstellungen heraus erscheinen kann. -->
+  <UpdateBanner raised={view !== null && (!ui.settings || opening !== null)} />
 
   {#if view && chapter && milestone && view.players.b}
     {#key milestone.at}
       <MilestoneScene {view} {chapter} {milestone} />
     {/key}
+  {:else if view && chapter && opening}
+    <OpeningScene {view} {chapter} {opening} />
   {/if}
 </div>
 

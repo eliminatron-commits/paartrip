@@ -13,6 +13,8 @@ import {
   type Content,
   couponsFileSchema,
   mapFileSchema,
+  type Opening,
+  openingFileSchema,
   parseSvg,
   pieceFileSchema,
   type Route,
@@ -142,6 +144,19 @@ async function readRoute(dir: string): Promise<Route | null> {
   return { maps: pick(file.maps, maps, 'Karte', dir, 'route.json'), stops: pick(file.stops, stops, 'Halt', dir, 'route.json') };
 }
 
+/** Der Auftakt eines Kapitels: opening.json mit beiden Zeichnungen. null, wenn es keine der drei Dateien gibt. */
+async function readOpening(dir: string): Promise<Opening | null> {
+  const path = join(dir, 'opening.json');
+  const [art, front] = [await optionalArt(join(dir, 'opening.svg')), await optionalArt(join(dir, 'opening.front.svg'))];
+  if (!(await readFile(path, 'utf8').then(() => true, () => false))) {
+    if (art || front) problems.push(`${dir}: Zeichnung zum Auftakt ohne opening.json`);
+    return null;
+  }
+  const file = await readJson(openingFileSchema, path);
+  if (!art || !front) problems.push(`${dir}: opening.json braucht opening.svg und opening.front.svg`);
+  return file && art && front ? { ...file, art, front } : null;
+}
+
 async function readChapter(dir: string): Promise<Chapter | null> {
   const file = await readJson(chapterFileSchema, join(dir, 'chapter.json'));
   const tasks = await readItems(taskSchema, join(dir, 'tasks'));
@@ -151,6 +166,7 @@ async function readChapter(dir: string): Promise<Chapter | null> {
   const route = await readRoute(dir);
   const coupons = (await readJson(couponsFileSchema, join(dir, 'coupons.json'))) ?? [];
   const roof = await optionalArt(join(dir, 'roof.svg'));
+  const opening = await readOpening(dir);
   if (!file) return null;
   if (basename(dir) !== `chapter-${file.number}`) problems.push(`${dir}: number ${file.number} passt nicht zum Ordnernamen`);
   return {
@@ -161,6 +177,7 @@ async function readChapter(dir: string): Promise<Chapter | null> {
     pieces,
     coupons,
     ...(roof ? { roof } : {}),
+    ...(opening ? { opening } : {}),
     // Nur ausgeben, was es gibt: Kapitel ohne Route bleiben im Bündel unverändert.
     ...(route ? { route } : {}),
   };

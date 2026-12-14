@@ -293,6 +293,19 @@ export const routeFileSchema = z.strictObject({ maps: z.array(id).min(1), stops:
 export const routeSchema = z.strictObject({ maps: z.array(mapSchema).min(1), stops: z.array(stopSchema).min(1) });
 export type Route = z.infer<typeof routeSchema>;
 
+// ---------------------------------------------------------------- Auftakt
+
+/**
+ * Der Auftakt eines Kapitels (opening.json), den jeder beim ersten Öffnen einmal sieht: ein paar Sätze, dazu zwei
+ * Zeichnungen mit derselben viewBox. opening.svg ist die Szene, oben durchsichtig (dort steht der Text im Abendhimmel
+ * der App); opening.front.svg liegt darüber und zeigt, was beim Aufbruch losfährt. Gibt es nicht in jedem Kapitel.
+ */
+export const openingFileSchema = z.strictObject({
+  text: text.refine((s) => wordCount(s) >= 30 && wordCount(s) <= 75, 'Auftakt braucht 30–75 Wörter'),
+});
+export const openingSchema = openingFileSchema.extend({ art: svgArtSchema, front: svgArtSchema });
+export type Opening = z.infer<typeof openingSchema>;
+
 // ---------------------------------------------------------------- Kapitel
 
 export const chapterFileSchema = z.strictObject({
@@ -326,6 +339,8 @@ export const chapterSchema = chapterFileSchema.omit({ rooms: true }).extend({
   coupons: z.array(fixedCouponSchema),
   /** Was über dem Haus steht (roof.svg): das Dach und was am Himmel zu sehen ist. Durchsichtig, wo der Himmel der App durchscheint. */
   roof: svgArtSchema.optional(),
+  /** Die Szene, mit der das Kapitel beginnt (opening.json und seine beiden Zeichnungen). */
+  opening: openingSchema.optional(),
   /** Nur bei einer Reise (route.json, maps/, stops/): Karten und Halte. */
   route: routeSchema.optional(),
 });
@@ -359,7 +374,7 @@ export type Content = z.infer<typeof contentSchema>;
  * Inhalte ohne Zeichnungen, Story-Texte und Begriffsliste: alles, was die Spielregeln brauchen.
  * Der Worker bündelt nur das (generated/content-rules.json), die App das volle Bündel.
  */
-export type RulesChapter = Omit<Chapter, 'rooms' | 'pieces' | 'story' | 'roof' | 'route'> & {
+export type RulesChapter = Omit<Chapter, 'rooms' | 'pieces' | 'story' | 'roof' | 'opening' | 'route'> & {
   rooms: Omit<Room, 'art' | 'front'>[];
   pieces: Omit<Piece, 'art'>[];
 };
@@ -369,7 +384,7 @@ export interface RulesContent {
 
 export function toRulesContent(content: Content): RulesContent {
   return {
-    chapters: content.chapters.map(({ story: _story, roof: _roof, route: _route, rooms, pieces, ...chapter }) => ({
+    chapters: content.chapters.map(({ story: _story, roof: _roof, opening: _opening, route: _route, rooms, pieces, ...chapter }) => ({
       ...chapter,
       rooms: rooms.map(({ art: _art, front: _front, ...room }) => room),
       pieces: pieces.map(({ art: _art, ...piece }) => piece),
@@ -509,6 +524,13 @@ export function checkContent(content: Content): string[] {
       needOwnIds(room.front, `${room.id}-front-`, `Vordergrund von Raum "${room.id}"`);
     }
     needOwnIds(chapter.roof, 'roof-', 'Zeichnung des Dachs');
+    if (chapter.opening) {
+      needOwnIds(chapter.opening.art, 'opening-', 'Zeichnung des Auftakts', 'opening-front-');
+      needOwnIds(chapter.opening.front, 'opening-front-', 'Vordergrund des Auftakts');
+      // Beide liegen genau übereinander.
+      if (chapter.opening.art.viewBox !== chapter.opening.front.viewBox) problems.push(`${at}: opening.svg und opening.front.svg brauchen dieselbe viewBox`);
+      needWords(chapter.opening.text, `${at} Auftakt`);
+    }
 
     needWords(chapter.title, `${at} title`);
     for (const task of chapter.tasks) needWords(task, `${at} Aufgabe "${task.id}"`);

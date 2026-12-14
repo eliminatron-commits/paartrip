@@ -250,6 +250,34 @@ describe('Reise-Kapitel mit route.json, maps/ und stops/', () => {
   });
 });
 
+describe('Auftakt eines Kapitels: opening.json mit opening.svg und opening.front.svg', () => {
+  const opening: Files = {
+    'chapter-1/opening.json': json({ text: words(40) }),
+    'chapter-1/opening.svg': svgOf(400, 540, 'opening'),
+    'chapter-1/opening.front.svg': svgOf(400, 540, 'opening-front'),
+  };
+
+  it('kommt mit beiden Zeichnungen ins Bündel der App, nicht in das des Workers', () => {
+    const built = buildTree('opening-good', { ...tripFiles(), ...opening });
+    expect(built.output).toContain('Inhalte geprüft');
+    const content = JSON.parse(readFileSync(join(built.out, 'content.json'), 'utf8')) as Content;
+    expect(content.chapters[0]!.opening).toEqual({
+      text: words(40),
+      art: { viewBox: '0 0 400 540', body: '<rect id="opening-r" width="10" height="10"/>' },
+      front: { viewBox: '0 0 400 540', body: '<rect id="opening-front-r" width="10" height="10"/>' },
+    });
+    expect(readFileSync(join(built.out, 'content-rules.json'), 'utf8')).not.toContain('opening');
+  });
+
+  it('fehlt eine der drei Dateien, bricht der Bau ab', () => {
+    for (const missing of Object.keys(opening)) {
+      const built = buildTree(`opening-without-${missing.split('/')[1]}`, { ...tripFiles(), ...opening, [missing]: null });
+      expect(built.ok, missing).toBe(false);
+      expect(built.output, missing).toContain(missing.endsWith('.json') ? 'Zeichnung zum Auftakt ohne opening.json' : 'opening.json braucht opening.svg und opening.front.svg');
+    }
+  });
+});
+
 describe('Testkapitel (nur mit --with-test-chapter): folgen auf die echten Kapitel und übernehmen die echte Reise', () => {
   /** Kopie der echten Inhalte, gebaut mit oder ohne Testkapitel. */
   function buildReal(name: string, testChapter: boolean): Content {

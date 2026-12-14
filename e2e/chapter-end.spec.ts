@@ -2,14 +2,14 @@
 // (Haus) und Kapitel 2 (Reise, kein Folgekapitel).
 // - Bis zur 30. Aufgabe von Kapitel 1 zeigt die App nichts aus Kapitel 2.
 // - Am Tag der 30. Aufgabe sagt Today "A new task arrives tomorrow" (es kommt ja noch ein Kapitel), Home und Gifts
-//   zeigen nichts von der Reise; am Folgetag beginnt Kapitel 2 mit seiner ersten Aufgabe in Hamburg.
+//   zeigen nichts von der Reise; am Folgetag beginnt Kapitel 2 mit seinem Auftakt und seiner ersten Aufgabe in Hamburg.
 // - Am Ende von Kapitel 2 bleibt alles still (P7-02, jetzt für das letzte Kapitel): dieselbe Meldung wie zuvor,
 //   nichts zu tun, Hinterlegen geschlossen, kein Hinweis auf ein weiteres Kapitel.
 // Der Wechsel zu einem Testkapitel steht in e2e/chapters.spec.ts (eigener Build).
 import { readFile } from 'node:fs/promises';
 import { expect, type Page, test } from '@playwright/test';
 import { type Content, isTrip } from '../shared/content-schema.ts';
-import { closePhones, daysLater, finishChapter, finishChapters, openTab, openTask, pair, refresh, returnToApp, taskCard } from './phones.ts';
+import { closePhones, daysLater, finishChapter, finishChapters, openingScene, openTab, openTask, pair, passOpening, refresh, returnToApp, taskCard } from './phones.ts';
 import { timeLimit } from './time-limit.ts';
 
 test.afterEach(closePhones);
@@ -29,6 +29,7 @@ const TRIP_PARTS = ['trip-map', 'journal-button', 'postcard-hint', 'bus', 'bus-p
 
 /** Home, Today und Gifts von Kapitel 1: nichts aus Kapitel 2, kein Hinweis auf ein weiteres Kapitel, keine Reise. */
 async function nothingOfTheTrip(page: Page, where: string): Promise<void> {
+  await expect(openingScene(page), `${where}: Auftakt`).toHaveCount(0);
   await openTab(page, 'Home');
   await expect(page.getByTestId('house-names')).toBeVisible();
   await expect(page.getByTestId('past-chapter'), `${where}: Home`).toHaveCount(0);
@@ -46,7 +47,7 @@ async function nothingOfTheTrip(page: Page, where: string): Promise<void> {
 
 test('bis zur 30. Aufgabe von Kapitel 1 zeigt die App nichts aus Kapitel 2', async ({ browser }) => {
   test.setTimeout(timeLimit(120_000));
-  const { a, b } = await pair(browser);
+  const { a, b } = await pair(browser, { keepOpening: true });
   for (const { page } of [a, b]) await nothingOfTheTrip(page, 'am Anfang');
 
   // Die 30. Aufgabe ist die laufende, noch offene: alles davor ist gespielt, die Meilensteine sind gesehen.
@@ -56,7 +57,7 @@ test('bis zur 30. Aufgabe von Kapitel 1 zeigt die App nichts aus Kapitel 2', asy
 
 test('am Tag der 30. Aufgabe: "A new task arrives tomorrow", nichts von der Reise; am Folgetag beginnt Kapitel 2 in Hamburg', async ({ browser }) => {
   test.setTimeout(timeLimit(120_000));
-  const { a, b } = await pair(browser);
+  const { a, b } = await pair(browser, { keepOpening: true });
   await finishChapter(a);
 
   const today = async (when: string) => {
@@ -82,6 +83,7 @@ test('am Tag der 30. Aufgabe: "A new task arrives tomorrow", nichts von der Reis
   await daysLater([a, b], 1);
   for (const { page } of [a, b]) {
     await refresh(page);
+    await passOpening(page);
     await openTab(page, 'Today');
     await expect(taskCard(page)).toHaveAttribute('data-task', trip.taskOrder[0]!);
     await expect(page.getByTestId('today-progress')).toHaveText(`0 of ${trip.tasks.length} tasks done.`);
@@ -97,7 +99,7 @@ test('am Tag der 30. Aufgabe: "A new task arrives tomorrow", nichts von der Reis
 
 test('am Ende von Kapitel 2 bleibt es still, auch am Tag danach: "That was the last one", Hinterlegen geschlossen, kein Hinweis auf ein weiteres Kapitel', async ({ browser }) => {
   test.setTimeout(timeLimit(120_000));
-  const { a, b } = await pair(browser);
+  const { a, b } = await pair(browser, { keepOpening: true });
   // Kapitel 1 und 2 auf dem Server ganz gespielt (je ein Tag); das Ende von Kapitel 2 liegt am Tag der gestellten Uhr.
   await finishChapters(a, b, 2);
 
@@ -122,6 +124,8 @@ test('am Ende von Kapitel 2 bleibt es still, auch am Tag danach: "That was the l
       await expect(page.getByRole('heading', { name: 'Gifts', level: 2 })).toBeVisible();
       await expect(page.getByTestId('deposit-closed'), when).toHaveText('Every gift of this chapter has been unwrapped.');
       await expect(page.getByText(hints), `${when}: Gifts`).toHaveCount(0);
+      // B hat den Auftakt nie gesehen; am Ende der Reise kommt er nicht mehr.
+      await expect(openingScene(page), `${when}: Auftakt`).toHaveCount(0);
     }
   };
 

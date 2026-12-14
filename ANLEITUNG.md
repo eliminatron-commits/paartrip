@@ -113,7 +113,9 @@ Ihr bekommt dann eine Nachricht, wenn ihr an der Reihe seid oder ein Geschenk au
 
 Am Tag nach der 30. Aufgabe geht es weiter: Ihr fahrt mit dem Campingbus los, der erste Halt ist Hamburg. Es sind 12 Halte mit je fünf Aufgaben, wie bisher höchstens eine pro Tag. Wohin es geht, zeigt die Karte nach und nach.
 
-Dafür muss im Haus alles erledigt sein:
+Beim ersten Öffnen steht der Bus abends vor eurem Haus. Jeder sieht das einmal auf seinem iPhone: Mit **Let's go** fahrt ihr los.
+
+Damit die Reise beginnt, muss im Haus alles erledigt sein:
 - Jedes Stück steht an seinem Platz.
 - Beide haben die letzte Szene angesehen und das Geschenk geöffnet.
 

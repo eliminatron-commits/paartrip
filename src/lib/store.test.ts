@@ -67,4 +67,14 @@ describe('Einstellungen aus einer früheren Version der App', () => {
     expect(settings.postcardsSeen).toEqual([]);
     expect(settings.music).toBe(false);
   });
+
+  it('ohne Merker für den Auftakt beginnt die App mit einer leeren Liste und behält alles andere – auch mitten in Kapitel 2', async () => {
+    const store = await openStore('settings-test-opening', new IDBFactory());
+    const { openingsSeen: _gone, ...before } = DEFAULT_SETTINGS;
+    await store.saveSettings({ ...before, sound: false, postcardsSeen: ['house-1:2:hamburg'] } as never);
+    const { settings } = await store.load();
+    expect(settings.openingsSeen).toEqual([]);
+    expect(settings.postcardsSeen).toEqual(['house-1:2:hamburg']);
+    expect(settings.sound).toBe(false);
+  });
 });

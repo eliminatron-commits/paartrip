@@ -35,9 +35,11 @@ export interface Settings {
   draft: Draft | null;
   /** Postkarten der Reise, die dieses Gerät schon geöffnet hat (src/lib/trip.ts, postcardKey). */
   postcardsSeen: string[];
+  /** Kapitel, deren Auftakt dieses Gerät schon gezeigt hat (src/lib/opening.ts, openingKey). */
+  openingsSeen: string[];
 }
 
-export const DEFAULT_SETTINGS: Settings = { push: false, sound: true, music: true, introSeen: [], draft: null, postcardsSeen: [] };
+export const DEFAULT_SETTINGS: Settings = { push: false, sound: true, music: true, introSeen: [], draft: null, postcardsSeen: [], openingsSeen: [] };
 
 /** Die Sicht, wie eine frühere Version der App sie gespeichert hat: ohne Kapitelliste, Gutscheine ohne Kapitel. */
 export type CachedView = Omit<HouseView, 'past' | 'coupons'> & {
