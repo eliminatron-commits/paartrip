@@ -20,7 +20,7 @@ Wiedereinstieg: diese Datei, `tests.json`, `git log`. Regeln und Architektur: `C
 - **Phase 10 – Reise-Oberfläche | Opus 5.5 (hoch):** abgeschlossen am 2026-12-10, P10-01 bis P10-13 erfüllt (Karte und Tagebuchseite am 2026-12-10 vom Nutzer freigegeben, Bus und Landschaften schon vorher). Live seit Commit `159ae93` (mit Zustimmung des Nutzers am 2026-12-10 hochgeladen). Kapitel 1 ändert sich dadurch nicht, die Reise bleibt in `drafts/`.
 - **Phase 11 – Inhalte Kapitel 2:** abgeschlossen am 2026-12-12, P11-01 bis P11-13 erfüllt (Gutscheintexte und Bus im Endstand am 2026-12-12 vom Nutzer freigegeben), Commit `3fc5882`, live seit 2026-12-13 (siehe Phase 12).
 - **Phase 12 – Abnahme Kapitel 2 | Opus 5.5 (mittel):** geprüft am 2026-12-12, P12-01 bis P12-04, P12-06 und P12-07 erfüllt. **Live seit Commit `67b522f`** (mit Zustimmung des Nutzers am 2026-12-13 hochgeladen). Der erste Versuch am 2026-12-12 (`7751123`) brach an drei Browser-Tests ab und veröffentlichte nichts; korrigiert wurde nur der Testaufbau. Offen ist, was nur der Nutzer sieht: ob beide iPhones aktualisiert haben (Rest von P12-08) und ob Start und Wischen im Bus flüssig sind (P12-05). Einzelheiten im Abschnitt „Phase 12“.
-- **Auftakt von Kapitel 2 | Opus 5.5 (hoch):** vom Nutzer am 2026-12-14 beauftragt („ja bauen“), gebaut am selben Tag, PA-01 bis PA-07 in `tests.json`. Einzelheiten im Abschnitt „Auftakt von Kapitel 2“.
+- **Auftakt von Kapitel 2 | Opus 5.5 (hoch):** vom Nutzer am 2026-12-14 beauftragt („ja bauen“), gebaut am selben Tag, PA-01 bis PA-07 erfüllt. **Live seit Commit `8364653`** (2026-12-14, 23:09 Uhr, mit Zustimmung des Nutzers). Einzelheiten im Abschnitt „Auftakt von Kapitel 2“.
 
 ## Auftakt von Kapitel 2: gebaut am 2026-12-14
 
@@ -51,6 +51,10 @@ Wiedereinstieg: diese Datei, `tests.json`, `git log`. Regeln und Architektur: `C
 - Der Testserver schloss ungenutzte Verbindungen nach sechs Sekunden. Ein Aufruf nach 5999 ms traf genau diesen Moment und riss ab. Nachgestellt (8 von 800, mit längerer Frist 0 von 800) und behoben; das hätte auch jeden früheren Lauf auf GitHub treffen können.
 
 **Freigabe:** Bild und Text dem Nutzer am 2026-12-14 gezeigt, „Ja, hochladen“.
+
+**Veröffentlicht am 2026-12-14 (Lauf 49399836341):** Workflow grün (Vitest 653/653, Playwright 97/97 in 25 Minuten, Worker, Pages). Die Live-Adresse liefert `8364653` mit dem Auftakt, der Worker antwortet und weist fremde Herkunft ab. Das Haus des Paars ist laut lesender Abfrage in allen Zahlen unverändert.
+
+**Einmalig geprüft, mit der Version, die bis dahin live war (`67b522f`):** Beginnt Kapitel 2 dort und kommt das Update erst danach, erscheint der Auftakt auf beiden Geräten einmal, und der Spielstand bleibt. Offen ist, was nur der Nutzer sieht: ob beide iPhones aktualisiert haben und ob der Bus flüssig losfährt.
 
 ## Phase 12 – Abnahme Kapitel 2: geprüft am 2026-12-12, live seit 2026-12-13
 
