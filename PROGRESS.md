@@ -737,6 +737,8 @@ Gebaut am 2026-11-11 auf Fable 5.2 ohne Subagenten (sie waren nicht geladen), ei
 ## Ideen außerhalb des Umfangs
 
 - **Kapitel 3 (Idee des Nutzers, 2026-12-06):** mit dem Segelboot von Insel zu Insel, Abfahrt mit dem Schiff in Đà Nẵng, wo Kapitel 2 endet.
+  - **Richtung vom Nutzer gewählt (2026-12-21):** „Segelboot nach Hause“ – die Reise führt zurück nach Hamburg, zum Haus aus Kapitel 1. Nicht gewählt: eigene Insel, Café neben dem Haus, Jahreszeiten im Haus.
+  - **Konzept „The Long Way Home“ (Vorschlag vom 2026-12-21, noch nicht freigegeben):** `drafts/kapitel-3-ideen.md`. Offen sind die Zustimmung des Nutzers zur Route und zur Länge, danach eine Probe (Boot vor einer Landschaft) und die Gutscheine.
 - Abendpalette (Indigo, Laternengelb) als zweites Farbschema.
 - Die offene App aktualisiert sich von selbst, sobald die Mitteilung über den Schritt des anderen eintrifft (der Service Worker sagt es der offenen Seite, die gleicht ab). Braucht erlaubte Mitteilungen und berührt "keine Echtzeit-Anzeige" – nur, wenn der Nutzer es will; bis dahin gibt es "Refresh".
 - Kursive Fraunces für die vietnamesischen Zweitnamen (bräuchte die Kursiv-Schriftdateien im Precache).
