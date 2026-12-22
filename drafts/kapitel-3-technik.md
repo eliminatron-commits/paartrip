@@ -5,7 +5,7 @@ Stand 2026-12-22, Vorschlag. Die Gegenprobe durch einen zweiten Prüfer fehlt no
 ## 0. Die Entscheidungen in Kürze
 - Ein Film ist eine **Datendatei plus Shader-Datei** unter `content/chapter-3/films/`; die Engine liegt in `src/film/`.
 - Filme liegen in einem **eigenen JS-Teil**, der erst beim Abspielen geladen wird, aber im Precache steht (offline da).
-- Ob ein Film fällig ist, folgt aus Sicht + Inhalten + Merker auf dem Gerät. **Code von Worker, Stand, Sicht und Aktionen bleibt unverändert.**
+- Ob ein Film fällig ist, folgt aus Sicht + Inhalten + Merker auf dem Gerät. **Code von Worker, Stand, Sicht und Aktionen bleibt unverändert.** (Gilt für die Filme. Das wachsende Boot ändert die Platzregel in `shared/rules.ts`, siehe `kapitel-3-konzept.md`, Abschnitt 2a.)
 - Jeder Film beginnt mit einer **Titelkarte und einem Tipp** („Watch“ / „Later“). Der Tipp entsperrt den Ton (iOS verlangt eine Geste) und überbrückt Laden und Übersetzen der Shader.
 - Vor dem ersten Bild wird „Versuch begonnen“ gesichert. Stürzt die App im Film ab, startet er **nie von selbst ein zweites Mal** in voller Fassung.
 - Kapitel 1 und 2 werden **vor dem ersten Umbau eingefroren** (Fixture + Vergleich). Ohne diesen Schritt kein Kapitel-3-Code.

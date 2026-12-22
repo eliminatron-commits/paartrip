@@ -746,7 +746,9 @@ Gebaut am 2026-11-11 auf Fable 5.2 ohne Subagenten (sie waren nicht geladen), ei
   - **Arbeitsweise (Wunsch des Nutzers, 2026-12-22):** „kein schwarm mehr ab jetzt“ – keine Workflows und keine parallelen Agenten mehr, bis er es wieder will.
   - **Vor Kapitel 3 zu schließen:** Beginnt Kapitel 3 auf dem Server, bevor eine App aktualisiert ist, zeigt sie auf jedem Reiter nur den Hinweis „This house is further along …“. Haus, Bus, Tagebuch und Gutscheine sind dann bis zum Update nicht erreichbar. Das widerspricht der festen Bedingung oben und muss vor Kapitel 3 auf beiden iPhones behoben sein (`drafts/kapitel-3-technik.md`, Abschnitt 6).
   - **Nachbarn statt Vorbesitzer** (Entscheidung des Nutzers, 2026-12-22): Das Haus aus Kapitel 1 hat nie jemand anderem gehört. Das alte Logbuch stammt von den Leuten nebenan; ihr Küchenschrank stand an der Straße, am Ende kommt der Zaun weg und das Boot steht in beiden Gärten. Eingearbeitet in `drafts/kapitel-3-konzept.md`.
-  - Offen: Freigabe der geänderten Filmfassung (Logbuch statt Katze, Ente), danach Test auf dem iPhone, Gutscheine und Phasenplan.
+  - **Film freigegeben** (Nutzer, 2026-12-22): „film passt“, auch mit Logbuch und Ente. Angesehen am PC; auf dem iPhone noch nicht geprüft.
+  - **Wachsendes Boot** (Wunsch des Nutzers, 2026-12-22, Ausgestaltung ist ein Vorschlag): Das kleine Boot wird unterwegs zweimal verlängert, bis es eine Segelyacht ist (7, 13, 20 Plätze), mit je einer Ansicht für Deck und Kajüte. Plan und Folgen für Regel, Filme und Finale: `drafts/kapitel-3-konzept.md`, Abschnitt 2a, Zeichnung `drafts/kapitel-3-boot.svg`.
+  - Offen: Ja zum wachsenden Boot, Test des Films auf dem iPhone, Gutscheine und Phasenplan.
 - Abendpalette (Indigo, Laternengelb) als zweites Farbschema.
 - Die offene App aktualisiert sich von selbst, sobald die Mitteilung über den Schritt des anderen eintrifft (der Service Worker sagt es der offenen Seite, die gleicht ab). Braucht erlaubte Mitteilungen und berührt "keine Echtzeit-Anzeige" – nur, wenn der Nutzer es will; bis dahin gibt es "Refresh".
 - Kursive Fraunces für die vietnamesischen Zweitnamen (bräuchte die Kursiv-Schriftdateien im Precache).

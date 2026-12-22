@@ -83,6 +83,38 @@ Kein Nebenfaden, sondern ein Bild, das immer da ist: eine kleine Lampe. Sie wird
 
 ---
 
+## 2a. Das Boot wächst (Vorschlag vom 2026-12-22, wartet auf das Ja des Nutzers)
+
+Wunsch des Nutzers nach dem Probefilm (den er freigegeben hat): Das Boot wirkt klein, das ist in Ordnung, aber man sollte es im Kapitel ausbauen können, „bis wir am Ende eine richtige Segelyacht haben“, und drinnen und draußen sein können. Bauplan: `kapitel-3-boot.svg`.
+
+| Größe | Aufgaben | Breite auf Home | Neu dazu | Plätze gesamt |
+| --- | --- | --- | --- | --- |
+| **1 Das kleine Boot** | 1–10 | 400, ein Bildschirm | Bug, Deck, Koje, Wand, 2 Regale, Bullauge | 7 |
+| **2 Mit Küche und Sitzecke** | 11–25 | 800, zwei Bildschirme | Küche, Sitzecke, Lampe, Wand, Regal, Reling | 13 |
+| **3 Die Segelyacht**, zwei Masten | 26–45 | 1200, drei Bildschirme | Doppelbett, Lampe, Bullauge, Regal, Reling, Deck, Flagge | 20 |
+
+**Wie es wächst.** An Halt 2 und in Kapstadt liegt das Boot bei Bootsbauern an Land. Sie sägen es in der Mitte durch, ziehen die Hälften auseinander und setzen ein neues Stück ein. Alles Aufgestellte bleibt stehen. Es ist dasselbe Boot, nur länger, mit denselben beiden Flicken. Ein kurzer Film (15–20 s) mit zwei Vorstellungen, wie „The Turn“. Der Umbau kommt von selbst, niemand muss dafür etwas sammeln oder entscheiden.
+
+**Warum es zur Geschichte passt.** Henny und Ole wollten es immer so lang bauen, aber ihr Garten war zu kurz. Auf der Logbuchseite von Halt 2 liegt ihre erste Zeichnung: „O. My first drawing of her was three times as long. / H. Our garden was not.“ Am Ende fällt der Zaun, und in zwei Gärten passt es zum ersten Mal hinein. „Forty centimetres wider than the garden gate“ stimmt weiter, denn breiter wird es nicht.
+
+**Drinnen und draußen.** Zwei Ansichten, jede füllt den Bildschirm: „On deck“ (Segel, Himmel, Insel; der Rumpf ist geschlossen) und „Below deck“ (Schnitt durch die Kajüte, vor den Bullaugen das Wasser). Gewechselt wird mit einem Knopf und mit einem Tipp auf die Luke. Wer ein Stück aufstellen soll, landet von selbst in der richtigen Ansicht.
+
+**Durchgerechnet** (20.000 Kapitel mit einem eigenen Nachbau der Platzregel, nicht mit `shared/rules.ts`; auch mit geheimen Gutscheinen anstelle von Dekostücken): kein Bauzug entfällt, jedes Dekostück findet Platz, ohne geheime Gutscheine bleibt am Ende kein Platz leer. Bis Tag 42 stehen mindestens drei Stücke zur Wahl, am letzten Bauzug zwei. Zwölf Platzarten. Eine Wand weniger als im Grundkonzept, dafür das Doppelbett. Katalog 32 + 5 = 37 Zeichnungen (eine mehr). Dekostücke: 5 und 15 Regal, 25 Wand, 35 Reling, 40 Deck.
+
+**Was am Code dazukommt**
+- Ein Platz kann „ab Aufgabe n“ gelten. Angebot, Aufstellen und Umstellen kennen nur offene Plätze. Künftige Dekostücke dürfen mit Plätzen rechnen, die bis dahin offen sind. Das ändert `shared/rules.ts` und damit den Worker; ohne die Angabe bleibt alles wie heute (Kapitel 1 und 2). Der Satz „Code von Worker … bleibt unverändert“ in `kapitel-3-technik.md` gilt dann nur noch für die Filme.
+- Regel und Anzeige fragen dieselbe Funktion, welche Größe gerade gilt. Sie wechselt mit dem Erscheinen von Aufgabe 11 und 26, also zusammen mit dem Halt. So braucht jede Landschaft nur eine Breite.
+- Drei Rumpfteile werden je einmal gezeichnet und aneinandergesetzt: das kleine Boot, das Mittelstück, das Achterstück. Ein Platz behält seine id, nur sein Ort verschiebt sich.
+- Zwei Ansichten nur für das Boot. `House.svelte` und der Bus bleiben, wie sie sind.
+
+**Was in Geschichte und Filmen nachzuziehen ist**
+- Die Filme nach Tag 10 brauchen das größere Boot (`boat.js` kennt nur das kleine): „The Turn“ II und III, 3, 4, 5, 7, 8, 9, 10. Film 6 zeigt an der Mauer weiter das kleine, so wie Henny und Ole es kannten.
+- Finale: Eine Yacht passt nicht hinter den Campingbus. Ein Tieflader trägt sie, der Bus fährt voraus und blinkt. Betroffen: Film 8 (41–48 s), Film 9 (0–7 s).
+- Szenen Halt 2 und 5 bekommen je einen Satz zum Umbau (höchstens 90 Wörter je Szene, sie sind fast voll). Halt 2 in beiden Fassungen gleich.
+- Belegen, bevor gezeichnet wird: Holzbootsbau auf Borneo, auf den Cocos Islands (Jukongs) und in Kapstadt; das Verlängern eines Holzboots in der Mitte.
+
+---
+
 ## 3. Das Logbuch
 
 Steht im Reisetagebuch oben auf jeder Seite von Kapitel 3, darunter wie gewohnt Postkarte, Fotos, Notizen, Antworten, Szene. Höchstens sechs kurze Zeilen, keine Aufgabe fragt sie ab.
