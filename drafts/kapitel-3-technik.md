@@ -37,7 +37,7 @@ src/film/material.ts                rein: Namen, Kurs, eigene Worte und Fotos au
 src/film/clock.ts, quality.ts       rein: Uhr (Pause, Sprünge), Auflösungsstufen
 src/film/engine.ts                  WebGL2: Programme, Texturen, renderAt(t), dispose()
 src/film/glsl/                      Bausteine: Rauschen, Himmel, Sterne, Meer, Nebel, Regen, Leuchten, Stoff
-src/film/props/                     gezeichnete Körper: Boot, Katze, Laterne, Frachter, Leuchtturm …
+src/film/props/                     gezeichnete Körper: Boot, Ente, Laterne, Frachter, Leuchtturm …
 src/film/load.ts                    import('../../generated/films.json'), ein Versuch, sonst ruhige Fassung
 src/screens/film/FilmScene.svelte   der Spieler; CalmFilm.svelte: Standbilder mit Text
 ```
@@ -49,7 +49,7 @@ Die Trennung gibt es schon: Bei den Rätseln liegt die Art im Code und die Varia
 - `filmFileSchema` in `shared/content-schema.ts`; am Kapitel nur ein kleiner Index: `films?: { id, title, trigger, seconds }[]`.
 - `scripts/build-content.ts` liest `films/` und schreibt eine dritte Datei `generated/films.json` (Drehbücher + Shader).
 - `toRulesContent` und `RulesChapter` lassen `films` weg, wie `opening` und `route`. Der Worker erfährt nichts.
-- Neue Prüfung `checkFilms`: ids eindeutig über alle Kapitel; Auslöser zeigt auf vorhandenen Halt, Meilenstein oder Aufgabe; Dauer 15–60 s; Einstellungen lückenlos; Texte überlappen nicht, höchstens 90 Zeichen, mindestens 2,5 s und 15 Zeichen/s; höchstens eine Geste; Ersatztext für jedes persönliche Material; Shader ohne `mediump`, ohne `flat` und ohne `for` mit offener Grenze; je Film höchstens 60 KB. Alle Texte laufen durch die bestehende Begriffsprüfung (`needWords`).
+- Neue Prüfung `checkFilms`: ids eindeutig über alle Kapitel; Auslöser zeigt auf vorhandenen Halt, Meilenstein oder Aufgabe; Dauer 15–65 s; Einstellungen lückenlos; Texte überlappen nicht, höchstens 90 Zeichen, mindestens 2,5 s und 15 Zeichen/s; höchstens eine Geste; Ersatztext für jedes persönliche Material; Shader ohne `mediump`, ohne `flat` und ohne `for` mit offener Grenze; je Film höchstens 60 KB. Alle Texte laufen durch die bestehende Begriffsprüfung (`needWords`).
 - **Beide Bündel-Plugins in `vite.config.ts` (`testContent`, `oldContent`) müssen `films.json` mitbehandeln.** Sonst steckt der Titel von Kapitel 3 im Build `old`, und die Gegenprobe in `e2e/build-versions.ts` bricht ab.
 
 ### Drehbuch (Form, gekürzt)
@@ -191,4 +191,4 @@ Jeder Push auf `main` erreicht echte Geräte und braucht die Zustimmung des Nutz
 
 1. **Auf dem iPhone ruckelt es oder iOS beendet die App.** Hier nicht messbar; der Rechner sagt darüber fast nichts. Gegenmittel: Phase B vor allem anderen, Stufen, Schutz vor der Absturzschleife, ruhige Fassung.
 2. **Der Umbau für das Boot verändert unbemerkt Bus, Karte oder Tagebuch von Kapitel 2.** Beides nutzt dieselben Bausteine. Gegenmittel: Phase A zuerst, neue Felder nur mit der heutigen Vorgabe, Vergleich Zeichen für Zeichen.
-3. **Umfang.** Zehn Filme in dieser Qualität plus 14 Landschaften, 36 Stücke und Kurswahl neben dem laufenden Kapitel 2. Gegenmittel: wenige gemeinsame Bausteine (Meer, Himmel, Boot, Katze, Licht), Drehbücher als Daten, klare Streichliste.
+3. **Umfang.** Zehn Filme in dieser Qualität plus 14 Landschaften, 36 Stücke und Kurswahl neben dem laufenden Kapitel 2. Gegenmittel: wenige gemeinsame Bausteine (Meer, Himmel, Boot, Ente, Licht), Drehbücher als Daten, klare Streichliste.

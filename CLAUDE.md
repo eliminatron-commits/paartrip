@@ -122,7 +122,7 @@ screenshots/        erzeugt, nicht im Repo (e2e/screens.spec.ts legt dort jeden 
 
 - Code-Kommentare und Kommunikation mit dem Nutzer: Deutsch. Alle Texte in der App: Englisch.
 - Vietnamesisch als Würze: Zweitname (`nameVi`, `titleVi`) bei rund einem Viertel der Stücke, bei Gerichten und Kapiteltiteln, immer mit korrekten Diakritika. Jeder vietnamesische Begriff steht zusätzlich in `content/vi-terms.json`; die Bezugsprüfung meldet fehlende Einträge – bei Zweitnamen den ganzen Begriff, mitten im Text jedes Wort mit Sonderbuchstaben (ein englisches Wort wie "café" müsste deshalb umschrieben werden). Die Begriffe stammen von der KI und gelten als ungeprüft.
-- Ton der Inhalte: warm, leicht, mit Humor. Nichts Kitschiges, zu Intimes oder Bloßstellendes. Deutschland und Vietnam sind Würze, nicht Thema.
+- Ton der Inhalte: warm, leicht, mit Humor. Nichts Kitschiges, zu Intimes oder Bloßstellendes. Deutschland und Vietnam sind Würze, nicht Thema. In neuen Kapiteln keine Haustiere (Wunsch des Nutzers, 2026-12-22); die Katze in Kapitel 1 und 2 bleibt, wie sie ist.
 
 ## Verbotene Ansätze
 

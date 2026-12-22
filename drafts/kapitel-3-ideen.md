@@ -59,11 +59,11 @@ In der letzten Nacht auf See bleiben beide wach.
 - Schnittbild in drei Räumen: Rigg, Deck, Kajüte; dazu eine Wasserlinie mit einem Stück Unterwasserwelt.
 - Beginnt als leere Hülle. Fest gezeichnet sind nur Rumpf, Mast, Segel, Ruder, Niedergang und eingebaute Borde.
 - Plätze: innen 14 (Koje 1, Pantry 1, Salon 1, Bullauge 2, Decke 2, Wand 3, Bord 4), außen 6 (Flagge 1, Reling 2, Deck 2, Bug 1). Dekostücke: Bord 2, Wand 1, Reling 1, Deck 1.
-- Die Katze aus Kapitel 1 ist blinde Passagierin, sitzt an jedem Halt woanders und „withholds comment“. Eine Katze, nicht zwei.
+- Keine Haustiere an Bord (Wunsch des Nutzers, 2026-12-22). Nachts landet eine Ente auf der Reling und fliegt gleich weiter.
 
 ## Auftakt und Schluss
 
-- **Auftakt:** Der Bus fährt per Frachter nach Hause. Am Pier in Đà Nẵng liegt ein kleines Segelboot, innen leer, nur der beste Platz an Deck ist schon besetzt: von der Katze. Die Leine fällt, das Boot gleitet ohne Motor hinaus.
+- **Auftakt:** Der Bus fährt per Frachter nach Hause. Am Pier in Đà Nẵng liegt ein kleines Segelboot, innen leer, nur auf dem besten Platz an Deck steht schon etwas: das alte Logbuch. Die Leine fällt, das Boot gleitet ohne Motor hinaus.
 - **Schluss:** Das Schiffshorn auf der Elbe gilt diesmal ihnen. Am Kai steht der Bus und fährt sie die letzten Straßen. Der Schlüssel dreht sich zweimal, das Licht brennt noch. „You switch the lamp off, then on again, just to be sure.“ Der Knopf „Go inside“ öffnet das eigene Haus aus Kapitel 1.
 
 ## Fäden aus Kapitel 1 und 2
@@ -79,7 +79,7 @@ In der letzten Nacht auf See bleiben beide wach.
 - **Real life – One good knot:** Take two shoelaces, look up the bowline and learn it together. Then tie it with your eyes closed.
 - **Note – First watch:** „Your partner is asleep below, you have the deck. Write down what the night is like right now: one sound, one light, and one thing you would have told them if they were awake.“
 - **Sentence:** „If you ever have to wake me for my watch, the safest way is …“
-- **Choice:** „The cat keeps a log of its own. What does it say about you today?“ (Adequate staff / Talks too much / Warm lap, poor fisherman / Suspiciously close to my cushion / Shows promise)
+- **Choice:** „The duck stayed for four minutes last night and flew on. What does it tell the others about you?“ (Good lamp, no bread / Talks in their sleep / Friendly, but slow / Suspiciously tidy / Would land again)
 - **Real life – Lights out:** Ten minutes without any light, at the window together. Count the lights you can see. The furthest one is a ship. Decide where it's going.
 - **Real life – A voice in the dark:** Read your partner a few pages. „A washing machine manual in a dramatic voice is better.“
 - **Real life – Make and mend:** Fix one small thing at home that has been waiting far too long. „The kitchen drawer stays as it is.“
@@ -103,5 +103,5 @@ In der letzten Nacht auf See bleiben beide wach.
 - `placeNoun` in `src/lib/trip.ts` sagt für jede Reise „bus“; dazu Vorlesetexte in `House.svelte`, die Briefmarke in `Postcard.svelte`, die Abfahrt (`depart` in `motion.ts`) und das Erdgrün neben dem Fahrzeug.
 - `TripMap.svelte`: Wegpunkte (sonst läuft die Linie über Land), Boot auf der Karte, Gabelungen.
 - Kursableitung in `trip.ts` und an jeder Stelle, die Halte liest (Home, Karte, Tagebuch, Rückblick, Meilenstein).
-- Seetag und Vordergrund je Halt (Katze).
+- Seetag und Vordergrund je Halt.
 - **Größe:** Das App-Bündel dürfte in die Nähe der eigenen Grenze von 4 MB für den Offline-Speicher kommen (`vite.config.ts`). Zuerst eine Landschaft samt Boot als Probe zeichnen, messen und zeigen.

@@ -6,12 +6,12 @@ Stand 2026-12-22, **Vorschlag, noch nicht freigegeben**. Route und Abfahrt hat d
 
 ## 0. Der Probefilm (`drafts/kapitel-3-film/`)
 
-57 Sekunden, vom iPhone live gerechnet (WebGL2, gemalte Ebenen, Wasser und Licht im Shader), 128 KB Code ohne Bilddateien. Er ist Stil- und Technikprobe für alle Filme und zugleich ein Vorschlag für Film 1. Vom Drehbuch in Abschnitt 5 weicht er ab:
+65 Sekunden, live gerechnet (WebGL2, gemalte Ebenen, Wasser und Licht im Shader), rund 140 KB Code ohne Bilddateien. Der Nutzer findet ihn gut („der film ist gut“, 2026-12-22), damit ist er **Film 1** und die Messlatte für alle anderen. Zwei Wünsche von ihm sind eingearbeitet:
 
-- Er beginnt am Hafen in der blauen Stunde vor Sonnenaufgang statt auf dem nassen Sand. Drachenbrücke und Frachter sind im selben Bild.
-- Die Katze ist von der Seite zu sehen. Das Konzept will sie bis zum letzten Film nur von hinten zeigen; das ist vor dem Bau zu entscheiden.
-- Nach dem Ruf folgt ein Ausblick auf eine Nacht auf See („einige Nächte später“, nicht die Nacht der Abfahrt) und die Route als Sternbild bis zum Dachfenster zu Hause. In Film 1 endet das Drehbuch mit der Seekarte.
-- Abgelegt wird bei aufgehender Sonne. Eine Abfahrt in die Nacht hinein bleibt ausgeschlossen (Leitplanken).
+- **Keine Haustiere, keine Katze auf dem Boot.** Auf dem besten Platz steht jetzt das alte Logbuch.
+- **Nachts landet eine Ente auf der Reling** und soll nicht aussehen, als bliebe sie. Sie bremst, setzt auf, schüttelt den Bürzel, schaut dreimal ruckartig um sich, duckt sich und fliegt Richtung Milchstraße weiter. Vier Sekunden an Bord, die Flügel sind kaum zu.
+
+Weil Film 1 schon türkises Meeresleuchten und die Milchstraße zeigt, bleibt Film 3 rein milchweiß und Film 7 spiegelglatt.
 
 ---
 
@@ -25,13 +25,13 @@ Stand 2026-12-22, **Vorschlag, noch nicht freigegeben**. Route und Abfahrt hat d
 
 **Die Zuspitzung (Halt 7 und 8).** An der Hafenmauer von Horta hängt zwischen Hunderten gemalter Schiffe ihr eigenes Dach, und hinter dem Zaun steht das Boot. „Take her back“ hieß nie Hamburg, sondern Garten. Auf Helgoland steht, O. habe den Neuen eine Notiz dagelassen, „where nobody can miss it“. Danach fehlt Seite eins.
 
-**Die Auflösung (Halt 9).** „Pull the *drawer* all the way out!“ Hinter der Küchenschublade, die seit Kapitel 1 niemand zubekommt, steht hochkant Seite eins. Darauf zwei Bitten an die neuen Leute: Lasst ein Licht an. Und die Katze bekommt EINMAL am Tag zu essen, egal was sie sagt. Die erste Bitte haben sie erfüllt, ohne sie zu kennen (Auftakt Kapitel 2). Gegen die zweite haben beide verstoßen, jeder heimlich, seit der ersten Woche. An der Hintertür stehen zwei Näpfe. „Since when?“ – „Since the first week.“ – „Same.“
+**Die Auflösung (Halt 9).** „Pull the *drawer* all the way out!“ Hinter der Küchenschublade, die seit Kapitel 1 niemand zubekommt, steht hochkant Seite eins. Darauf zwei Bitten an die neuen Leute: Lasst ein Licht an. Und gießt den kleinen Baum an der Hintertür EINMAL die Woche, er übertreibt. Die erste Bitte haben sie erfüllt, ohne sie zu kennen (Auftakt Kapitel 2). Gegen die zweite haben beide verstoßen, jeder heimlich, seit der ersten Woche. An der Hintertür stehen zwei Gießkannen, und der kleine Baum reicht bis zur Dachrinne. „Since when?“ – „Since the first week.“ – „Same.“
 
 So gehört das Ende den beiden und nicht H. und O.: In Kapstadt dachte jeder, es sei der andere gewesen. Zu Hause dachte jeder, er sei der Einzige.
 
 ### Zwei Nebenfäden, mehr nicht
 
-1. **Die Katze weiß es.** Sie sitzt überall mit dem Rücken zur Aussicht und meistens *auf* dem Hinweis. In Filmen, Landschaften und Postkarten dieses Kapitels sehen wir nie ihr Gesicht. Erst im letzten Film schauen zwei goldene Punkte aus dem dunklen Garten zu uns hoch. Sie sagt nichts, sie schreibt nichts, bis auf eine einzige Logbuchkarte ganz am Schluss.
+1. **Die Ente bleibt nicht** (Wunsch des Nutzers). Sie landet nur nachts, sieht sich um und fliegt weiter: in Film 1 auf der Reling, in Film 7 auf dem Spiegelmeer, in Film 10 auf dem Boot im Garten. Drei Auftritte, dazu zwei Fragen. Sie hat keinen Namen, wird nicht gefüttert, sitzt nie gemütlich, und niemand behauptet, es sei dieselbe. Am Ende fliegt sie weiter und die beiden nicht.
 2. **Das Logbuch wechselt die Hand.** An den drei Gabelungen konnten sich H. und O. nie einigen: „Page left free for whoever decides better.“ Unser Paar füllt diese Seiten mit der Kurswahl, ab Halt 2 mit Tinte, dazu Bootsname, Flaschenpost, „Dear house“, das gemeinsame Bild. In der letzten Nacht ist nichts mehr zu lesen. „So you write.“
 
 Kein Nebenfaden, sondern ein Bild, das immer da ist: eine kleine Lampe. Sie wird nie gedeutet.
@@ -40,12 +40,13 @@ Kein Nebenfaden, sondern ein Bild, das immer da ist: eine kleine Lampe. Sie wird
 
 | | Grundkonzept (`kapitel-3-ideen.md`) | v2 |
 | --- | --- | --- |
-| **Bleibt** | Titel, ganze Route, 45 Aufgaben, 9 Halte zu 5, 24/9/12, Bauzug jede dritte, Geschenke, Plätze, Boot mit zwei Flicken, Kurswahl samt Regel und Kapitän (b, a, b), Nachtwache zuerst, eine Katze, unerklärtes Licht je Landschaft, „One for next time“, „Dear house“, Flaschenpost, Horn, Seebeine, „The last round“ | unverändert |
+| **Bleibt** | Titel, ganze Route, 45 Aufgaben, 9 Halte zu 5, 24/9/12, Bauzug jede dritte, Geschenke, Plätze, Boot mit zwei Flicken, Kurswahl samt Regel und Kapitän (b, a, b), Nachtwache zuerst, unerklärtes Licht je Landschaft, „One for next time“, „Dear house“, Flaschenpost, Horn, Seebeine, „The last round“ | unverändert |
 | **Neu: Handlung** | Reise mit Stationen | eine Frage vom ersten bis zum letzten Tag, Logbuchseite je Halt |
 | **Neu: Filme** | keine | 10 Filme, 12 Vorstellungen, rund 8 Minuten |
-| **Neu: Schluss** | „Go inside“ | Schublade, zwei Näpfe, dann Bus, Haus und Boot nebeneinander, jedes antippbar |
+| **Neu: Schluss** | „Go inside“ | Schublade, zwei Gießkannen, dann Bus, Haus und Boot nebeneinander, jedes antippbar |
 | **Neu: Text** | Szenen | dazu Schlusstext (Gegenstück zum Auftakt) und Logbuchseiten im Tagebuch |
 | **Geändert** | jeder wirbt vor *jeder* Wahl | nur noch einmal (Tag 13), sonst wiederholt es sich |
+| **Geändert (Nutzer)** | Katze als blinde Passagierin | keine Haustiere; nachts eine Ente, die nie bleibt |
 | **Geändert** | Bus fährt sie heim | Bus zieht außerdem das Boot auf dem Anhänger, elf Kilometer |
 
 ### Kapitel 1 und 2 bleiben, wie sie sind (Wunsch des Nutzers)
@@ -62,19 +63,19 @@ Kein Nebenfaden, sondern ein Bild, das immer da ist: eine kleine Lampe. Sie wird
 
 **Kalender (bindend für Licht und Landschaften, wird nie genannt):** Mai Đà Nẵng · Juni/Juli Borneo oder Cocos · August offener Ozean · Oktober Seychellen oder Madagaskar · Dezember Kapstadt · Januar/Februar Saint Helena oder Cape Verde · Mai Azoren · Juni Helgoland und Hamburg.
 
-| | Was passiert | Gepflanzt | Eingelöst | Katze | Film |
+| | Was passiert | Gepflanzt | Eingelöst | Ente | Film |
 | --- | --- | --- | --- | --- | --- |
-| **Auftakt** Đà Nẵng, Morgen | Bus auf den Frachter, Boot „Hamburg only“, Adresse zweimal gelesen, halber Preis, Logbuch, Ruf | der Ruf · Adresse · „3. Take her back ☐“ · die Frau wundert sich nicht über die Katze · Bleistiftlinie endet nicht am Hafen | Karte im Sand (Ende Kapitel 2) | bester Platz, schaut zurück | **1 Cast Off** |
-| **1** Lý Sơn | Seite eins ist sauber herausgetrennt. Das Boot bekommt einen Namen. | fehlende Seite · „the gate“ · Katze behauptet, sie habe nicht gegessen | – | legt sich aufs Buch | – |
-| **2** Borneo *oder* Cocos | Orang-Utan bzw. Einsiedlerkrebs behält den Bleistift, ab jetzt Tinte. Alte Linie läuft drei Millimeter an Land. Thunfischrechnung geht nicht auf. | Linie an Land · Thunfisch | erste freie Seite gefüllt | sitzt am Landende der Linie | **2 The Turn I** |
-| **3** Open Ocean | Milchmeer. Die beiden haben hier schriftlich geflüstert. | „Found what?“ | – | schaut in eine Richtung, wo es keine gibt | **3 Brighter Than the Sky** |
-| **4** Seychellen *oder* Madagaskar | Markstück rollt hinter einer Planke hervor. Schildkröte steht darauf bzw. Sifaka beißt hinein. | Regel: „It has only slid behind something.“ | zweite freie Seite; Münze von Tag 214 | saß auf der Planke | **2 The Turn II** |
-| **5** Cape Town | **Wende:** das Paket ohne Namen. | Was ist in *unserem* Haus? · Tischtuch liegt auf dem Berg · „Dear house“ | Paket (Kap. 1, Szene 15) · Adresse zweimal gelesen · wer „they“ sind | Rücken zum Tafelberg | **4 Since Tuesday** |
-| **6** Saint Helena *oder* Cape Verde | Postkarte an den Pier: „Found WHAT?“ | die Antwort auf der Fußmatte | dritte freie Seite · Tischtuch | Pfote auf dem Fragezeichen | **2 The Turn III** |
-| **7** Azores | Zwei Flaschen, eigene Worte. Dann die Mauer. | „never fit through the gate“ | Flaschenpost (Kap. 2) · Regel von Halt 4 · „Take her back“ · Bleistiftlinie | Rücken zu tausend Schiffen, vor dem Haus | **5 Two Bottles**, **6 The Wall** |
-| **8** Heligoland | „Where nobody can miss it.“ Danach nur noch der saubere Rand. | die Notiz | „Found what?“ halb | putzt sich sehr gründlich | **7 Somewhere in This Picture** |
-| **9** Home | Letzte Nacht, Horn, Bus am Kai, Pforte, Schublade. | – | Ruf · Seite eins · „the gate“ · Haken · Horn (Kap. 2) · Karte · Schublade und Lampe (Kap. 1) | geht voraus | **8 The Last Night**, **9 The Drawer** |
-| **Schluss** | Zwei Näpfe. Drei Zuhause in einem Bild. | – | Thunfisch · „belongs to neither of you“ (Kap. 1) · Blickrichtung der Katze | zum ersten Mal von vorn | **10 Just to Be Sure** |
+| **Auftakt** Đà Nẵng, Morgen | Bus auf den Frachter, Boot „Hamburg only“, Adresse zweimal gelesen, halber Preis, Logbuch, Ruf | der Ruf · Adresse · „3. Take her back ☐“ | – | einige Nächte später: landet auf der Reling, fliegt weiter | **1 Cast Off** |
+| **1** Lý Sơn | Seite eins ist sauber herausgetrennt. Das Boot bekommt einen Namen. | fehlende Seite · „the gate“ | – | nur in Frage 3 | – |
+| **2** Borneo *oder* Cocos | Orang-Utan bzw. Einsiedlerkrebs behält den Bleistift, ab jetzt Tinte. Alte Linie läuft drei Millimeter an Land. Zwei Kekse fehlen, keiner sagt etwas. | Linie an Land · Kekse | erste freie Seite gefüllt | – | **2 The Turn I** |
+| **3** Open Ocean | Milchmeer. Die beiden haben hier schriftlich geflüstert. | „Found what?“ | – | – | **3 Brighter Than the Sky** |
+| **4** Seychellen *oder* Madagaskar | Markstück rollt hinter einer Planke hervor. Schildkröte steht darauf bzw. Sifaka beißt hinein. | Regel: „It has only slid behind something.“ | zweite freie Seite; Münze von Tag 214 | nur in Frage 19 | **2 The Turn II** |
+| **5** Cape Town | **Wende:** das Paket ohne Namen. | Was ist in *unserem* Haus? · Tischtuch liegt auf dem Berg · „Dear house“ | Paket (Kap. 1, Szene 15) · Adresse zweimal gelesen · wer „they“ sind | – | **4 Since Tuesday** |
+| **6** Saint Helena *oder* Cape Verde | Postkarte an den Pier: „Found WHAT?“ | die Antwort auf der Fußmatte · „the little tree“ (Logbuch) | dritte freie Seite · Tischtuch | – | **2 The Turn III** |
+| **7** Azores | Zwei Flaschen, eigene Worte. Dann die Mauer. | „never fit through the gate“ | Flaschenpost (Kap. 2) · Regel von Halt 4 · „Take her back“ · Bleistiftlinie | – | **5 Two Bottles**, **6 The Wall** |
+| **8** Heligoland | „Where nobody can miss it.“ Danach nur noch der saubere Rand. | die Notiz | „Found what?“ halb | hebt vom Spiegelmeer ab, in genau eine Richtung | **7 Somewhere in This Picture** |
+| **9** Home | Letzte Nacht, Horn, Bus am Kai, Pforte, Schublade. | – | Ruf · Seite eins · „the gate“ · Haken · Horn (Kap. 2) · Karte · Schublade und Lampe (Kap. 1) | als Schattenspiel auf dem Segel | **8 The Last Night**, **9 The Drawer** |
+| **Schluss** | Zwei Gießkannen. Drei Zuhause in einem Bild. | – | Kekse · „the little tree“ · „You water the plants“ (Auftakt Kap. 2) | landet auf dem Boot im Garten, fliegt weiter | **10 Just to Be Sure** |
 
 **Beide Fassungen einer Wahl tragen dieselbe Handlung.** Wer Cocos statt Borneo sieht, verpasst keinen Hinweis. Verschieden sind Landschaft, Postkarte, Szene und die markierten Aufgabentexte.
 
@@ -98,11 +99,11 @@ Steht im Reisetagebuch oben auf jeder Seite von Kapitel 3, darunter wie gewohnt 
 | 3 · **Day 290** | H. 01:20. The sea is brighter than the sky. Checked twice that we are the right way up. / O. Do you think they have found it by now? / H. Found what. / O. You know what. / H. Then don't write it in the log. |
 | 4 · **Day 214** | H. Could not agree. Tossed a coin. Coin went overboard. Sailed between the two again. / O. It did not go overboard. It went somewhere. / H. Page left free. |
 | 5 · **Day 151** | H. Posted the parcel to the new people in the house. No name on it. / O. That's rude. / H. That's the point. Each of them will think it was the other. |
-| 6 · **Day 97** | H. Agreed at once, for the first time. Then the wind disagreed. Saw neither. / O. Dreamt of the cat. She had no comment. / H. Page left free. |
+| 6 · **Day 97** | H. Agreed at once, for the first time. Then the wind disagreed. Saw neither. / O. Dreamt of the little tree. It looked thirsty. / H. It always looks thirsty. / H. Page left free. |
 | 7 · **Day 44** | H. Painted the wall. Everybody else paints a ship. / O. Ours is in there. Look behind the fence. / H. The window came out crooked. / O. The window is crooked. |
 | 8 · **Day 3** | H. O. has left the new people a note, so that they know. / O. Where nobody can miss it. / H. Where? / O. Where nobody can miss it. |
-| 9 · **Day 1** | H. She is forty centimetres wider than the garden gate. Nobody measured the gate. / O. I measured the boat. / O. To the new people: she'll be back one day. Leave a light on. / H. And the cat eats ONCE a day, whatever she says. / H. Don't put this in that drawer. It sticks. / O. It's fine. |
-| nach dem Schluss · **Day 0** | (ohne Handschrift, darunter ein Pfotenabdruck) Position: home. / Dinner: served. Twice, as usual. / Crew: two. Keeping them. / Remarks: none. |
+| 9 · **Day 1** | H. She is forty centimetres wider than the garden gate. Nobody measured the gate. / O. I measured the boat. / O. To the new people: she'll be back one day. Leave a light on. / H. And water the tree ONCE a week. It exaggerates. / H. Don't put this in that drawer. It sticks. / O. It's fine. |
+| nach dem Schluss · **Day 0** | (in der eigenen Tinte) Position: home. / Water: given. Twice, as usual. / Crew: two. / Remarks: staying. |
 
 Auf den drei freien Seiten steht darunter die eigene Kurswahl in Tinte. Auf Seite 9 stehen zusätzlich „What you both heard“ (Tag 1) und „Where you both looked“ (Tag 43).
 
@@ -116,7 +117,7 @@ Auf den drei freien Seiten steht darunter die eigene Kurswahl in Tinte. Auf Seit
 
 1. **Vertrag:** Keine zwei Filme teilen Tageszeit, Farbe, Kamera *und* Klang (Tabelle).
 2. **Höchstens ein trockener Satz je Einstellung. Beim stärksten Bild steht keiner.**
-3. **Katze nur von hinten oder als Schatten,** Halsband terrakotta. Einzige Ausnahme: Film 10. Zuerst nur sie bauen und prüfen: Silhouette, Ohr, Schwanzspitze, Pfote.
+3. **Keine Haustiere.** Die Ente kommt nur nachts und nur in den Filmen 1, 7 und 10: landen, umsehen, weiter. Nie schlafend, nie mit untergeschlagenen Beinen, nie zahm. Bauplan und Bewegung stehen in `kapitel-3-film/duck.js`.
 4. **Das Paar sieht man nur als Schatten,** einen größeren und einen kleineren. Zwei zusammen erst in Film 8 und zu Hause. H. und O. sind zwei ferne Rückenfiguren mit Strohhut und Kaffeekanne.
 5. **Hochkant ist Absicht:** Mast, Milchstraße, Containerwand. Nichts ist ein beschnittenes Querformat.
 6. **Auf See ruht die Kamera nie ganz, zu Hause schwankt sie noch nach.** Im letzten Bild steht sie zum ersten Mal still.
@@ -129,16 +130,16 @@ Auf den drei freien Seiten steht darunter die eigene Kurswahl in Tinte. Auf Seit
 
 | # | id | Titel | Auslöser | s | Das Bild, das bleibt | Eigenes Material → sonst | Geste | Rang |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `film-cast-off` | Cast Off | Auftakt, nach „Cast off“ | 57 | Segel und Sonne steigen zusammen, zwei Flicken glühen | – | Hold to raise the sail | muss |
-| 2 | `film-turn-1` `-2` `-3` | The Turn | Ankunft an Halt 2, 4, 6 (Tag 6, 16, 26) | 18 · 18 · 25 | Die Welt kippt, die Katze nicht; beim dritten Mal zieht sie das Tischtuch vom Tafelberg | Kurswahl (gibt es immer), Namen, Bootsname → leeres Heck | – | muss |
+| 1 | `film-cast-off` | Cast Off | Auftakt, nach „Cast off“ | 65 | Segel und Sonne steigen zusammen, zwei Flicken glühen · eine Ente auf der Reling | – | Hold to raise the sail | muss |
+| 2 | `film-turn-1` `-2` `-3` | The Turn | Ankunft an Halt 2, 4, 6 (Tag 6, 16, 26) | 18 · 18 · 25 | Die Welt kippt, die Laterne nicht; beim dritten Mal zieht das Boot das Tischtuch vom Tafelberg | Kurswahl (gibt es immer), Namen, Bootsname → leeres Heck | – | muss |
 | 3 | `film-brighter-than-the-sky` | Brighter Than the Sky | Ankunft an Halt 3 (Tag 11) | 60 | Ein weißes Meer, in das ein Boot eine dunkle Linie schreibt | Bootsname → leeres Heck | – | muss |
 | 4 | `film-since-tuesday` | Since Tuesday | Ankunft an Halt 5 (Tag 21) | 32 | Im Windschatten eines Albatros über die Wellenkämme | – | – | kann |
 | 5 | `film-two-bottles` | Two Bottles | Ankunft an Halt 7 (Tag 31) | 34 | Das eigene Segel, durch grünes Flaschenglas gesehen | `note-message-bottle` → „The ink has run …“ | – | soll |
 | 6 | `film-the-wall` | The Wall | Meilenstein 35, vor der Szene | 38 | Hunderte gemalte Schiffe schaukeln, ein Haus steht still | Foto von Tag 34 → Bootsname und Vornamen, vom Code gemalt | – | muss |
 | 7 | `film-somewhere` | Somewhere in This Picture | Ankunft an Halt 8 (Tag 36) | 46 | Zehntausend Sterne, dann ein warmer Punkt | Name des Partners (gibt es immer) | Tap the lamp | soll |
-| 8 | `film-last-night` | The Last Night | Ankunft an Halt 9 (Tag 41) | 48 | Acht Meter Katze als Schatten auf dem Segel | Bootsname → leeres Heck | – | soll |
+| 8 | `film-last-night` | The Last Night | Ankunft an Halt 9 (Tag 41) | 48 | Acht Meter Ente als Schattenspiel auf dem Segel | Bootsname → leeres Heck | – | soll |
 | 9 | `film-the-drawer` | The Drawer | Meilenstein 45, vor der Szene | 60 | Hinten in der dunklen Öffnung steht hochkant ein Blatt | „Dear house“ (Tag 23) → nur Tafelberg · Gehörtes (Tag 1) → „You had both heard something else.“ | Hold to pull | muss |
-| 10 | `film-just-to-be-sure` | Just to Be Sure | Knopf „Switch off the lamp“ nach Szene und Geschenk 45 | 40 | Zwei goldene Punkte im Garten; dann Bus, Haus und Boot | Bootsname → leeres Heck | Tap the lamp | muss |
+| 10 | `film-just-to-be-sure` | Just to Be Sure | Knopf „Switch off the lamp“ nach Szene und Geschenk 45 | 40 | Die Ente fliegt weiter; Bus, Haus und Boot bleiben | Bootsname → leeres Heck | Tap the lamp | muss |
 
 **Streichfolge bei Zeitnot:** 4, dann 5 (die Notizen stehen ohnehin im Tagebuch), dann 7, dann 8. Mit 1, 2, 3, 6, 9 und 10 ist die Geschichte vollständig. Die längste Strecke ohne Film dauert sechs Tage, ohne Film 4 zehn.
 
@@ -148,7 +149,7 @@ Auf den drei freien Seiten steht darunter die eigene Kurswahl in Tinte. Auf Seit
 
 | # | Zeit, Wetter | Farbe | Kamera | Klang |
 | --- | --- | --- | --- | --- |
-| 1 | Sonnenaufgang, klar | Rosa, Leinen, Gold | ein Flug vom Sand bis in die Vogelschau | Brandung, Tau, Tuch · Lied `day` |
+| 1 | blaue Stunde bis Sonnenaufgang, dann eine Nacht auf See | Rosa, Leinen, Gold, dann Petrol und Türkis | eine Fahrt vom Hafen ins leuchtende Wasser und bis hinter das Heck | Wellen, Tau, Tuch, Flügelschlag · `day`, dann `night` |
 | 2 | I goldgrüner Abend · II blasser Mittag · III spätes Kaplicht | Goldgrün · Perlmutt · Kupfer | fest am Deck, kippt mit | Baum, Rutschen, Holz; keine Musik |
 | 3 | tiefe Nacht, diesig, Flaute | Milchweiß, Tinte | Halbkreis, dann senkrecht hinauf | ein einziger Akkord, dann Feder auf Papier |
 | 4 | Mittag, viel Wind | Kobalt, Wellengrün, Weiß | rast hinterher, legt sich in die Kurve | nur Wind |
@@ -165,19 +166,19 @@ Auf den drei freien Seiten steht darunter die eigene Kurswahl in Tinte. Auf Seit
 
 Hochformat 440 × 956. In eckigen Klammern steht, von wann bis wann ein Text zu sehen ist (Sekunden). „–“ heißt bewusst kein Text. Bei „Bewegung reduzieren“ zeigt jede Einstellung ein Standbild.
 
-### Film 1 – Cast Off (57 s)
+### Film 1 – Cast Off (65 s)
 
-Eine durchgehende Bewegung ohne Schnitt. Der Pier liegt im Westen, die Sonne kommt übers Meer.
+So steht er im Probefilm. Eine durchgehende Bewegung, ein einziger Übergang im dunklen Wasser. Die Geste („Hold to raise the sail“) fehlt dort noch und kommt mit dem Einbau in die App.
 
 | s | Bild und Kamera | Licht, Farbe | Bewegung | Ton | Text |
 | --- | --- | --- | --- | --- | --- |
-| 0–7 | Senkrecht auf nassen Sand. Mit dem Stock gezogen: Punkt, wacklige Linie, kleiner Drache. Kamera steht. | vor Sonnenaufgang, Rosa auf Graublau, Himmel spiegelt im nassen Sand | Ein Schaumsaum schiebt sich ins Bild und nimmt erst den Punkt, dann die Linie. | eine Welle, nah, feines Prickeln | [1.5–5.5] Last night's map did not survive the tide. |
-| 7–15 | Die Welle läuft zurück, die Kamera kippt nach vorn und fliegt mit, kniehoch. Rechts im Bild ein Frachter, an Deck winzig und eindeutig der Bus in Creme und Petrol. | Sandbraun wird Flaschengrün, dann Blau; Goldstreifen am Horizont | Schaumfäden rasen unter uns weg, der Frachter zieht langsam ab. | Fahrtwind, tiefes freundliches Brummen; `day` setzt leise ein | [7.5–10.5] The bus goes home by freighter.<br>[11.5–14.5] It has the window seat. |
-| 15–22 | Langsamer. Das Boot am Pier. Die Kamera gleitet am Rumpf entlang vom Heck zum Bug: honigfarbenes Holz, terrakottaroter Streifen, leeres Namensbrett, ein Bullauge mit leerer Kajüte. | warmes Streiflicht, Lichtnetz vom Wasser auf den Planken | Boot atmet an der Leine; ein Sonnenfleck wandert durch die Kajüte. | Holz knarrt | [16–20.5] The boat is small, second-hand and completely empty. |
-| 22–27 | Um den Bug herum, Blick zurück übers Deck. Auf dem vordersten Platz die Katze, von hinten. | heller Saum im Fell | Nur ein Ohr dreht sich zu uns. | Musik setzt zwei Sekunden aus | [23.5–26.5] Almost. |
-| 27–36 | **Geste.** Kamera auf Deckshöhe am Pier, Blick waagerecht nach Osten. Das Tuch wächst durchs ganze Hochformat, die Katze ist nicht im Bild. | Solange der Finger liegt, steigen Segel *und* Sonne. Sie steht hinter dem unteren Drittel des Tuchs: Leinen wird Gold, der große petrolfarbene und der kleine rosa Flicken leuchten wie Glas. **Bleibendes Bild.** | Falten wandern, Nähte zeichnen sich ab, ein weicher Schlag, das Tuch ist voll. | Tau durch Block, der Ton steigt mit; dann ein tiefes „Wumm“ | Hinweis: Hold to raise the sail<br>[33.3–36] Two holes, two patches. She'll do. |
-| 36–47 | Die Leine fällt, das Boot löst sich ohne Motor. Kamera vor dem Bug, sie weicht aufs Meer zurück: vorn die Katze von hinten, dahinter Deck, Mast und der Pier in voller Sonne. Am Ende ein großer Strohhut und jemand mit einer Kaffeekanne. | goldene Stadt, Dunst | Der Strohhut winkt gemütlich. Eine Böe läuft sichtbar über das Wasser auf uns zu und nimmt den Ruf mit. | ein ferner Ruf ohne Worte, wie eine freundliche Möwe; die Böe schluckt den Anfang | [36.5–39.5] The cat is facing the wrong way.<br>[40–44.1] The woman calls something. The wind takes the first half.<br>[44.3–46.9] '… all the way out!' |
-| 47–57 | Hinauf über die Mastspitze, bis senkrecht von oben. Das Kielwasser zieht dieselbe wacklige Linie wie der Stock im Sand. Das Meer bekommt Papierfasern, Küsten zeichnen sich ab: die alte Seekarte. Eine blasse Bleistiftlinie ist schon da, die Kamera folgt ihr bis Hamburg, durch den Hafen und noch ein Stückchen weiter. | Morgenblau wird Kartenblau und Creme; ganz am Ende ein einziger warmer Punkt | nur Boot, Linie, Punkt | Bleistift auf Papier, der letzte Ton bleibt stehen | [47.5–50.5] You take it as sailing advice.<br>[52–57] The Long Way Home / Về nhà mình |
+| 0–11 | Hafen von Đà Nẵng mit Drachenbrücke und Laternen. Seitwärts zum Frachter, an Deck eindeutig der Bus, dann zurück zum Pier. | blaue Stunde, Pink und Mauve | Laternen schwingen, der Frachter zieht langsam ab. | Wellen; `day` setzt ein | [3.1–6.7] The bus goes home by freighter.<br>[7.7–10.6] It has the window seat. |
+| 11–20 | Nah am Boot entlang: Bullauge, zwei Mäntel, zwei Becher. Auf dem besten Platz steht das alte Logbuch, mit Anker, Bleistift und Lesebändchen. | warmes Laternenlicht | Mäntel pendeln, Becher dampfen, das Bändchen weht. Die Leine fällt ins Wasser. | Tau, ein leiser Platscher | [12.7–15.9] The boat is small, second-hand and completely empty.<br>[16.6–18.7] Almost. |
+| 20–35 | Zurück: Die Segel steigen, die Sonne steigt mit und steht hinter dem Tuch. **Bleibendes Bild.** Am Pier winkt die Frau mit Strohhut und Kaffeekanne. | Morgen, Leinen und Gold | Tuch schlägt und füllt sich, das Boot löst sich. | tiefes „Wumm“ | [22.3–25.4] Two holes, two patches. She'll do.<br>[25.9–29.7] The woman calls something. The wind takes the first half.<br>[30.1–32.7] '… all the way out!' |
+| 35–39 | Hinab ins Wasser, das zu leuchten beginnt, und wieder hinauf bis dicht hinter das Heck. Einige Nächte später. | Petrol, Türkis, eine Laterne | Leuchtende Spur hinter dem Boot | `night` setzt ein | [34.9–37.9] You take it as sailing advice. |
+| 39–45 | Heck mit Laterne und offenem Niedergang. **Die Ente** kommt von links, bremst, landet auf der Reling, schaut nach vorn, zu uns, zurück und fliegt weiter. | warmes Licht nur um Laterne und Tür | Bürzelschütteln, drei Blicke, Ducken, Absprung | Flügelschlag, Füße auf Holz, Flügelschlag | [41.3–44.1] Just passing through. |
+| 45–55 | Die Kamera folgt ihr zurück und hinauf: das Boot klein unter der Milchstraße, die Ente ein Punkt, dann fort. **Bleibendes Bild.** | Silber, Petrol | eine Sternschnuppe | `night` | [50.7–54.5] Fourteen thousand miles. No hurry. |
+| 55–65 | Die Route wird ein Sternbild, vom Masttopp bis zum Dachfenster zu Hause. | Sternenlicht, am Ende ein warmer Punkt | nur die Linie | der letzte Ton bleibt stehen | [60.1–65] The Long Way Home / Về nhà mình |
 
 ### Film 2 – The Turn (dreimal)
 
@@ -186,13 +187,13 @@ Gemeinsamer Bau: **A** Blick nach vorn, zwei Inseln als Silhouetten, genau dazwi
 | Fassung | s | Bild und Kamera | Licht, Farbe | Bewegung | Ton | Text |
 | --- | --- | --- | --- | --- | --- | --- |
 | **I**, Tag 6 | 0–8 | A. Links Bergwald mit Glühwürmchen, rechts ein flacher Palmenstrich. | goldgrüner Abend, ein Regenschleier zieht durch | Der Bug wandert von der Bleistiftlinie weg. | Wasser, ein fernes Rollen | [0.6–3.2] Borneo it is. *oder* The Cocos Islands it is.<br>[3.5–8] *gleich:* You agreed at once. Somebody should write that down. *einer richtig:* {X} guessed right, so {X} steers. *sonst:* Nobody could decide. Captain {X} did. |
-| | 8–14 | B. Katze von hinten auf dem Kajütdach. | Gegenlicht, langer Schatten | Tauende, großer Becher in Petrol, kleiner in Rosa und eine Orange rutschen aus dem Bild. Sie bleibt senkrecht. | Rutschen, Poltern, ein Platscher | [9.5–12.5] The cat declines to lean. |
+| | 8–14 | B. In der Mitte hängt die Laterne am Baum. | Gegenlicht, langer Schatten | Tauende, großer Becher in Petrol, kleiner in Rosa und eine Orange rutschen aus dem Bild. Die Laterne bleibt senkrecht. | Rutschen, Poltern, ein Platscher | [9.5–12.5] The lantern declines to lean. |
 | | 14–18 | C. | die andere Insel mit einem Licht | Boot richtet sich auf. | Wasser läuft | [14.8–17.8] One for next time. |
 | **II**, Tag 16 | 0–8 | A. Links runde Felsen, rechts Baobabs am Ufer. | blasser Mittag, Perlmutt | fliegende Fische queren die Bleistiftlinie | feines Sirren | [0.6–3.2] The Seychelles it is. *oder* Madagascar it is.<br>[3.5–8] *gleich:* You agreed. It took longer to find the pen. *sonst wie I* |
-| | 8–14 | B. Diesmal liegt nur die Orange da. | flimmernde Lichtnetze | Sie rollt auf die Katze zu. Eine Pfote hebt sich, die Orange rollt darunter durch, die Pfote geht wieder runter. | Rollen, kurze Stille, Rollen | [11–13.8] The orange is let through. |
+| | 8–14 | B. Diesmal liegt nur die Orange da. | flimmernde Lichtnetze | Sie rollt bis an die Bordkante, bleibt liegen, überlegt und rollt denselben Weg zurück. | Rollen, kurze Stille, Rollen | [11–13.8] The orange changes its mind. |
 | | 14–18 | C. | | | | [14.8–17.8] One for next time. |
-| **III**, Tag 26 | 0–10 | Blick zurück: Der Tafelberg füllt das obere Drittel, die Wolke liegt sauber darauf. Davor die Katze von hinten; durch die Perspektive hängt der Saum genau auf Pfotenhöhe. **Bleibendes Bild.** | spätes Kaplicht, Kupfer | Beide Ohren nach vorn. Eine Pfote greift zu. Lautlos gleitet die Wolke über die Kante, stürzt die Wand herab und löst sich auf halber Höhe auf. | Stoff auf Stein, dann nichts | [0.6–5.6] For the first time in seven thousand miles, she is looking at the view.<br>[8–10.6] She denies everything. |
-| | 10–18 | B, aber umgekehrt: Sie steht auf, geht hinüber und setzt sich auf die andere Seite. *Dann erst* schwingt der Baum. | lange Dünung, tiefe Sonne | Becher und Orange stehen inzwischen in einem Netz. | vier Pfoten, dann der Baum | [11–14] She moved first. |
+| **III**, Tag 26 | 0–10 | Blick zurück: Der Tafelberg füllt das obere Drittel, die Wolke liegt sauber darauf. Davor das eigene Segel; durch die Perspektive hängt der Saum genau an der Spitze der Gaffel. **Bleibendes Bild.** | spätes Kaplicht, Kupfer | Das Boot dreht, die Gaffel nimmt den Saum mit. Lautlos gleitet die Wolke über die Kante, stürzt die Wand herab und löst sich auf halber Höhe auf. | Stoff auf Stein, dann nichts | [0.6–4.6] One careful turn. Nobody touches anything.<br>[8–10.6] You deny everything. |
+| | 10–18 | B, aber diesmal rutscht nichts. | lange Dünung, tiefe Sonne | Becher und Orange stehen inzwischen in einem Netz, *dann erst* schwingt der Baum. | ein Netz knarzt, dann der Baum | [11–14] This time, the mugs are ready. |
 | | 18–25 | A und C zugleich: Links eine Lichterlinie steil den Fels hinauf, rechts eine Hafenbucht mit Lampen. | erste Lichter | die Bleistiftlinie bleibt achteraus | Wasser läuft | [15–19.5] *gleich:* You agreed. The neat hand would never believe it. *sonst wie I*<br>[22–24.8] One for next time. |
 
 ### Film 3 – Brighter Than the Sky (60 s)
@@ -203,9 +204,9 @@ Belegt ist ein Milchmeer 2019 südlich von Java, von einer Yacht aus gesehen, de
 | --- | --- | --- | --- | --- | --- |
 | 0–10 | Tief hinter dem Heck, Boot im oberen Drittel, Bootsname über der Laterne. Sehr langsam vorwärts. | fast schwarzes Petrol, dünner Dunst, eine einzige warme Laterne | Das Kielwasser glimmt türkis und verlischt. Die Laterne pendelt. | Wasser am Rumpf, ein Block klackt | [1.5–5] No land today. None tomorrow, either. |
 | 10–21 | Die Kamera hebt sich auf Augenhöhe mit dem Horizont und hält. | dunkel; dann am Horizont ein blasser Strich, dünn wie Licht unter einer Tür | Der Wind schläft ein, das Segel sinkt zusammen. Eine Kante aus Licht wandert heran, unter dem Boot durch, an uns vorbei. Der Rumpf wird von unten hell. | Stille. Dann hebt sich aus der Tiefe ein Akkord. | [12–16] At twenty past one, somebody switches on the sea. |
-| 21–35 | Langsamer Halbkreis um das Boot, 120 Grad, leicht steigend. **Bleibendes Bild.** | Das Meer leuchtet gleichmäßig milchig, der Himmel ist das Dunklere. Boot und Katze sind Scherenschnitte, die beiden Flicken scheinen durch. | Ein Hauch Wind. Die Bugwelle ist diesmal **dunkel**, und die Spur bleibt stehen. | Der Akkord atmet. Kein Wasser mehr. | – |
+| 21–35 | Langsamer Halbkreis um das Boot, 120 Grad, leicht steigend. **Bleibendes Bild.** | Das Meer leuchtet gleichmäßig milchig, der Himmel ist das Dunklere. Das Boot ist ein Scherenschnitt, die beiden Flicken scheinen durch. | Ein Hauch Wind. Die Bugwelle ist diesmal **dunkel**, und die Spur bleibt stehen. | Der Akkord atmet. Kein Wasser mehr. | – |
 | 35–45 | Senkrecht hinauf, reine Aufsicht. | Weiß von Rand zu Rand (Text dunkel gesetzt) | Das Boot zieht eine einzige geschwungene Linie über die leere Fläche. | alles verklingt, eine Feder auf Papier | [35.5–38.5] It is brighter than the sky. |
-| 45–60 | Ohne Schnitt: Das Weiß bekommt Fasern und Linien, die Spur wird Tinte und läuft in das erste Wort. Wir sind über dem Logbuch. | Laternenlicht kehrt zurück, warm auf Creme | Zeile für Zeile erscheint. Nach der letzten schiebt sich von unten die Katze ins Bild und legt sich darauf: erst eine Pfote, dann der Rest. Dunkel. | vier Federstriche, dann Schnurren | [45.5–48.5] O. Do you think they have found it by now?<br>[48.6–51.1] H. Found what.<br>[51.2–53.7] O. You know what.<br>[53.8–57] H. Then don't write it in the log. |
+| 45–60 | Ohne Schnitt: Das Weiß bekommt Fasern und Linien, die Spur wird Tinte und läuft in das erste Wort. Wir sind über dem Logbuch. | Laternenlicht kehrt zurück, warm auf Creme | Zeile für Zeile erscheint. Nach der letzten pustet jemand die Laterne aus. Dunkel. | vier Federstriche, dann ein Pusten | [45.5–48.5] O. Do you think they have found it by now?<br>[48.6–51.1] H. Found what.<br>[51.2–53.7] O. You know what.<br>[53.8–57] H. Then don't write it in the log. |
 
 ### Film 4 – Since Tuesday (32 s)
 
@@ -227,7 +228,7 @@ Der einzige schnelle, helle Film. Ton nur Wind.
 | 0–9 | *In* der größeren Flasche: gewölbtes petrolgrünes Glas, im Anschnitt ein zusammengerollter Zettel. Draußen Regen, Mond, Mittag, wieder Regen, im Zeitraffer. | Lichtnetze wandern über Papier | Die Welt schaukelt, das Papier rollt mit. | dumpfer Regen, Gluckern | [1–5] Thrown in at Lisbon. No rudder, no map, no idea. |
 | 9–17 | Dieselbe Einstellung. Durchs Glas nähert sich, kopfüber und verbogen, ein cremefarbenes Segel mit zwei Flicken. **Bleibendes Bild.** | Der Regen hört auf, tiefe Sonne bricht ins Glas, alles wird Bernstein. | Das Segel richtet sich auf, als das Boot näher kommt. | Regen verklingt | [12–15.5] You had said: in a year. |
 | 17–24 | Hinaus an die Oberfläche, knapp über dem Wasser: zwei Flaschen, eine größere petrolgrüne, eine kleinere rosafarbene, der Rumpf. | nasses Holz glänzt | „Tock.“ Pause. „Tock“, etwas heller. | Glas auf Holz, zweimal | [18.5–22] The sea was never good with dates. |
-| 24–34 | Zwei Zettel auf den Planken, die ersten Worte der eigenen Notizen lesbar. Auf dem unteren Rand ein nasser Pfotenabdruck. | Sonne, scharfe Schatten | Die Zettel rollen sich auf. | Papier, Tropfen | [26–31] They had only slid behind something. An ocean, in this case. *ohne Notizen:* The ink has run. You both still know what it said. |
+| 24–34 | Zwei Zettel auf den Planken, die ersten Worte der eigenen Notizen lesbar. Auf dem unteren Rand ein nasser Ring vom großen Becher. | Sonne, scharfe Schatten | Die Zettel rollen sich auf. | Papier, Tropfen | [26–31] They had only slid behind something. An ocean, in this case. *ohne Notizen:* The ink has run. You both still know what it said. |
 
 Danach stehen beide Notizen aus Kapitel 2 ungekürzt da, ohne Zeitdruck, mit „Next“.
 
@@ -239,7 +240,7 @@ Danach stehen beide Notizen aus Kapitel 2 ungekürzt da, ohne Zeitdruck, mit „
 | 6–15 | Rückwärts von der Wand weg, zehn Meter. Hunderte Bilder, alle Schiffe: große, kleine, ein sehr schlechtes. | Bootslack in allen Farben, die Ränder im Dunkel | Eines nach dem anderen fängt an, in seinem Rahmen zu schaukeln. | Schritte; dann leises Knarren von hundert Booten | [7–11] Every crew that stops here paints the wall. |
 | 15–23 | Seitlich am eigenen Bild vorbei. Zwischen lauter Schaukelndem steht ein Bild still. Noch erkennt man es nicht: Die Laterne reicht erst bis zur Hälfte. | Lichtkante wandert | ringsum Bewegung, in der Mitte keine | das Knarren wird leiser | [16.5–20] Everybody else painted a ship. |
 | 23–30 | Die Laterne ist da: petrolfarbenes Dach, kleines gelbes Fenster, Schornstein, Zaun, Pforte. **Bleibendes Bild.** Kamera steht. | Petrol und Gelb auf grauem Putz | nichts | Stille | [25.5–28.5] That is your roof. |
-| 30–38 | Die Laterne sinkt zum gemalten Garten. Hinter dem Zaun, deutlich breiter als die Pforte: ein kleines Boot, honigfarben. Davor, echt, die Katze, von hinten. | | Schwanzspitze: einmal | eine einzelne Welle gegen die Mole | auf der Wand gemalt, ab 32: No name yet. Hamburg. Day 44. |
+| 30–38 | Die Laterne sinkt zum gemalten Garten. Hinter dem Zaun, deutlich breiter als die Pforte: ein kleines Boot, honigfarben. | | nichts | eine einzelne Welle gegen die Mole | auf der Wand gemalt, ab 32: No name yet. Hamburg. Day 44. |
 
 *Das gemalte Haus muss dem Haus aus Kapitel 1 auf den ersten Blick gleichen: Dachfarbe, Ziegel, Lage von Fenster und Schornstein aus `roof.svg` übernehmen.*
 
@@ -250,7 +251,7 @@ Auf seinem Telefon steht ihr Name, auf ihrem seiner. Am Segel ist ein einzelner 
 | s | Bild und Kamera | Licht, Farbe | Bewegung | Ton | Text |
 | --- | --- | --- | --- | --- | --- |
 | 0–10 | Totale, streng symmetrisch: das Boot, darunter dasselbe Boot kopfüber. | letztes Violett, zwei Lampen, oben und unten | Das Tuch erschlafft. Eine letzte kleine Welle läuft aus und wird glatt. | Wind hört auf. Dann das Tau. Dann das Wasser. | [1–4] The wind has taken the night off.<br>[5–9.5] {Name} is asleep below. You have the watch. |
-| 10–20 | Nah hinter der Katze an der Bordkante. Vor ihr ist nichts. | Lampenschein auf Holz, Sterne im Wasser | Eine Pfote tippt auf einen Stern. Ein Ring läuft hinaus. Sie schüttelt die Pfote und schaut wieder genau geradeaus. | ein Tropfen, sehr klar | [11–14.5] There is nothing in any direction.<br>[16.5–19.5] She has picked one anyway. |
+| 10–20 | Nah an der Bordkante, dahinter nur Sterne, oben und unten. Mitten zwischen den Sternen landet die Ente. | Lampenschein auf Holz, Sterne im Wasser | Ein Ring läuft durch die Sterne hinaus. Sie schaut sich um, läuft ein paar Schritte übers Wasser und fliegt genau geradeaus davon. | ein Platsch, sehr klar, dann Flügel | [11–14.5] There is nothing in any direction.<br>[16.5–19.5] The duck has picked one anyway. |
 | 20–36 | **Geste.** Der Glühfaden zieht sich zusammen, weg. Die Kamera fährt zurück und dreht sich dabei unmerklich um 180 Grad. **Bleibendes Bild.** | Das Auge gewöhnt sich: zehn Sterne, tausend, dann die Milchstraße, senkrecht durchs ganze Hochformat, oben und unten ein Band | Das Boot wird Scherenschnitt, dann eine Lücke zwischen Sternen, dann nichts. | ein tiefer, weicher Ton öffnet sich sehr langsam | Hinweis: Tap the lamp |
 | 36–41 | Weitester Punkt. Nur Sterne. Kamera steht. | Silber, Schwarz | nichts | der Ton hält an | [37–40.5] Somewhere in this picture is your boat. |
 | 41–46 | Dieselbe Einstellung. In der Mitte geht von selbst ein einziger warmer Punkt an, darunter zittert sein Zwilling. | Amber zwischen lauter Kaltweiß | | ein leiser Klick; `night` beginnt | [42.5–45.5] There. |
@@ -263,7 +264,7 @@ Helgoland blitzt wirklich einmal alle fünf Sekunden; das ist der Schnittrhythmu
 | --- | --- | --- | --- | --- | --- |
 | 0–5 | Das Segel füllt das Bild. Kamera steht. | Juninacht, tiefes Blau; der Strahl zieht darüber | Im Strahl: der größere Schatten, mit Becher. | eine Glockenboje | [1–4] Last night at sea. |
 | 5–10 | gleich | nächster Strahl | Jetzt sind es zwei, ein größerer, ein kleinerer. Zum ersten Mal zusammen. | Glockenboje | [6–9] Nobody goes below. |
-| 10–15 | gleich. **Bleibendes Bild.** | nächster Strahl | Zwischen den beiden, acht Meter hoch: die Katze. Sie putzt sich. | – | [11–14.8] Eight metres of cat. She finds it about right. |
+| 10–15 | gleich. **Bleibendes Bild.** | nächster Strahl | Zwischen den beiden, acht Meter hoch: zwei Hände, die eine Ente machen. Der Schnabel geht auf und zu. | – | [11–14.8] Somebody makes a duck. It is eight metres tall. |
 | 15–21 | Die Kamera schwenkt achteraus. | nächster Strahl | Im Licht steht für einen Augenblick der rote Fels mit der Langen Anna, schon klein. | Vögel, weit weg | [16–20] Every five seconds, the island checks on you. |
 | 21–34 | Morgennebel, die Elbe. Aus dem Weiß wächst eine Wand mit kleinen Lichtern, Reihe um Reihe. Die Kamera kippt hoch und noch höher; die Wand hört nicht auf. Ganz unten das Boot mit seinem Namen. | Perlgrau, dann Farbtupfer der Container | Die Wand scheint zu stehen, das Ufer zu fahren. | tiefes Dröhnen, das man eher spürt | – |
 | 34–41 | gleiche Einstellung, noch steiler | | Horn. Ringe zittern über das Wasser, die zwei Flicken flattern. | **ein langer, tiefer Ton** mit Nachhall | [35–39] This time it really is meant for you. |
@@ -274,10 +275,10 @@ Helgoland blitzt wirklich einmal alle fünf Sekunden; das ist der Schnittrhythmu
 | s | Bild und Kamera | Licht, Farbe | Bewegung | Ton | Text |
 | --- | --- | --- | --- | --- | --- |
 | 0–7 | Seitliche Fahrt auf Höhe der Räder: Bus, Kupplung, Anhänger, honigfarbener Rumpf, Heck mit Namen. Dann bremst alles. | Abendsonne auf Kopfsteinpflaster, lange Schatten | Der Rumpf stößt sacht an den Pfosten der Gartenpforte. Die Pforte schwingt einmal auf und zu. | Diesel, Stille, „Tock“ | [1–4] The bus takes the last eleven kilometres.<br>[4.3–7] The garden gate has other ideas. |
-| 7–13 | Dunkler Flur von innen, Kamera am Boden. Die Tür geht auf, ein Keil aus Licht fällt herein, darin zwei Schatten, ein größerer, ein kleinerer. | Schwarz, dann Abendgold | Das Bild schwankt um anderthalb Grad. Die Katze geht an uns vorbei in den Flur, von hinten, vollkommen gerade. | Schlüssel, **zweimal** gedreht; vier Pfoten | [8.5–12.5] The hallway sways a little. The cat does not. |
+| 7–13 | Dunkler Flur von innen, Kamera am Boden. Die Tür geht auf, ein Keil aus Licht fällt herein, darin zwei Schatten, ein größerer, ein kleinerer. | Schwarz, dann Abendgold | Das Bild schwankt um anderthalb Grad. Die zwei Schatten halten sich am Türrahmen fest, bis es wieder gerade steht. | Schlüssel, **zweimal** gedreht | [8.5–12.5] The hallway sways a little. The house does not. |
 | 13–27 | Hinunter auf die Fußmatte. Oben die eigene Karte aus Kapstadt: „Dear house“ und die ersten Worte. Sie gleitet beiseite. Darunter eine Karte vom Pier in Đà Nẵng; sie dreht sich um. | Lampenlicht, Briefmarke in Terrakotta | Zwei Handschriften, eine nach der anderen. | zwei Töne aus `day` | auf der Karte: [15–18.6] THE DRAWER. Pull the drawer all the way out. Henny<br>[18.7–21.2] She did shout. Ole<br>darunter die App, zweizeilig: [21.4–27] You had heard '{x}'. / {Name} had heard '{y}'. |
 | 27–36 | Schwarz. Eine Lampe geht an. Nur eine petrolfarbene Schublade, die wie immer einen Spalt offen steht; nie die ganze Küche. **Geste.** Sie kommt, hakt, kommt weiter, ist draußen. Die Kamera taucht in die dunkle Öffnung. **Bleibendes Bild:** ganz hinten, hochkant, ein gefaltetes Blatt. | ein Lichtkreis, sonst Dunkel | Staub tanzt im Licht. | Holz auf Holz, ein Löffel klirrt; beim letzten Stück hört die Musik auf | Hinweis: Hold to pull<br>[33–35.8] All the way out. |
-| 36–56 | Das Blatt schwebt ins Licht, faltet sich auf und füllt das Bild. Kamera steht. Die Zeilen bleiben stehen, bis die Einstellung endet. | Creme, Bleistift, braune Tinte | Zeile für Zeile | je Zeile ein Strich | [36.3–41.8] H. She is forty centimetres wider than the garden gate. Nobody measured the gate.<br>[41.9–44.4] O. I measured the boat.<br>[44.5–48.8] O. To the new people: she'll be back one day. Leave a light on.<br>[48.9–52.3] H. And the cat eats ONCE a day, whatever she says.<br>[52.4–56] H. Don't put this in that drawer. / O. It's fine. |
+| 36–56 | Das Blatt schwebt ins Licht, faltet sich auf und füllt das Bild. Kamera steht. Die Zeilen bleiben stehen, bis die Einstellung endet. | Creme, Bleistift, braune Tinte | Zeile für Zeile | je Zeile ein Strich | [36.3–41.8] H. She is forty centimetres wider than the garden gate. Nobody measured the gate.<br>[41.9–44.4] O. I measured the boat.<br>[44.5–48.8] O. To the new people: she'll be back one day. Leave a light on.<br>[48.9–52.3] H. And water the tree ONCE a week. It exaggerates.<br>[52.4–56] H. Don't put this in that drawer. / O. It's fine. |
 | 56–60 | Seite eins rutscht an den sauberen Rand im Logbuch und passt. Das Buch schlägt hinten auf: „3. Take her back ☐“. | dasselbe Licht | Der Haken wird gezogen. | **ein Bleistiftstrich,** sehr deutlich | – |
 
 *Für „You had heard“ sind die Antworten auf 24 Zeichen begrenzt; mit sehr langen Vornamen bleibt die Zeile bis zum Schnitt stehen.* *Die Seite steht danach vollständig und ohne Zeitdruck im Logbuch.* Danach: Szene 45, Geschenk, Knopf „Switch off the lamp“.
@@ -287,16 +288,16 @@ Helgoland blitzt wirklich einmal alle fünf Sekunden; das ist der Schnittrhythmu
 | s | Bild und Kamera | Licht, Farbe | Bewegung | Ton | Text |
 | --- | --- | --- | --- | --- | --- |
 | 0–8 | Unterm Dach, von innen: das kleine Fenster, davor eine Lampe. In der Scheibe spiegelt sie sich, draußen erkennt man nichts. Langsam näher, noch schwankt das Bild ein wenig. | Bernstein auf rohem Holz | Staub im Licht | das Haus: eine Uhr, sonst nichts | [1.5–5] The lamp has been on the whole time. |
-| 8–19 | **Geste.** Klick, aus. Die Spiegelung verschwindet, und der Garten ist da: Pforte, Straßenlaterne, nasses Pflaster. Auf dem Weg sitzt etwas Kleines, Schwarzes. Es hebt den Kopf. **Zwei goldene Punkte.** Sie schaut genau uns an. Drei Sekunden nichts. | Bernstein wird Dämmerblau | nur der Kopf | Stille | Hinweis: Tap the lamp |
-| 19–23 | Klick, von selbst wieder an. Einen Augenblick liegt der Schein auf ihr, dann nimmt die Spiegelung das Bild. | Bernstein | | Klick; `night` setzt ein | [19.5–22.5] Just to be sure. |
-| 23–34 | Rückwärts durch das Fenster hinaus, übers Dach, in den Abend, bis alles im Bild ist: links der Bus, in der Mitte das Haus, rechts im Garten, viel zu groß, das Boot. Die Pforte lehnt ausgehängt am Zaun. Auf der Stufe zwei Näpfe, ein größerer, ein kleinerer. **Zum ersten Mal steht die Kamera ganz still.** | viel Himmel, Petrol bis Mauve, warmes Licht in Bus, Haus und Boot | Rauch aus dem Schornstein | `night` trägt | [29–32.5] The drawer still doesn't close. |
-| 34–40 | Das Bild bleibt stehen und wird zum Schlussbild der App. | | Die Katze geht zur Stufe und setzt sich zwischen die Näpfe, wieder von hinten. | letzter Akkord | – |
+| 8–19 | **Geste.** Klick, aus. Die Spiegelung verschwindet, und der Garten ist da: Pforte, Straßenlaterne, nasses Pflaster. Mitten darin, viel zu groß, das Boot, und auf der Reling die Ente. Sie hebt den Kopf und schaut genau uns an. Drei Sekunden nichts. | Bernstein wird Dämmerblau | nur der Kopf | Stille | Hinweis: Tap the lamp |
+| 19–23 | Klick, von selbst wieder an. Einen Augenblick liegt der Schein auf Boot und Ente, dann nimmt die Spiegelung das Bild. | Bernstein | | Klick; `night` setzt ein | [19.5–22.5] Just to be sure. |
+| 23–34 | Rückwärts durch das Fenster hinaus, übers Dach, in den Abend, bis alles im Bild ist: links der Bus, in der Mitte das Haus, rechts im Garten, viel zu groß, das Boot. Die Pforte lehnt ausgehängt am Zaun. An der Hintertür der kleine Baum, der längst bis zur Dachrinne reicht, daneben zwei Gießkannen, eine größere, eine kleinere. **Zum ersten Mal steht die Kamera ganz still.** | viel Himmel, Petrol bis Mauve, warmes Licht in Bus, Haus und Boot | Rauch aus dem Schornstein | `night` trägt | [29–32.5] The drawer still doesn't close. |
+| 34–40 | Das Bild bleibt stehen und wird zum Schlussbild der App. | | Die Ente hebt vom Boot ab, fliegt übers Dach und aus dem Bild. Alles andere bleibt. | Flügelschlag, letzter Akkord | – |
 
 **Danach, auf demselben Bild:** Schlusstext (Abschnitt 6), dann „Day 0“. **Bus, Haus und Boot sind einzeln antippbar** und öffnen Kapitel 2, 1 und 3. Darunter dieselben drei als beschriftete Knöpfe: „Look in on the bus“, „Go inside“, „Back on board“. Die letzte Tagebuchseite beginnt mit dem eigenen Foto des eigenen Fensters (Tag 42), unbearbeitet. Fehlt es: das gezeichnete Fenster.
 
 ### Die Filmtexte als eine kleine Geschichte
 
-Last night's map did not survive the tide. The boat is empty, almost. The cat is facing the wrong way. '… all the way out!' You take it as sailing advice. – The cat declines to lean. – Somebody switches on the sea. 'Found what.' 'You know what.' – The orange is let through. – Somebody has laid the table. She denies everything. – The sea was never good with dates. – Everybody else painted a ship. That is your roof. – There is nothing in any direction. She has picked one anyway. – Last night at sea. Nobody goes below. – The hallway sways a little. The cat does not. All the way out. – Just to be sure. The drawer still doesn't close.
+The bus goes home by freighter. The boat is empty, almost. '… all the way out!' You take it as sailing advice. Just passing through. No hurry. – The lantern declines to lean. – Somebody switches on the sea. 'Found what.' 'You know what.' – The orange changes its mind. – Somebody has laid the table. You deny everything. – The sea was never good with dates. – Everybody else painted a ship. That is your roof. – There is nothing in any direction. The duck has picked one anyway. – Last night at sea. Nobody goes below. – The hallway sways a little. The house does not. All the way out. – Just to be sure. The drawer still doesn't close.
 
 ---
 
@@ -304,31 +305,31 @@ Last night's map did not survive the tide. The boat is empty, almost. The cat is
 
 ### Auftakt · Đà Nẵng · Knopf „Cast off“ (grenzt an das Schema: höchstens 75 Wörter)
 
-> The bus goes home by freighter; it has earned a rest. On the pier lies a small wooden boat: For sale, Hamburg only. The woman in the straw hat needs your address for the papers. She reads it twice, halves the price and adds the old logbook. 'Start at the back,' she says. 'You're going the other way.' The best seat is already taken by the cat. The woman doesn't seem surprised.
+> The bus goes home by freighter; it has earned a rest. On the pier lies a small wooden boat: For sale, Hamburg only. The woman in the straw hat needs your address for the papers. She reads it twice, halves the price and puts the old logbook on the best seat. 'Start at the back,' she says. 'You're going the other way.' You ask about the discount. She pours more coffee.
 
 ### Halt 1 · Lý Sơn · „Start at the back“
 
-> You anchor off a field of garlic, and for once the wind seasons the dinner. The old logbook lies open under the lamp. It is written in two hands, one neat and one not, and they disagree in the margins. 'Start at the back,' she had said. One of you, who shall remain nameless, turns to page one all the same. There is no page one, only a very neat edge close to the spine. The cat lies down on the book and considers the matter closed.
+> You anchor off a field of garlic, and for once the wind seasons the dinner. The old logbook lies open under the lamp. It is written in two hands, one neat and one not, and they disagree in the margins. 'Start at the back,' she had said. One of you, who shall remain nameless, turns to page one all the same. There is no page one, only a very neat edge close to the spine. The wind shuts the book and considers the matter closed.
 
 ### Halt 2 · Borneo · „The pencil“
 
-> The river is the colour of strong tea, and the local boats go klotok, klotok, which is also their name. In a tree an orangutan watches you mark your course on the old chart. He holds out a hand, so you pass him the pencil. He tests it, approves and keeps it. From here on, you write in ink. The cat sits at the far end of the old pencil line. It doesn't stop at the harbour in Hamburg. It carries on for three millimetres, on to dry land.
+> The river is the colour of strong tea, and the local boats go klotok, klotok, which is also their name. In a tree an orangutan watches you mark your course on the old chart. He holds out a hand, so you pass him the pencil. He tests it, approves and keeps it. From here on, you write in ink. Next to yours runs the old pencil line, all the way home. It doesn't stop at the harbour in Hamburg. It carries on for three millimetres, on to dry land.
 
 ### Halt 2 · Cocos Islands · „The pencil“
 
-> The island is a ring of sand with a glowing lagoon inside, like a swimming pool nobody has to clean. You mark your course on the old chart and put the pencil down. A hermit crab inspects it, approves and leaves with it, very slowly. Neither of you has the heart. From here on, you write in ink. The cat sits at the far end of the old pencil line. It doesn't stop at the harbour in Hamburg. It carries on for three millimetres, on to dry land.
+> The island is a ring of sand with a glowing lagoon inside, like a swimming pool nobody has to clean. You mark your course on the old chart and put the pencil down. A hermit crab inspects it, approves and leaves with it, very slowly. Neither of you has the heart. From here on, you write in ink. Next to yours runs the old pencil line, all the way home. It doesn't stop at the harbour in Hamburg. It carries on for three millimetres, on to dry land.
 
 ### Halt 3 · Open Ocean · „Not in the log“
 
-> There is no land, so the cat has nothing to turn her back on. She manages. You turn her round, as an experiment. She turns back, like a compass with opinions. Somewhere near here, on another night, the old log starts to whisper. 'Do you think they have found it by now?' 'Found what.' 'You know what.' 'Then don't write it in the log.' You read it out twice, very quietly, although there is nobody for a thousand miles.
+> There is no land, so for once there is nothing to point at. You try anyway. 'Home is that way,' says one of you. 'That is the cupboard,' says the other. Somewhere near here, on another night, the old log starts to whisper. 'Do you think they have found it by now?' 'Found what.' 'You know what.' 'Then don't write it in the log.' You read it out twice, very quietly, although there is nobody for a thousand miles.
 
 ### Halt 4 · Seychelles · „Behind a plank“
 
-> A wave tips the boat, quite politely, and something rolls out from behind the plank the cat has been sitting on: one German mark, out of work since 2002. The old log swore it had gone overboard. On the beach you toss it, to see whether it still works. It lands under a giant tortoise, who sees no reason to lift a foot. You wait. That evening you add a rule to the log: Nothing is ever lost on a boat. It has only slid behind something.
+> A wave tips the boat, quite politely, and something rolls out from behind the plank you have both been leaning on: one German mark, out of work since 2002. The old log swore it had gone overboard. On the beach you toss it, to see whether it still works. It lands under a giant tortoise, who sees no reason to lift a foot. You wait. That evening you add a rule to the log: Nothing is ever lost on a boat. It has only slid behind something.
 
 ### Halt 4 · Madagascar · „Behind a plank“
 
-> A wave tips the boat, quite politely, and something rolls out from behind the plank the cat has been sitting on: one German mark, out of work since 2002. The old log swore it had gone overboard. Under the baobabs you toss it, to see whether it still works. A white sifaka hops in sideways, catches it, bites it and hands it back, disappointed. That evening you add a rule to the log: Nothing is ever lost on a boat. It has only slid behind something.
+> A wave tips the boat, quite politely, and something rolls out from behind the plank you have both been leaning on: one German mark, out of work since 2002. The old log swore it had gone overboard. Under the baobabs you toss it, to see whether it still works. A white sifaka hops in sideways, catches it, bites it and hands it back, disappointed. That evening you add a rule to the log: Nothing is ever lost on a boat. It has only slid behind something.
 
 ### Halt 5 · Cape Town · „No name on it“
 
@@ -336,11 +337,11 @@ Last night's map did not survive the tide. The boat is empty, almost. The cat is
 
 ### Halt 6 · Saint Helena · „Found WHAT?“
 
-> In Jamestown a staircase goes straight up the rock, 699 steps, and you carry a postcard to the top, because one writes better with a view. It is for the pier in Đà Nẵng and has two words on it: 'Found WHAT?' Then you carry it down again, because the post office is at the bottom. The cat has waited there. She puts a paw on the question mark while the ink is still wet. The man at the counter looks at it for a while and stamps around it.
+> In Jamestown a staircase goes straight up the rock, 699 steps, and you carry a postcard to the top, because one writes better with a view. It is for the pier in Đà Nẵng and has two words on it: 'Found WHAT?' Then you carry it down again, because the post office is at the bottom. A single drop of rain lands on the question mark while the ink is still wet. The man at the counter looks at it for a while and stamps around it.
 
 ### Halt 6 · Cape Verde · „Found WHAT?“
 
-> In Mindelo the music starts before the chairs are out. You write a postcard at the table next to the band. It is for the pier in Đà Nẵng and has two words on it: 'Found WHAT?' The singer reads it over your shoulder between two verses and nods, as if she would like to know, too. The cat puts a paw on the question mark while the ink is still wet. At the post office, the man at the counter hums the last verse and stamps around it.
+> In Mindelo the music starts before the chairs are out. You write a postcard at the table next to the band. It is for the pier in Đà Nẵng and has two words on it: 'Found WHAT?' The singer reads it over your shoulder between two verses and nods, as if she would like to know, too. A drop of something lands on the question mark while the ink is still wet. At the post office, the man at the counter hums the last verse and stamps around it.
 
 ### Halt 7 · Azores · „Everybody else painted a ship“
 
@@ -348,15 +349,15 @@ Last night's map did not survive the tide. The boat is empty, almost. The cat is
 
 ### Halt 8 · Heligoland · „Where nobody can miss it“
 
-> Drizzle, red rock, and every five seconds the lighthouse checks on you. The last page of the logbook is nearly the first. 'O. has left the new people a note,' it says. 'Where nobody can miss it.' You look at each other. You have hung every picture in that house yourselves, and you have missed it. One of you suggests the attic. The other suggests asking for the money back. The cat washes a paw, very thoroughly, and withholds comment.
+> Drizzle, red rock, and every five seconds the lighthouse checks on you. The last page of the logbook is nearly the first. 'O. has left the new people a note,' it says. 'Where nobody can miss it.' You look at each other. You have hung every picture in that house yourselves, and you have missed it. One of you suggests the attic. The other suggests asking for the money back. The lighthouse checks on you again and withholds comment.
 
 ### Halt 9 · Home · „All the way out“ (nach Film 9; allein verständlich)
 
-> So it wasn't sailing advice. You pull the kitchen drawer all the way out, the one nobody can close, and behind it, upright and very dusty, stands page one. They built the boat in your garden and were forty centimetres too optimistic about the gate. Leave a light on, it says, and feed the cat once a day. You have managed one of the two. Outside, bus and boat are blocking the whole street. You take the gate off its hinges, and the boat is home.
+> So it wasn't sailing advice. You pull the kitchen drawer all the way out, the one nobody can close, and behind it, upright and very dusty, stands page one. They built the boat in your garden and were forty centimetres too optimistic about the gate. Leave a light on, it says, and water the little tree once a week. You have managed one of the two. Outside, bus and boat are blocking the whole street. You take the gate off its hinges, and the boat is home.
 
-### Schluss · „Two bowls“ (`ending.json`, über dem Schlussbild)
+### Schluss · „Two watering cans“ (`ending.json`, über dem Schlussbild)
 
-> Two bowls stand by the back door, a bigger petrol-blue one and a smaller pink one. You look at page one again, and then at each other. 'Since when?' 'Since the first week.' 'Same.' All this time, each of you thought you were the only one. The boat fills most of the garden. The cat sits down between the bowls with her back to the boat, the bus and the evening sky, facing the house, as she has done since Vietnam. She withholds comment.
+> Two watering cans stand by the back door, a bigger petrol-blue one and a smaller pink one. You look at page one again, and then at each other. 'Since when?' 'Since the first week.' 'Same.' All this time, each of you thought you were the only one. That explains the little tree, which has reached the gutter. The boat fills the rest of the garden. A duck lands on its railing, looks at the bus, the house and the two of you, and has somewhere else to be. You don't.
 
 ---
 
@@ -369,14 +370,14 @@ F = Frage (24, davon 3 Kurswahlen) · E = echtes Leben (9) · N = Notiz, Foto (1
 | **1 Lý Sơn** | | | |
 | 1 G | F Satz | What did she say? | First watch, and it won't leave you alone: The woman shouted '… all the way out!' I think the first half was … *(höchstens 24 Zeichen; kehrt in Film 9 wieder)* |
 | 2 G | N Notiz, b | Naming rights | In 412 days the last crew never agreed on a name. You have until tonight. Argue over dinner, then one of you writes it down: just the name. *(höchstens 20 Zeichen aufs Heck; ab Tag 6 in den Filmen)* |
-| 3 G | F Wer | Second dinner | The cat has had dinner. She says she hasn't. Which of us gives in first? |
+| 3 G | F Wer | Just passing through | A duck lands on the railing at night, has a look round and flies on. Which of us has already given it a name? |
 | 4 G | F Kurs | Borneo or Cocos? | Kurswahl 1, Kapitän b |
 | 5 | E beide | One good knot | Take two shoelaces, look up the bowline and learn it together. Then tie it with your eyes closed. |
 | **2 Borneo / Cocos** | | | |
 | 6 | N Notiz, a | First watch | Your partner is asleep below: one sound, one light, and one thing you would have told them if they were awake. |
 | 7 | F Satz | How to wake me | If you ever have to wake me for my watch, the safest way is … |
 | 8 G | N Notiz, beide | Two hands | Today's log entry in two dry sentences, facts only. Don't show each other. See whether you spent the same day. |
-| 9 G | F Auswahl | The tuna question | Two tins of tuna are missing, and nobody has said anything. What is the official explanation? – The cat can open tins / Bad arithmetic / The other one / No comment |
+| 9 G | F Auswahl | The biscuit question | Two biscuits are missing, and nobody has said anything. What is the official explanation? – The sea air / Bad arithmetic / The other one / No comment |
 | 10 | F Rangliste | Moving in | What makes an empty boat ours first? – The smell of coffee / A lamp in the right place / Something on the wall / Somebody else's socks |
 | **3 Open Ocean** | | | |
 | 11 | E beide | Lights out | Ten minutes without any light, at the window together. Count the lights you can see. The furthest one is a ship. Decide where it's going. |
@@ -388,7 +389,7 @@ F = Frage (24, davon 3 Kurswahlen) · E = echtes Leben (9) · N = Notiz, Foto (1
 | 16 | N Notiz, b | While you were asleep | Your partner is asleep below. Report one thing they missed. It may be very small. |
 | 17 | F Wer | The long way round | Which of us turns a ten-minute walk into an afternoon? *(2 Fassungen)* |
 | 18 G | N Foto, beide | It went somewhere | The old log says a coin went overboard. The other hand says it went somewhere. Look behind one thing at home that hasn't moved in a year. Photograph your find. Dust counts, if it's impressive. |
-| 19 G | F Auswahl | The cat's log | The cat keeps a log of her own. What does it say about you today? – Adequate staff / Talks too much / Warm lap, poor sailor / Suspiciously close to my cushion / Shows promise |
+| 19 G | F Auswahl | The duck's report | The duck stayed for four minutes last night and flew on. What does it tell the others about you? – Good lamp, no bread / Talks in their sleep / Friendly, but slow / Suspiciously tidy / Would land again |
 | 20 | F Satz | Lost and found | The thing I was completely sure I had lost, until it turned up again: … |
 | **5 Cape Town** | | | |
 | 21 | E a liest | A voice in the dark | Read your partner a few pages tonight. A washing machine manual in a dramatic voice is better. |
@@ -404,7 +405,7 @@ F = Frage (24, davon 3 Kurswahlen) · E = echtes Leben (9) · N = Notiz, Foto (1
 | 30 | F Wer | Just once more | Saint Helena: Halfway up, which of us says 'nearly there'? · Cape Verde: At midnight, which of us says 'one more song'? *(2 Fassungen)* |
 | **7 Azores** | | | |
 | 31 G | N Notiz, beide | One line back | Read what the other one wrote in Lisbon, then answer it: one line, from here, from now. *(Notizen stehen auch ohne Film in der Aufgabe bzw. im alten Tagebuch)* |
-| 32 | F Auswahl | Fifty years from now | Other crews will look at our picture. What should they think? – Professionals / They clearly had snacks / Nice cat / Who gave them paint? |
+| 32 | F Auswahl | Fifty years from now | Other crews will look at our picture. What should they think? – Professionals / They clearly had snacks / Nice duck / Who gave them paint? |
 | 33 | E beide | Point home | The next time you are out together, stop, close your eyes and both point to where home is. Then check. Whoever is further off carries the bags. |
 | 34 G | N Foto, a | Our mark on the wall | One sheet, one pen, both of you holding it. No plan and no talking. Take its picture. It goes on the harbour wall. |
 | 35 | F Satz | Hang it up | If one moment of this trip hung on our wall at home, it would be … |
@@ -421,7 +422,7 @@ F = Frage (24, davon 3 Kurswahlen) · E = echtes Leben (9) · N = Notiz, Foto (1
 | 44 G | E beide | A page for the next people | You could have been home yesterday. Neither of you has mentioned it. Write one page together for whoever lives here after you: one warning, one tip, one thing you never got round to fixing. Then put it where nobody can miss it. |
 | 45 G | E beide | The last round | Walk through your own home, room by room; in each one, tell something that happened there. Then switch everything off, except one small light. |
 
-**Was die Aufgaben im echten Leben auslösen, bevor die Geschichte es zeigt:** Tag 28 schicken sie selbst ein Paket ohne Namen (nach der Kapstadt-Szene). Tag 41 beichten sie eine heimliche Freundlichkeit (vor den zwei Näpfen). Tag 44 liegt in ihrer echten Wohnung eine echte Seite für die nächsten Leute.
+**Was die Aufgaben im echten Leben auslösen, bevor die Geschichte es zeigt:** Tag 28 schicken sie selbst ein Paket ohne Namen (nach der Kapstadt-Szene). Tag 41 beichten sie eine heimliche Freundlichkeit (vor den zwei Gießkannen). Tag 44 liegt in ihrer echten Wohnung eine echte Seite für die nächsten Leute.
 
 Entfallen aus dem Grundkonzept: „Make and mend“, „Round the corner“, „Draw by radio“. Gut als Ersatz, falls dem Nutzer eine Aufgabe nicht gefällt. Eine Ersatzaufgabe nennt nie die Küchenschublade.
 
@@ -431,11 +432,12 @@ Entfallen aus dem Grundkonzept: „Make and mend“, „Round the corner“, „
 
 **Ton und Stoff**
 - Abfahrt am hellen Morgen, vergnügt, mit Strohhut und Kaffeekanne. Kein Lichtzeichen vom Ufer, kein fremdes Boot bei Nacht, kein Nachtauslaufen, kein „Wiedersehen unter Tränen“. Auf dem ganzen Weg nichts, was an Flucht, Piraten oder Seenot erinnert. Das Meer ist nirgends gefährlich.
-- Ein Vulkan (Azoren), eine Treppe (Saint Helena), eine Schildkröte (Seychellen), eine Katze. Zu Hause deshalb kein Treppenhaus zeigen. Keine Delfine und Wale.
+- Ein Vulkan (Azoren), eine Treppe (Saint Helena), eine Schildkröte (Seychellen), eine Ente. Zu Hause deshalb kein Treppenhaus zeigen. Keine Delfine und Wale.
 - Indien und die Türkei kommen nicht vor, auch nicht als Ziel, Ware oder Beschriftung der Karte. „Indian Ocean“ steht nirgends im App-Text, dort heißt es „Open Ocean“.
 - Keine Gesichter, keine Hände in Nahaufnahme. Petrol und größer = seins, rosa und kleiner = ihres. H. und O. bekommen diese Farben nie.
 - H. und O. bleiben am Rand: höchstens sechs Zeilen je Halt, keine Lebensweisheiten, kein Vergleich mit dem Paar. Sie leben und trinken Kaffee.
-- Die Katze wird nie niedlich genannt und kommentiert nichts. „Withholds comment“ steht genau zweimal: Szene 8 und Schlusstext.
+- **Keine Haustiere** (Wunsch des Nutzers, 2026-12-22): keine Katze, kein Napf, kein Körbchen, auch nicht als Stück, Requisite oder Pointe. Wilde Tiere an den Zielen bleiben. Die Katze in Kapitel 1 und 2 wird nicht angefasst, Kapitel 3 erwähnt sie nicht.
+- **Die Ente** bleibt nie: höchstens vier Sekunden im Bild, dann fliegt sie. Kein Name, kein Futter, kein „unsere Ente“. „Withholds comment“ steht genau einmal, in Szene 8, beim Leuchtturm.
 - Kein Text nennt die Form des Dachfensters, Liebe, Schicksal oder „Zuhause ist, wo …“. Folgt auf etwas Warmes nichts Trockenes, fehlt noch ein Satz.
 - Keine Mahnung, keine Serie, kein Verlust. Das Licht zu Hause geht nie aus.
 
@@ -443,8 +445,8 @@ Entfallen aus dem Grundkonzept: „Make and mend“, „Round the corner“, „
 - Keine Szene und keine Aufgabe nennt oder setzt voraus, welches Geschenk am Meilenstein liegt. Szene 5 spricht nur vom alten Paket aus Kapitel 1 und sagt nie, was darin war.
 - Mitteilungen, Home und Tagebuch verraten nie etwas aus einem Film oder einer Logbuchseite, die der andere noch nicht gesehen hat.
 - Vor Tag 45 kommt das Wort „drawer“ genau einmal vor, beiläufig an Tag 23. Sonst nirgends, auch nicht in Gutscheinen, Stücken oder Vorlesetexten. Tag 44 („never got round to fixing“) darf daran erinnern, ohne es zu nennen.
-- Die Katze muss in jeder Landschaft *und* in jedem Postkarten-Ausschnitt von hinten zu sehen sein. Am Ende lohnt es sich, zurückzublättern.
-- Im Angebot der Bauzüge ist kein Bleistift, kein Napf, kein Logbuch, keine Schublade und keine Flaschenpost.
+- „The little tree“ kommt vor Tag 45 genau einmal vor, auf der Logbuchseite von Halt 6. In den Bildern von Kapitel 1 und 2 wird dafür nichts ergänzt; der Baum steht nur im Schlussbild.
+- Im Angebot der Bauzüge ist kein Bleistift, keine Gießkanne, kein Logbuch, keine Schublade und keine Flaschenpost.
 - Reihenfolge der Antworten und ids der Kurswahlen sind nach dem Start eingefroren.
 - Neue vietnamesische Begriffe: Lý Sơn, Về nhà mình (ungeprüft). Đà Nẵng steht schon in `vi-terms.json`.
 
@@ -454,9 +456,10 @@ Entfallen aus dem Grundkonzept: „Make and mend“, „Round the corner“, „
 
 ## 9. Offen
 
-1. **Vorbesitzer (Entscheidung des Nutzers).** *Ausweichfassung „Nebenan“, falls nein:* H. und O. wohnten nebenan und haben den beiden vor dem Einzug ihren alten Küchenschrank überlassen; das Boot entstand im Nachbargarten. Ruf, Logbuch, Paket („to the new people next door“), Karte, Schublade und Näpfe bleiben Wort für Wort. Zu ändern sind Film 6 (zwei Dächer: „The one on the right is yours.“), Seite 1, 3, 5 und 7, die Szenen 5, 7, 8 und 9 in je ein bis zwei Sätzen, Frage 27 und 43. Das Boot steht am Ende in beiden Gärten zugleich, weil der Zaun fehlt. Schwächer, weil das eigene Dach nicht mehr allein an der Mauer hängt.
-2. **Am iPhone zu beweisen, bevor mehr entsteht:** das durchleuchtete Segel (Film 1, 27–36 s) und die Katze von hinten. Trägt eines nicht, wird der Auftakt neu gedacht.
+1. **Vorbesitzer (Entscheidung des Nutzers).** *Ausweichfassung „Nebenan“, falls nein:* H. und O. wohnten nebenan und haben den beiden vor dem Einzug ihren alten Küchenschrank überlassen; das Boot entstand im Nachbargarten. Ruf, Logbuch, Paket („to the new people next door“), Karte, Schublade und Gießkannen bleiben Wort für Wort. Zu ändern sind Film 6 (zwei Dächer: „The one on the right is yours.“), Seite 1, 3, 5 und 7, die Szenen 5, 7, 8 und 9 in je ein bis zwei Sätzen, Frage 27 und 43. Das Boot steht am Ende in beiden Gärten zugleich, weil der Zaun fehlt. Schwächer, weil das eigene Dach nicht mehr allein an der Mauer hängt.
+2. **Am iPhone zu beweisen, bevor mehr entsteht:** Film 1 als Ganzes, vor allem das durchleuchtete Segel (20–35 s) und die Ente (39–45 s).
 3. **Farbbänder** auf dem weißen Meer (Film 3) und im Dämmerhimmel (Film 10): Dithering einplanen, dunkle Schrift auf Weiß.
 4. **Film 6** steht und fällt damit, dass das gemalte Haus sofort als ihres erkannt wird. Mit einer Person testen, die nur Kapitel 1 kennt.
-5. **Bewusste Freiheiten:** Ein Leuchtturmstrahl wirft auf diese Entfernung keine Schatten aufs Segel; die Flaschen aus Lissabon bleiben zusammen; Drachenbrücke und Frachter kommen in Film 1 nicht in einem Bild vor, damit nichts Falsches behauptet wird.
+5. **Bewusste Freiheiten:** Ein Leuchtturmstrahl wirft auf diese Entfernung keine Schatten aufs Segel; die Flaschen aus Lissabon bleiben zusammen; in Film 1 liegen Drachenbrücke und offenes Meer näher beieinander als in Wirklichkeit; eine Stockente so weit draußen ist ein Scherz.
 6. **Belege** aus den Entwürfen (Suchauszüge, nicht erneut geprüft): Milchmeer 2019 mit dunkler Bugwelle, Mauer in Horta, 699 Stufen, Post unten in Jamestown, Helgoland ein Blitz je fünf Sekunden, Tischtuch löst sich auf halber Höhe auf. Vor dem Zeichnen je Halt Fotos ansehen.
+7. **Idee, nicht zugesagt:** Abends (nach der Uhr des Geräts) landet die Ente auch auf dem eigenen Boot auf Home, selten und für wenige Sekunden. Als kleine SVG-Bewegung zu prüfen, „Bewegung reduzieren“ beachten.
