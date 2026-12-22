@@ -1,6 +1,7 @@
-# Kapitel 3 – Konzept „The Long Way Home“ (Vorschlag, noch nicht freigegeben)
+# Kapitel 3 – Grundkonzept „The Long Way Home“
 
-Stand 2026-12-21. Die Richtung „Segelboot nach Hause“ hat der Nutzer gewählt, alles Weitere hier ist Vorschlag.
+Stand 2026-12-21. Die Richtung „Segelboot nach Hause“ hat der Nutzer gewählt, Route und Abfahrt am 2026-12-22 bestätigt.
+**Fortsetzung mit Geschichte, Filmen, Szenen und allen Aufgaben: `kapitel-3-konzept.md`, Technik: `kapitel-3-technik.md`, Probefilm: `kapitel-3-film/`.** Wo sie sich widersprechen, gilt das neuere Konzept.
 Entstanden aus drei unabhängigen Entwürfen und zwei Gutachten; Seeweg, Kartenabstände und Platzrechnung nachgerechnet.
 Diese Datei liest kein Bau- und kein Testschritt.
 
@@ -17,7 +18,7 @@ Diese Datei liest kein Bau- und kein Testschritt.
 - 20 Plätze = 15 Bauzüge + 5 Dekostücke, ohne Reserve. 31 Stücke im Angebot + 5 Dekostücke = 36 Zeichnungen.
 - Geschenke: Gutscheine an 10, 20, 30 und 45, Dekostücke an 5, 15, 25, 35 und 40. An den Halten zur Wahl liegt damit nie ein Stück, das zur falschen Insel gehört. Nur an 15 fallen Dekostück und Bauzug zusammen.
 
-## Route (mit dem Nutzer abzustimmen)
+## Route (vom Nutzer bestätigt am 2026-12-22)
 
 | Halt | Insel | Zur Wahl | Bild |
 | --- | --- | --- | --- |
