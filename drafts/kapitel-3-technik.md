@@ -191,4 +191,4 @@ Jeder Push auf `main` erreicht echte Geräte und braucht die Zustimmung des Nutz
 
 1. **Auf dem iPhone ruckelt es oder iOS beendet die App.** Hier nicht messbar; der Rechner sagt darüber fast nichts. Gegenmittel: Phase B vor allem anderen, Stufen, Schutz vor der Absturzschleife, ruhige Fassung.
 2. **Der Umbau für das Boot verändert unbemerkt Bus, Karte oder Tagebuch von Kapitel 2.** Beides nutzt dieselben Bausteine. Gegenmittel: Phase A zuerst, neue Felder nur mit der heutigen Vorgabe, Vergleich Zeichen für Zeichen.
-3. **Umfang.** Zehn Filme in dieser Qualität plus 14 Landschaften, 36 Stücke und Kurswahl neben dem laufenden Kapitel 2. Gegenmittel: wenige gemeinsame Bausteine (Meer, Himmel, Boot, Ente, Licht), Drehbücher als Daten, klare Streichliste.
+3. **Umfang.** Elf Filme in dieser Qualität plus 14 Landschaften, 37 Stücke, ein Boot in drei Größen mit zwei Baustellen und Kurswahl neben dem laufenden Kapitel 2. Gegenmittel: wenige gemeinsame Bausteine (Meer, Himmel, Boot, Ente, Licht), Drehbücher als Daten, klare Streichliste.
