@@ -1,0 +1,127 @@
+<div class="screen">
+  <header class="dusk">
+    <button class="back" type="button">
+      <svg aria-hidden="true" viewBox="0 0 24 24">
+        <path d="M14.500 5.500 8 12l6.500 6.500">
+      Back
+    <p class="eyebrow">
+      Stop 1 of 12
+    <h2>
+      Hamburg
+    <p class="note">
+      Germany · 2–6 Sep
+  <div class="page">
+    <article aria-label="Travel journal: Hamburg" class="book" data-stop="hamburg" data-testid="journal">
+      <div class="spread">
+        <section aria-label="Postcard from Hamburg" class="leaf left">
+          <div class="postcard" data-stop="hamburg" data-testid="postcard">
+            <div class="front">
+              <div class="picture">
+                <svg aria-label="Postcard picture: Hamburg" preserveAspectRatio="xMidYMid slice" role="img" viewBox="1000 0 600 400"> [Zeichnung: 65655 Zeichen, 9c0441de]
+            <div class="back">
+              <div class="head">
+                <div class="title">
+                  <h3>
+                    Greetings from
+                    <span class="place">
+                      Hamburg
+                  <p class="region">
+                    Germany
+                <div aria-hidden="true" class="stamps">
+                  <svg class="stamp" viewBox="0 0 56 68"> [Zeichnung: 755 Zeichen, 00bc0306]
+                  <svg class="postmark" viewBox="0 0 96 48">
+                    <circle class="ring" cx="24" cy="24" r="19">
+                    <circle class="ring thin" cx="24" cy="24" r="15">
+                    <path class="waves" d="M46 14q5-4 10 0t10 0 10 0 10 0M46 24q5-4 10 0t10 0 10 0 10 0M46 34q5-4 10 0t10 0 10 0 10 0">
+                    <text class="day" text-anchor="middle" x="24" y="24">
+                      2
+                    <text class="month" text-anchor="middle" x="24" y="33">
+                      Sep
+              <p class="message">
+                Moin from the harbour! The Elbe is glowing, the cranes are blinking goodbye, and the bus is still wonderfully empty. First stop on a very long road east, and we get to do it together.
+              <div class="address">
+                <span class="to">
+                  To
+                <span class="who">
+                  Mira & Tom
+        <section aria-label="Memories from Hamburg" class="leaf right">
+          <span aria-hidden="true" class="stitches">
+          <div class="item ask" data-kind="question" data-n="1" data-testid="journal-item">
+            <p class="eyebrow">
+              We asked each other
+            <h3>
+              On a long road trip, which one are you?
+            <dl>
+              <div>
+                <dt>
+                  Tom
+                <dd data-slot="b">
+                  Chief napper
+              <div>
+                <dt>
+                  Mira
+                <dd data-slot="a">
+                  DJ
+            <p class="hearts" data-testid="journal-hearts">
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M12 20.5C4.5 15.2 2.5 11.5 4.3 8.3 6 5.4 9.9 5.5 12 8.4c2.1-2.900 6-3 7.700-.1 1.800 3.200-.2 6.900-7.700 12.200z">
+              Mira guessed it
+          <div class="item" data-kind="photo" data-task="photo-travel-mascot" data-testid="journal-item">
+            <p class="eyebrow">
+              Our travel mascot
+            <div class="prints">
+              <figure class="print" style="--tilt: -1.5deg;">
+                <figure class="photo" data-photo="photo-travel-mascot-a" data-testid="photo" style="aspect-ratio: 8 / 6;">
+                  <img alt="Somebody had to eat it." height="6" src="blob:" width="8">
+                <figcaption>
+                  <span class="cap">
+                    Somebody had to eat it.
+                  <span class="by">
+                    Mira
+          <div class="item ask" data-kind="question" data-n="3" data-testid="journal-item">
+            <h3>
+              A year by the water: lighthouse or houseboat?
+            <dl>
+              <div>
+                <dt>
+                  Tom
+                <dd data-slot="b">
+                  Lighthouse
+              <div>
+                <dt>
+                  Mira
+                <dd data-slot="a">
+                  Houseboat
+            <p class="hearts" data-testid="journal-hearts">
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M12 20.5C4.5 15.2 2.5 11.5 4.3 8.3 6 5.4 9.9 5.5 12 8.4c2.1-2.900 6-3 7.700-.1 1.800 3.200-.2 6.900-7.700 12.200z">
+              Both guessed it
+          <div class="item ask" data-kind="question" data-n="5" data-testid="journal-item">
+            <h3>
+              Which of us would know half the campsite by name after the first evening?
+            <dl>
+              <div>
+                <dt>
+                  Tom
+                <dd data-slot="b">
+                  Tom
+              <div>
+                <dt>
+                  Mira
+                <dd data-slot="a">
+                  Both of us
+            <p class="hearts" data-testid="journal-hearts">
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M12 20.5C4.5 15.2 2.5 11.5 4.3 8.3 6 5.4 9.9 5.5 12 8.4c2.1-2.900 6-3 7.700-.1 1.800 3.200-.2 6.900-7.700 12.200z">
+              Both guessed it
+          <section class="scene" data-testid="journal-scene">
+            <h3>
+              Moin, Elbe
+            <p>
+              You sit on the harbour wall with fish rolls in paper, legs dangling above the glowing Elbe. A container ship slides past, so big and so slow that it seems to be standing still while the city moves. Right in front of you, it lets out one long, deep blast of its horn – you feel it all the way down to your toes. You both decide that it was meant for you: an official send-off. The gulls stay to inspect the crumbs, and the long road east begins with salt on your fingers.
+    <nav aria-label="Turn the page" class="turn">
+      <button aria-label="Next stop: Alps" class="quiet next" data-testid="journal-next" type="button">
+        <span>
+          Alps
+        <svg aria-hidden="true" viewBox="0 0 24 24">
+          <path d="M9.500 5.500 16 12l-6.500 6.500">

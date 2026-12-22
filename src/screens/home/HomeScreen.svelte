@@ -15,6 +15,7 @@
   import House from './House.svelte';
   import Lanterns from './Lanterns.svelte';
   import MoveCard from './MoveCard.svelte';
+  import PastChapters from './PastChapters.svelte';
   import TripMap from './TripMap.svelte';
 
   let { view, chapter, move }: { view: HouseView; chapter: Chapter; move: Move | null } = $props();
@@ -54,19 +55,7 @@
             </p>
             <Lanterns milestones={chapter.milestones} lit={(milestone) => done >= milestone} />
           {/if}
-          {#if past.length > 0}
-            <!-- Erst wenn ein Kapitel abgeschlossen ist, gibt es hier etwas zu besuchen. -->
-            <ul class="past">
-              {#each past as { record, chapter: earlier } (record.number)}
-                <li>
-                  <button type="button" class="plain visit" data-testid="past-chapter" onclick={() => (ui.pastChapter = record.number)}>
-                    <span class="visit-title">{earlier.title}</span>
-                    <span class="visit-sub">{earlier.kind === 'house' ? 'Our old home' : 'Our trip together'}</span>
-                  </button>
-                </li>
-              {/each}
-            </ul>
-          {/if}
+          <PastChapters {past} />
         </section>
         {#if trip}
           <div class="journal-row">
@@ -204,37 +193,5 @@
   /* Die Karte der Reise liegt als Blatt auf dem Abendhimmel. */
   .chart-wrap {
     padding: 8px calc(var(--safe-right) + 20px) 26px calc(var(--safe-left) + 20px);
-  }
-
-  /* Abgeschlossene Kapitel: ein ruhiger Knopf je Kapitel unter den Laternen. */
-  .past {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin: 12px 0 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .visit {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    justify-content: center;
-    padding: 6px 16px;
-    border-radius: 14px;
-    background: color-mix(in srgb, var(--cream) 12%, transparent);
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cream) 35%, transparent);
-    color: var(--cream);
-    line-height: 1.25;
-  }
-
-  .visit-title {
-    font-weight: 700;
-  }
-
-  .visit-sub {
-    color: var(--cream-deep);
-    font-size: 0.85rem;
   }
 </style>

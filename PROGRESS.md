@@ -21,6 +21,28 @@ Wiedereinstieg: diese Datei, `tests.json`, `git log`. Regeln und Architektur: `C
 - **Phase 11 – Inhalte Kapitel 2:** abgeschlossen am 2026-12-12, P11-01 bis P11-13 erfüllt (Gutscheintexte und Bus im Endstand am 2026-12-12 vom Nutzer freigegeben), Commit `3fc5882`, live seit 2026-12-13 (siehe Phase 12).
 - **Phase 12 – Abnahme Kapitel 2 | Opus 5.5 (mittel):** geprüft am 2026-12-12, P12-01 bis P12-08 erfüllt. **Live seit Commit `67b522f`** (mit Zustimmung des Nutzers am 2026-12-13 hochgeladen). Der erste Versuch am 2026-12-12 (`7751123`) brach an drei Browser-Tests ab und veröffentlichte nichts; korrigiert wurde nur der Testaufbau. Was nur der Nutzer sehen konnte, hat er am 2026-12-15 bestätigt: Beide iPhones haben aktualisiert (Rest von P12-08); Start, Wischen im Bus, Karte, Tagebuch und Start ohne Netz laufen flüssig (P12-05). Einzelheiten im Abschnitt „Phase 12“.
 - **Auftakt von Kapitel 2 | Opus 5.5 (hoch):** vom Nutzer am 2026-12-14 beauftragt („ja bauen“), gebaut am selben Tag, PA-01 bis PA-07 erfüllt. **Live seit Commit `8364653`** (2026-12-14, 23:09 Uhr, mit Zustimmung des Nutzers). Laut Nutzer am 2026-12-15 auf beiden iPhones angekommen: Die Szene erschien, der Bus fuhr flüssig los. Einzelheiten im Abschnitt „Auftakt von Kapitel 2“.
+- **Kapitel 3, Phase A – Bestand sichern | Opus 5.6:** vom Nutzer am 2026-12-22 beauftragt („ja, fang mit dem ersten bauschritt an“), gebaut am selben Tag, noch **nicht hochgeladen**. Einzelheiten im nächsten Abschnitt.
+
+## Kapitel 3, Phase A – Bestand sichern: gebaut am 2026-12-22
+
+**Anlass:** Haus, Campingbus, Reisetagebuch und Errungenschaften müssen in Kapitel 3 anschaubar bleiben wie bisher (feste Bedingung des Nutzers). Bevor am Boot gebaut wird, muss jede ungewollte Änderung daran auffallen. Plan: `drafts/kapitel-3-technik.md`, Abschnitte 6 und 8.
+
+**Was entstanden ist**
+- **Altstand** `shared/fixtures/house-before-chapter3.json`: das ausgedachte Paar Mira und Tom, mit den heutigen Regeln Tag für Tag durch beide Kapitel gespielt. Alle Antwortarten, Fotos und Notizen von beiden, je Kapitel eine offene Entscheidung, Gutscheine in jedem Stand, drei geheime anstelle eines Dekostücks.
+- **Vier Wächter** über Inhalte, Regeln, Worker und Oberfläche (CLAUDE.md, „Kapitel 1 und 2 sind eingefroren“). Die Vergleichsdateien in `e2e/frozen/` stammen aus einem Build der veröffentlichten Version `8364653`, nicht aus der geänderten App.
+- **Lücke geschlossen:** Beginnt ein neues Kapitel, bevor die App aktualisiert ist, stehen auf Home die Türen zu den früheren Kapiteln, auf Gifts alle Gutscheine (einlösen geht); der Hinweis auf das Update hat einen Knopf „Open settings“. Vorher zeigte jeder Reiter nur den Hinweis.
+- Sonst ändert sich in der App nichts. Die Liste der früheren Kapitel auf Home ist dafür ein eigener Baustein (`PastChapters.svelte`).
+
+**Geprüft**
+- Typprüfung und 662 Vitest-Tests grün, unter Windows und im Linux-Nachbau des Workflows.
+- Browser-Tests: im Linux-Nachbau 107 von 107 grün. Unter Windows 106 von 107; „ohne Sicherung: Mit einem Code von A …“ (`e2e/sync.spec.ts`) riss seine Zeitgrenze, während Linux gleichzeitig lief, und war danach allein sechsmal von sechs grün.
+- Die geänderte App ist auf allen eingefrorenen Bildschirmen Zeichen für Zeichen gleich mit `8364653`, unter Windows auch im Bild.
+- Gegenprobe: Ein um 4 Einheiten verschobenes Stück, eine etwas andere Wandfarbe, 3 px Versatz, eine kleinere Überschrift und ein fehlendes Herz fielen auf; ohne Änderung schlug nichts an.
+- Nicht geprüft: echte iPhones.
+
+**Beobachtet, nicht geändert:** Auf der Karte von Kapitel 2 stehen die Schilder von Chiang Mai, Hạ Long und Đà Nẵng je nach Moment in einer von zwei Lagen, beide lesbar. Das war schon in der veröffentlichten Version so.
+
+**Offen:** hochladen (Zustimmung des Nutzers), danach auf beiden iPhones „Update“ und ein Blick auf Haus und Bus. Die geschlossene Lücke wirkt nur, wenn diese Version vor Kapitel 3 auf beiden Geräten ist.
 
 ## Auftakt von Kapitel 2: gebaut am 2026-12-14
 
@@ -744,12 +766,12 @@ Gebaut am 2026-11-11 auf Fable 5.2 ohne Subagenten (sie waren nicht geladen), ei
   - **Feste Bedingung des Nutzers (2026-12-22):** Haus, Campingbus, Karte, Reisetagebuch, Postkarten, Fotos, Notizen und Gutscheine aus Kapitel 1 und 2 bleiben während und nach Kapitel 3 genauso anschaubar wie bisher. Das wird ein eigener Akzeptanzpunkt mit Test.
   - **Probefilm** `drafts/kapitel-3-film/` (2026-12-22): 65 Sekunden, live gerechnet (WebGL2, gemalte Ebenen, Wasser und Licht im Shader), rund 140 KB Code ohne Bilddateien. **Vom Nutzer für gut befunden** („der film ist gut“). Danach auf seinen Wunsch geändert: keine Katze, keine Haustiere (auf ihrem Platz steht das alte Logbuch); nachts landet eine Ente auf der Reling, sieht sich um und fliegt weiter. Die Geschichte in `drafts/kapitel-3-konzept.md` ist entsprechend umgeschrieben (Ende: zwei Gießkannen statt zweier Näpfe). Geprüft in Edge und WebKit, bei 440×956 und 375×667, im Querformat und mit „Bewegung reduzieren“; rund 1 ms je Bild auf dem Entwicklungsrechner. **Nicht belegt:** Tempo und Wärme auf dem iPhone.
   - **Arbeitsweise (Wunsch des Nutzers, 2026-12-22):** „kein schwarm mehr ab jetzt“ – keine Workflows und keine parallelen Agenten mehr, bis er es wieder will.
-  - **Vor Kapitel 3 zu schließen:** Beginnt Kapitel 3 auf dem Server, bevor eine App aktualisiert ist, zeigt sie auf jedem Reiter nur den Hinweis „This house is further along …“. Haus, Bus, Tagebuch und Gutscheine sind dann bis zum Update nicht erreichbar. Das widerspricht der festen Bedingung oben und muss vor Kapitel 3 auf beiden iPhones behoben sein (`drafts/kapitel-3-technik.md`, Abschnitt 6).
+  - **Vor Kapitel 3 zu schließen, gebaut am 2026-12-22:** Beginnt Kapitel 3 auf dem Server, bevor eine App aktualisiert ist, zeigte sie auf jedem Reiter nur den Hinweis „This house is further along …“. Behoben in Phase A (Abschnitt oben); muss vor Kapitel 3 auf beiden iPhones sein.
   - **Nachbarn statt Vorbesitzer** (Entscheidung des Nutzers, 2026-12-22): Das Haus aus Kapitel 1 hat nie jemand anderem gehört. Das alte Logbuch stammt von den Leuten nebenan; ihr Küchenschrank stand an der Straße, am Ende kommt der Zaun weg. Eingearbeitet in `drafts/kapitel-3-konzept.md`.
   - **Film freigegeben** (Nutzer, 2026-12-22): „film passt“, auch mit Logbuch und Ente. Angesehen am PC; auf dem iPhone noch nicht geprüft.
   - **Wachsendes Boot** (Wunsch des Nutzers, 2026-12-22): Das kleine Boot wird in zwei Häfen (Halt 2 und Kapstadt) zur Segelyacht ausgebaut, während es am Steg liegt. Man trifft dort jemanden, der Schiffe baut, und sieht die Baustelle. **Das Boot kommt nie an Land.** Dazu je eine Ansicht für Deck und Kajüte. Ausgestaltung (Wira und Noor, Bauschritte je Aufgabe, Film 11, 7/13/20 Plätze) als Vorschlag in `drafts/kapitel-3-konzept.md`, Abschnitt 2a, Zeichnungen `drafts/kapitel-3-boot.svg` und `drafts/kapitel-3-werft.svg`.
   - **Ende deshalb geändert, vom Nutzer bestätigt** (2026-12-22, „das neue ende passt so“): Das Boot steht am Schluss nicht mehr im Garten, sondern liegt am Ende der Straße am Steg. Der Zaun kommt trotzdem weg.
-  - Offen: Startzeichen zum Bauen, Phasenplan mit Akzeptanzpunkten, vier Gutscheine (Texte wählt der Nutzer), Test des Films auf dem iPhone. Zuerst Phase A aus `drafts/kapitel-3-technik.md`, Abschnitt 8 (Bestand sichern, Lücke bei nicht aktualisierter App schließen).
+  - Startzeichen zum Bauen gab der Nutzer am 2026-12-22; Phase A ist gebaut (Abschnitt oben). Offen: vier Gutscheine (Texte wählt der Nutzer), Test des Films auf dem iPhone (Phase B), Akzeptanzpunkte für B bis F.
 - Abendpalette (Indigo, Laternengelb) als zweites Farbschema.
 - Die offene App aktualisiert sich von selbst, sobald die Mitteilung über den Schritt des anderen eintrifft (der Service Worker sagt es der offenen Seite, die gleicht ab). Braucht erlaubte Mitteilungen und berührt "keine Echtzeit-Anzeige" – nur, wenn der Nutzer es will; bis dahin gibt es "Refresh".
 - Kursive Fraunces für die vietnamesischen Zweitnamen (bräuchte die Kursiv-Schriftdateien im Precache).

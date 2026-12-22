@@ -1,0 +1,128 @@
+<div class="screen">
+  <header class="dusk">
+    <button class="back" type="button">
+      <svg aria-hidden="true" viewBox="0 0 24 24">
+        <path d="M14.500 5.500 8 12l6.500 6.500">
+      Back
+    <p class="eyebrow">
+      Stop 12 of 12
+    <h2>
+      Đà Nẵng
+    <p class="note">
+      Vietnam · 27–31 Oct
+  <div class="page">
+    <article aria-label="Travel journal: Đà Nẵng" class="book" data-stop="da-nang" data-testid="journal">
+      <div class="spread">
+        <section aria-label="Postcard from Đà Nẵng" class="leaf left">
+          <div class="postcard" data-stop="da-nang" data-testid="postcard">
+            <div class="front">
+              <div class="picture">
+                <svg aria-label="Postcard picture: Đà Nẵng" preserveAspectRatio="xMidYMid slice" role="img" viewBox="232 0 660 440"> [Zeichnung: 79811 Zeichen, 53a734cb]
+            <div class="back">
+              <div class="head">
+                <div class="title">
+                  <h3>
+                    Greetings from
+                    <span class="place">
+                      Đà Nẵng
+                  <p class="region">
+                    Vietnam
+                <div aria-hidden="true" class="stamps">
+                  <svg class="stamp" viewBox="0 0 56 68"> [Zeichnung: 755 Zeichen, 00bc0306]
+                  <svg class="postmark" viewBox="0 0 96 48">
+                    <circle class="ring" cx="24" cy="24" r="19">
+                    <circle class="ring thin" cx="24" cy="24" r="15">
+                    <path class="waves" d="M46 14q5-4 10 0t10 0 10 0 10 0M46 24q5-4 10 0t10 0 10 0 10 0M46 34q5-4 10 0t10 0 10 0 10 0">
+                    <text class="day" text-anchor="middle" x="24" y="24">
+                      27
+                    <text class="month" text-anchor="middle" x="24" y="33">
+                      Oct
+              <p class="message">
+                We made it! Warm sea, a long beach and the dragon bridge glowing at night. The bus is parked, and this feels a lot like home.
+              <div class="address">
+                <span class="to">
+                  To
+                <span class="who">
+                  Mira & Tom
+        <section aria-label="Memories from Đà Nẵng" class="leaf right">
+          <span aria-hidden="true" class="stitches">
+          <div class="item ask" data-kind="question" data-n="56" data-testid="journal-item">
+            <p class="eyebrow">
+              We asked each other
+            <h3>
+              Cầu Rồng, the dragon bridge, breathes real fire on weekend nights. Which dragon powers would you want most? Favourite first.
+            <dl>
+              <div>
+                <dt>
+                  Mira
+                <dd data-slot="a">
+                  Breathing fire › Flying › Guarding treasure › Sleeping for 100 years
+              <div>
+                <dt>
+                  Tom
+                <dd data-slot="b">
+                  Flying › Guarding treasure › Sleeping for 100 years › Breathing fire
+            <p class="hearts" data-testid="journal-hearts">
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M12 20.5C4.5 15.2 2.5 11.5 4.3 8.3 6 5.4 9.9 5.5 12 8.4c2.1-2.900 6-3 7.700-.1 1.800 3.200-.2 6.900-7.700 12.200z">
+              Tom guessed it
+          <div class="item ask" data-kind="question" data-n="58" data-testid="journal-item">
+            <h3>
+              A new place starts to feel like home for me as soon as …
+            <dl>
+              <div>
+                <dt>
+                  Mira
+                <dd data-slot="a">
+                  The second alarm
+              <div>
+                <dt>
+                  Tom
+                <dd data-slot="b">
+                  One more episode
+            <p class="hearts" data-testid="journal-hearts">
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M12 20.5C4.5 15.2 2.5 11.5 4.3 8.3 6 5.4 9.9 5.5 12 8.4c2.1-2.900 6-3 7.700-.1 1.800 3.200-.2 6.900-7.700 12.200z">
+              Tom guessed it
+          <div class="item ask" data-kind="question" data-n="59" data-testid="journal-item">
+            <h3>
+              We made it! How do you want to celebrate the end of a long journey?
+            <dl>
+              <div>
+                <dt>
+                  Mira
+                <dd data-slot="a">
+                  A cake shaped like the bus
+              <div>
+                <dt>
+                  Tom
+                <dd data-slot="b">
+                  Honking the bus horn down the beach
+            <p class="hearts" data-testid="journal-hearts">
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M12 20.5C4.5 15.2 2.5 11.5 4.3 8.3 6 5.4 9.9 5.5 12 8.4c2.1-2.900 6-3 7.700-.1 1.800 3.200-.2 6.900-7.700 12.200z">
+              Tom guessed it
+          <div class="item" data-kind="note" data-task="note-last-page" data-testid="journal-item">
+            <p class="eyebrow">
+              Last page
+            <blockquote class="slip" style="--tilt: 0.5deg;">
+              <p class="text">
+                Today smelled of oranges and warm asphalt. I would like to keep that.
+              <footer>
+                — Mira
+            <blockquote class="slip" style="--tilt: 1.4deg;">
+              <p class="text">
+                The man at the ferry thought we had a plan. Let’s never tell him.
+              <footer>
+                — Tom
+          <section class="scene" data-testid="journal-scene">
+            <h3>
+              Lines in the sand
+            <p>
+              The bus is parked at the end of the beach road, sand on its tyres, going nowhere for once. You walk down to the water barefoot, and the sea is as warm as bathwater. With a stick, one of you draws the whole route in the wet sand: a dot for Hamburg, a wobbly line over mountains and oceans, a little dragon at the end. Over in town, Cầu Rồng, the dragon bridge, glows gold, then blue, then pink. A wave comes and takes Hamburg first. Neither of you minds – you both know the way back.
+    <nav aria-label="Turn the page" class="turn">
+      <button aria-label="Previous stop: Hạ Long" class="quiet prev" data-testid="journal-prev" type="button">
+        <svg aria-hidden="true" viewBox="0 0 24 24">
+          <path d="M14.500 5.500 8 12l6.500 6.500">
+        <span>
+          Hạ Long

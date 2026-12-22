@@ -4,6 +4,9 @@
 // Der dritte Build, `next`, ist nur für e2e/chapters.spec.ts: Er liest das Bündel mit Testkapitel
 // (generated-next/, npm run content:next) und spricht einen zweiten lokalen Worker an, der es ebenfalls kennt.
 // Er entsteht nur hier und nur mit PAARTRIP_CONTENT=next; vite.config.ts bricht ab, wenn die Adresse nicht lokal ist.
+// `known` spricht mit demselben Worker, kennt aber nur Kapitel 1 und 2 (PAARTRIP_CONTENT=played) – die App, die noch kein
+// Update hat, während beim Paar Kapitel 3 schon läuft (e2e/past-chapters.spec.ts). Ausgeliefert wird er unter der Adresse
+// von `next` (phones.ts, `build`).
 // Dazu kommen zwei Bauten für e2e/old-app.spec.ts (dritter lokaler Worker, echte Inhalte): `old` ist die App, wie sie auf den
 // iPhones ist, bevor jemand auf "Update" tippt – das Bündel ohne sein letztes Kapitel (PAARTRIP_CONTENT=old) –, `current` die
 // App mit dem ganzen Bündel. Der Worker kennt in beiden Fällen alle Kapitel.
@@ -27,6 +30,7 @@ function build(dir: string, env: Record<string, string>): void {
 
 for (const [dir, sha] of Object.entries(VERSIONS)) build(dir, { GITHUB_SHA: sha, VITE_API_URL: API_URL });
 build('next', { GITHUB_SHA: 'e2e0003', VITE_API_URL: NEXT_API_URL, PAARTRIP_CONTENT: 'next' });
+build('known', { GITHUB_SHA: 'e2e0006', VITE_API_URL: NEXT_API_URL, PAARTRIP_CONTENT: 'played' });
 build('old', { GITHUB_SHA: 'e2e0004', VITE_API_URL: OLD_API_URL, PAARTRIP_CONTENT: 'old' });
 build('current', { GITHUB_SHA: 'e2e0005', VITE_API_URL: OLD_API_URL });
 
@@ -37,7 +41,7 @@ function mentions(dir: string, text: string): boolean {
   return walk(`dist-e2e/${dir}`);
 }
 if (!mentions('next', 'Test Chapter')) throw new Error('dist-e2e/next enthält das Testkapitel nicht');
-for (const dir of Object.keys(VERSIONS)) {
+for (const dir of [...Object.keys(VERSIONS), 'known']) {
   if (mentions(dir, 'Test Chapter')) throw new Error(`dist-e2e/${dir} enthält das Testkapitel`);
 }
 // Gegenprobe: Der Titel des letzten Kapitels steckt in `current` und nicht in `old` (Titel aus den Inhalten, nicht fest verdrahtet).
@@ -47,4 +51,4 @@ if (chapters.length < 2 || !lastTitle) throw new Error('Für den Build `old` bra
 if (chapters.slice(0, -1).some((chapter) => chapter.title === lastTitle)) throw new Error('Der Titel des letzten Kapitels kommt schon früher vor – die Gegenprobe wäre wertlos');
 if (!mentions('current', lastTitle)) throw new Error(`dist-e2e/current enthält das letzte Kapitel nicht ("${lastTitle}")`);
 if (mentions('old', lastTitle)) throw new Error(`dist-e2e/old enthält das letzte Kapitel ("${lastTitle}")`);
-console.log('E2E-Builds fertig: dist-e2e/v1, dist-e2e/v2, dist-e2e/next, dist-e2e/old, dist-e2e/current');
+console.log('E2E-Builds fertig: dist-e2e/v1, dist-e2e/v2, dist-e2e/next, dist-e2e/known, dist-e2e/old, dist-e2e/current');

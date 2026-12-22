@@ -1,6 +1,6 @@
 {
   "project": "Nhà Mình – PaarTrip",
-  "updated": "2026-12-14",
+  "updated": "2026-12-22",
   "statuses": {
     "open": "noch nicht erfüllt",
     "passed": "mit echtem Check belegt",
@@ -224,6 +224,21 @@
         { "id": "PA-05", "criterion": "Der Worker bleibt unverändert: Der Auftakt steht nicht in seinem Bündel, Stand, Sicht und Aktionen kennen ihn nicht. Fehlt eine der drei Dateien oder stimmt etwas nicht, bricht der Bau ab", "check": "scripts/production-content.test.ts, scripts/content-pipeline.test.ts, shared/content-schema.test.ts", "status": "passed", "note": "Unter worker/ und an den Spielregeln keine Zeile geändert; die genannten Tests grün." },
         { "id": "PA-06", "criterion": "Typecheck, Vitest und Playwright grün, dazu der Durchlauf von Kapitel 2; Review durch pruefer ohne offene Mängel", "check": "npm run typecheck, npm test, npm run test:e2e, npm run test:playthrough, npm run build; pruefer", "status": "passed", "note": "Typecheck 0 Fehler, Vitest 653/653, Playwright 97/97, Build ohne Fehler; Durchlauf von Kapitel 2 grün vor den Korrekturen aus dem Review. Review durch pruefer: acht bestätigte Befunde behoben, aus der Nachprüfung ein geringer Punkt bewusst offen (PROGRESS.md)." },
         { "id": "PA-07", "criterion": "Bild und Text vom Nutzer freigegeben; Hochladen nur mit seiner ausdrücklichen Zustimmung. Danach Workflow grün, Live-Adresse nennt den neuen Commit, Haus des Paars unverändert", "check": "Nutzer; GitHub Actions, Live-Adresse, lesende Abfrage (nur Zahlen)", "status": "passed", "note": "Bild und Text am 2026-12-14 gezeigt, „Ja, hochladen“. Workflow 49399836341 grün, Live-Adresse nennt 8364653, Haus in allen Zahlen unverändert." }
+      ]
+    },
+    {
+      "phase": "Kapitel 3, A",
+      "name": "Bestand sichern: Haus, Campingbus, Reisetagebuch und Gutscheine bleiben, wie sie sind (feste Bedingung des Nutzers, 2026-12-22)",
+      "tests": [
+        { "id": "K3A-01", "criterion": "Jede Änderung an den Inhalten von Kapitel 1 und 2 fällt auf und wird beim Namen genannt", "check": "scripts/frozen-content.test.ts", "status": "passed", "note": "239 Prüfsummen; Inhalte, Regeln und App-Code waren beim Einfrieren gleich mit der veröffentlichten Version 8364653." },
+        { "id": "K3A-02", "criterion": "Ein Haus kurz vor dem Ende der Reise wird zu Ende gespielt und wechselt ins dritte Kapitel, ohne dass sich an Kapitel 1 und 2 oder an einem Gutschein etwas ändert", "check": "shared/frozen-chapters.test.ts, worker/test/before-chapter3.test.ts", "status": "passed", "note": "Altstand shared/fixtures/house-before-chapter3.json (ausgedachtes Paar)." },
+        { "id": "K3A-03", "criterion": "Im dritten Kapitel gehen weiter: feste und geheime Gutscheine aus beiden Kapiteln einlösen, über alte Tipps entscheiden, jedes Foto laden – auch auf einem neu verbundenen Telefon", "check": "worker/test/before-chapter3.test.ts, e2e/past-chapters.spec.ts", "status": "passed", "note": "Über die Schnittstelle vollständig, über die Oberfläche mit je einem Fall." },
+        { "id": "K3A-04", "criterion": "Haus, Bus, Karte, alle zwölf Seiten des Reisetagebuchs und die Gutscheine sehen aus wie in der veröffentlichten Version", "check": "e2e/past-chapters.spec.ts gegen e2e/frozen/", "status": "passed", "note": "Text Zeichen für Zeichen, dazu Bildvergleich unter Windows. Die Vergleichsdateien stammen aus einem Build von 8364653. Gegenprobe: ein um 4 Einheiten verschobenes Stück, eine etwas andere Wandfarbe, 3 px Versatz und ein fehlendes Herz fielen auf, ohne Änderung schlug nichts an. Ausgenommen: die Lage der Ortsschilder auf der Karte." },
+        { "id": "K3A-05", "criterion": "Dasselbe ohne Netz nach einem Neustart der App, mit den Fotos", "check": "e2e/past-chapters.spec.ts", "status": "passed", "note": "Tagebuch, Haus und Bus Zeichen für Zeichen gleich." },
+        { "id": "K3A-06", "criterion": "Jedes Erinnerungsstück im alten Haus lässt sich nach zwei Kapiteln noch öffnen und zeigt Frage und beide Antworten", "check": "e2e/past-chapters.spec.ts", "status": "passed", "note": "Alle zehn Rahmen gegen den Altstand geprüft." },
+        { "id": "K3A-07", "criterion": "Hat ein Telefon das Update noch nicht, wenn das neue Kapitel beginnt, bleiben Haus, Bus, Tagebuch und Gutscheine erreichbar; daneben steht der Hinweis auf das Update", "check": "e2e/past-chapters.spec.ts, e2e/old-app.spec.ts", "status": "passed", "note": "Bildschirme further-along-* gesichtet." },
+        { "id": "K3A-08", "criterion": "Die ganze Testreihe ist grün, unter Windows und im Linux-Nachbau des Workflows", "check": "npm run typecheck, npm test, npm run test:e2e", "status": "passed", "note": "Linux-Nachbau: 662 Vitest- und 107 Browser-Tests grün. Windows: 662 und 106 grün; e2e/sync.spec.ts „ohne Sicherung“ riss neben dem gleichzeitigen Linux-Lauf die Minute, danach allein sechsmal von sechs grün (je 21 s)." },
+        { "id": "K3A-09", "criterion": "Nach dem Update sieht das Paar auf beiden iPhones Haus und Bus wie bisher", "check": "Nutzer", "status": "open", "note": "Noch nicht hochgeladen." }
       ]
     }
   ]

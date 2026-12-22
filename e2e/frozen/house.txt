@@ -1,0 +1,112 @@
+<div class="screen">
+  <div class="home">
+    <div class="sky">
+      <div class="page">
+        <button class="back" type="button">
+          Back
+        <section aria-labelledby="past-title" class="intro">
+          <h2 id="past-title">
+            <span class="eyebrow">
+              Chapter 1
+            · Moving In ·
+            <span class="vi" lang="vi">
+              Dọn về nhà mới
+          <p class="note" data-testid="past-progress">
+            30 tasks together · 3 Aug 2026 – 2 Sep 2026
+          <svg aria-hidden="true" class="lanterns" viewBox="0 0 360 50"> [Zeichnung: 3140 Zeichen, 35bf850b]
+    <div aria-hidden="true" class="crown">
+      <svg viewBox="0 0 400 130"> [Zeichnung: 6657 Zeichen, 7456003e]
+    <div class="grounds">
+      <div class="evening">
+        <div class="house">
+          <section aria-label="Memories" class="gallery">
+            <ul>
+              <li>
+                <button aria-label="Memory: A free Sunday morning. What do you reach for first?" class="plain frame" data-testid="memory" type="button">
+                  <span class="paper">
+                    <svg aria-hidden="true" viewBox="0 0 24 24">
+                      <path d="M12 20.500C4.500 15.200 2.500 11.500 4.300 8.300 6 5.400 9.900 5.500 12 8.400c2.100-2.900 6-3 7.700-.1 1.800 3.200-.2 6.900-7.700 12.200z">
+              <li>
+                <button aria-label="Memory: Which dish could you happily eat every single day?" class="plain frame" data-testid="memory" type="button">
+                  <span class="paper">
+                    <svg aria-hidden="true" viewBox="0 0 24 24">
+                      <path d="M12 20.500C4.500 15.200 2.500 11.500 4.300 8.300 6 5.400 9.900 5.500 12 8.400c2.100-2.900 6-3 7.700-.1 1.800 3.200-.2 6.900-7.700 12.200z">
+              <li>
+                <button aria-label="Memory: What does a perfect evening at home look like for you?" class="plain frame" data-testid="memory" type="button">
+                  <span class="paper">
+                    <span class="lines">
+              <li>
+                <button aria-label="Memory: You get one hour all to yourself. Where do we find you?" class="plain frame" data-testid="memory" type="button">
+                  <span class="paper">
+                    <svg aria-hidden="true" viewBox="0 0 24 24">
+                      <path d="M12 20.500C4.500 15.200 2.500 11.500 4.300 8.300 6 5.400 9.900 5.500 12 8.400c2.100-2.900 6-3 7.700-.1 1.800 3.200-.2 6.900-7.700 12.200z">
+              <li>
+                <button aria-label="Memory: What is the first thing you pack for a weekend away?" class="plain frame" data-testid="memory" type="button">
+                  <span class="paper">
+                    <svg aria-hidden="true" viewBox="0 0 24 24">
+                      <path d="M12 20.500C4.500 15.200 2.500 11.500 4.300 8.300 6 5.400 9.900 5.500 12 8.400c2.100-2.900 6-3 7.700-.1 1.800 3.200-.2 6.900-7.700 12.200z">
+              <li>
+                <button aria-label="Memory: Which chore would you gladly never do again?" class="plain frame" data-testid="memory" type="button">
+                  <span class="paper">
+                    <svg aria-hidden="true" viewBox="0 0 24 24">
+                      <path d="M12 20.500C4.500 15.200 2.500 11.500 4.300 8.300 6 5.400 9.900 5.500 12 8.400c2.100-2.900 6-3 7.700-.1 1.800 3.200-.2 6.900-7.700 12.200z">
+              <li>
+                <button aria-label="Memory: What did you love to eat most as a child?" class="plain frame" data-testid="memory" type="button">
+                  <span class="paper">
+                    <span class="lines">
+              <li>
+                <button aria-label="Memory: A grey, rainy day and you are hungry. What sounds best?" class="plain frame" data-testid="memory" type="button">
+                  <span class="paper">
+                    <svg aria-hidden="true" viewBox="0 0 24 24">
+                      <path d="M12 20.500C4.500 15.200 2.500 11.500 4.300 8.300 6 5.400 9.900 5.500 12 8.400c2.100-2.900 6-3 7.700-.1 1.800 3.200-.2 6.900-7.700 12.200z">
+              <li>
+                <button aria-label="Memory: How do you take your coffee?" class="plain frame" data-testid="memory" type="button">
+                  <span class="paper">
+                    <svg aria-hidden="true" viewBox="0 0 24 24">
+                      <path d="M12 20.500C4.500 15.200 2.500 11.500 4.300 8.300 6 5.400 9.900 5.500 12 8.400c2.100-2.900 6-3 7.700-.1 1.800 3.200-.2 6.900-7.700 12.200z">
+              <li>
+                <button aria-label="Memory: Where should the two of us travel next?" class="plain frame" data-testid="memory" type="button">
+                  <span class="paper">
+                    <svg aria-hidden="true" viewBox="0 0 24 24">
+                      <path d="M12 20.500C4.500 15.200 2.500 11.500 4.300 8.300 6 5.400 9.900 5.500 12 8.400c2.100-2.900 6-3 7.700-.1 1.800 3.200-.2 6.900-7.700 12.200z">
+          <div class="room" data-room="living-room" style="aspect-ratio: 400 / 300;">
+            <svg aria-label="Living room" role="img" viewBox="0 0 400 300"> [Zeichnung: 64213 Zeichen, 1bab063a]
+            <button aria-label="Wind chime in the living room" aria-pressed="false" class="plain spot piece" data-spot="living-room-wall-1" style="left: 12.5%; top: 24%; width: 14%; height: 18.666667%;" type="button">
+            <button aria-label="Framed picture in the living room" aria-pressed="false" class="plain spot piece" data-spot="living-room-wall-2" style="left: 28%; top: 24%; width: 14%; height: 18.666667%;" type="button">
+            <button aria-label="Pinboard in the living room" aria-pressed="false" class="plain spot piece" data-spot="living-room-wall-3" style="left: 72%; top: 24%; width: 14%; height: 18.666667%;" type="button">
+            <button aria-label="Pots and pans in the living room" aria-pressed="false" class="plain spot piece" data-spot="living-room-wall-4" style="left: 87.5%; top: 24%; width: 14%; height: 18.666667%;" type="button">
+            <button aria-label="Drip coffee set in the living room" aria-pressed="false" class="plain spot piece" data-spot="living-room-shelf-1" style="left: 15.5%; top: 42.666667%; width: 11%; height: 14.666667%;" type="button">
+            <button aria-label="Lucky cat in the living room" aria-pressed="false" class="plain spot piece" data-spot="living-room-shelf-2" style="left: 29.5%; top: 42.666667%; width: 11%; height: 14.666667%;" type="button">
+            <button aria-label="Bread basket in the living room" aria-pressed="false" class="plain spot piece" data-spot="living-room-shelf-3" style="left: 70.5%; top: 42.666667%; width: 11%; height: 14.666667%;" type="button">
+            <button aria-label="Kitchen radio in the living room" aria-pressed="false" class="plain spot piece" data-spot="living-room-shelf-4" style="left: 84.5%; top: 42.666667%; width: 11%; height: 14.666667%;" type="button">
+            <button aria-label="Sofa in the living room" aria-pressed="false" class="plain spot piece" data-spot="living-room-floor-1" style="left: 15.5%; top: 73.333333%; width: 22%; height: 29.333333%;" type="button">
+            <button aria-label="Bookshelf in the living room" aria-pressed="false" class="plain spot piece" data-spot="living-room-floor-2" style="left: 38.5%; top: 73.333333%; width: 22%; height: 29.333333%;" type="button">
+            <button aria-label="Dining table in the living room" aria-pressed="false" class="plain spot piece" data-spot="living-room-floor-3" style="left: 61.5%; top: 73.333333%; width: 22%; height: 29.333333%;" type="button">
+            <button aria-label="Monstera plant in the living room" aria-pressed="false" class="plain spot piece" data-spot="living-room-floor-4" style="left: 84.5%; top: 73.333333%; width: 22%; height: 29.333333%;" type="button">
+          <div class="room" data-room="kitchen" style="aspect-ratio: 400 / 300;">
+            <svg aria-label="Kitchen" role="img" viewBox="0 0 400 300"> [Zeichnung: 55869 Zeichen, 34ddffa8]
+            <button aria-label="Conical hat in the kitchen" aria-pressed="false" class="plain spot piece" data-spot="kitchen-wall-1" style="left: 12.5%; top: 24%; width: 14%; height: 18.666667%;" type="button">
+            <button aria-label="World map with two pins in the kitchen" aria-pressed="false" class="plain spot piece" data-spot="kitchen-wall-2" style="left: 55.5%; top: 24%; width: 14%; height: 18.666667%;" type="button">
+            <button aria-label="Guitar in the kitchen" aria-pressed="false" class="plain spot piece" data-spot="kitchen-wall-3" style="left: 71.5%; top: 24%; width: 14%; height: 18.666667%;" type="button">
+            <button aria-label="Cuckoo clock in the kitchen" aria-pressed="false" class="plain spot piece" data-spot="kitchen-wall-4" style="left: 87.5%; top: 24%; width: 14%; height: 18.666667%;" type="button">
+            <button aria-label="Phở bowls in the kitchen" aria-pressed="false" class="plain spot piece" data-spot="kitchen-counter-1" style="left: 13%; top: 49.333333%; width: 11%; height: 14.666667%;" type="button">
+            <button aria-label="Stack of cookbooks in the kitchen" aria-pressed="false" class="plain spot piece" data-spot="kitchen-counter-2" style="left: 27%; top: 49.333333%; width: 11%; height: 14.666667%;" type="button">
+            <button aria-label="Rice cooker in the kitchen" aria-pressed="false" class="plain spot piece" data-spot="kitchen-counter-3" style="left: 41%; top: 49.333333%; width: 11%; height: 14.666667%;" type="button">
+            <button aria-label="Little red stool in the kitchen" aria-pressed="false" class="plain spot piece" data-spot="kitchen-floor-1" style="left: 64.5%; top: 74.666667%; width: 20%; height: 26.666667%;" type="button">
+            <button aria-label="Floor lamp in the kitchen" aria-pressed="false" class="plain spot piece" data-spot="kitchen-floor-2" style="left: 85.5%; top: 74.666667%; width: 20%; height: 26.666667%;" type="button">
+          <div class="plinth">
+      <div class="yard">
+        <div class="outside">
+          <div class="room" data-room="garden" style="aspect-ratio: 400 / 300;">
+            <svg aria-label="Garden" role="img" viewBox="0 0 400 300"> [Zeichnung: 57853 Zeichen, d3e903ee]
+            <button aria-label="Climbing roses in the garden" aria-pressed="false" class="plain spot piece" data-spot="garden-fence-1" style="left: 60%; top: 37.333333%; width: 13%; height: 17.333333%;" type="button">
+            <button aria-label="Bird house in the garden" aria-pressed="false" class="plain spot piece" data-spot="garden-fence-2" style="left: 75%; top: 37.333333%; width: 13%; height: 17.333333%;" type="button">
+            <button aria-label="String lights in the garden" aria-pressed="false" class="plain spot piece" data-spot="garden-fence-3" style="left: 90%; top: 37.333333%; width: 13%; height: 17.333333%;" type="button">
+            <button aria-label="Garden lantern in the garden" aria-pressed="false" class="plain spot piece" data-spot="garden-back-1" style="left: 14%; top: 58.666667%; width: 19%; height: 25.333333%;" type="button">
+            <button aria-label="Barbecue in the garden" aria-pressed="false" class="plain spot piece" data-spot="garden-back-2" style="left: 35%; top: 58.666667%; width: 19%; height: 25.333333%;" type="button">
+            <button aria-label="Flower bed in the garden" aria-pressed="false" class="plain spot piece" data-spot="garden-back-3" style="left: 56%; top: 58.666667%; width: 19%; height: 25.333333%;" type="button">
+            <button aria-label="Herb patch in the garden" aria-pressed="false" class="plain spot piece" data-spot="garden-back-4" style="left: 77%; top: 58.666667%; width: 19%; height: 25.333333%;" type="button">
+            <button aria-label="Apple tree in the garden" aria-pressed="false" class="plain spot piece" data-spot="garden-front-1" style="left: 16%; top: 82%; width: 22%; height: 29.333333%;" type="button">
+            <button aria-label="Lotus pond in the garden" aria-pressed="false" class="plain spot piece" data-spot="garden-front-2" style="left: 40%; top: 82%; width: 22%; height: 29.333333%;" type="button">
+            <button aria-label="Hammock in the garden" aria-pressed="false" class="plain spot piece" data-spot="garden-front-3" style="left: 64%; top: 82%; width: 22%; height: 29.333333%;" type="button">
+            <button aria-label="Bird bath in the garden" aria-pressed="false" class="plain spot piece" data-spot="garden-front-4" style="left: 86.5%; top: 82%; width: 22%; height: 29.333333%;" type="button">

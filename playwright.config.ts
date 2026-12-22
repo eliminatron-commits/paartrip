@@ -34,6 +34,8 @@ export default defineConfig({
   // Wie lange eine einzelne Prüfung auf ihr Ergebnis wartet (lokal die Vorgabe von Playwright).
   expect: { timeout: timeLimit(5000) },
   reporter: 'list',
+  // Eingefrorene Bildschirme (e2e/frozen.ts): auf jedem Rechner dieselbe Datei, ohne Zusatz für System oder Projekt.
+  snapshotPathTemplate: '{testDir}/frozen/{arg}{ext}',
   use: {
     baseURL: URL,
     trace: 'retain-on-failure',
@@ -41,13 +43,13 @@ export default defineConfig({
   projects: [
     {
       name: 'webkit-iphone',
-      testIgnore: ['chapters.spec.ts', 'question-formats.spec.ts', 'share.spec.ts', 'trip.spec.ts', 'journal.spec.ts', 'old-app.spec.ts', 'playthrough.spec.ts'],
+      testIgnore: ['chapters.spec.ts', 'question-formats.spec.ts', 'share.spec.ts', 'trip.spec.ts', 'journal.spec.ts', 'past-chapters.spec.ts', 'old-app.spec.ts', 'playthrough.spec.ts'],
       use: IPHONE,
     },
     {
       // Kapitelwechsel, Frageformate, Notizen und Fotos mit Testkapitel: eigener Build, eigener Worker (metadata.api sagt e2e/phones.ts, wohin die Hilfsrouten gehen).
       name: 'webkit-chapters',
-      testMatch: ['chapters.spec.ts', 'question-formats.spec.ts', 'share.spec.ts', 'trip.spec.ts', 'journal.spec.ts'],
+      testMatch: ['chapters.spec.ts', 'question-formats.spec.ts', 'share.spec.ts', 'trip.spec.ts', 'journal.spec.ts', 'past-chapters.spec.ts'],
       testIgnore: ['playthrough.spec.ts'],
       metadata: { api: `http://localhost:${NEXT_API_PORT}` },
       use: { ...IPHONE, baseURL: NEXT_URL },

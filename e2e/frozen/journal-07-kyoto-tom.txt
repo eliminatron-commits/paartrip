@@ -1,0 +1,128 @@
+<div class="screen">
+  <header class="dusk">
+    <button class="back" type="button">
+      <svg aria-hidden="true" viewBox="0 0 24 24">
+        <path d="M14.500 5.500 8 12l6.500 6.500">
+      Back
+    <p class="eyebrow">
+      Stop 7 of 12
+    <h2>
+      Kyoto
+    <p class="note">
+      Japan · 2–6 Oct
+  <div class="page">
+    <article aria-label="Travel journal: Kyoto" class="book" data-stop="kyoto" data-testid="journal">
+      <div class="spread">
+        <section aria-label="Postcard from Kyoto" class="leaf left">
+          <div class="postcard" data-stop="kyoto" data-testid="postcard">
+            <div class="front">
+              <div class="picture">
+                <svg aria-label="Postcard picture: Kyoto" preserveAspectRatio="xMidYMid slice" role="img" viewBox="80 0 660 440"> [Zeichnung: 77375 Zeichen, b66a5601]
+            <div class="back">
+              <div class="head">
+                <div class="title">
+                  <h3>
+                    Greetings from
+                    <span class="place">
+                      Kyoto
+                  <p class="region">
+                    Japan
+                <div aria-hidden="true" class="stamps">
+                  <svg class="stamp" viewBox="0 0 56 68"> [Zeichnung: 755 Zeichen, 00bc0306]
+                  <svg class="postmark" viewBox="0 0 96 48">
+                    <circle class="ring" cx="24" cy="24" r="19">
+                    <circle class="ring thin" cx="24" cy="24" r="15">
+                    <path class="waves" d="M46 14q5-4 10 0t10 0 10 0 10 0M46 24q5-4 10 0t10 0 10 0 10 0M46 34q5-4 10 0t10 0 10 0 10 0">
+                    <text class="day" text-anchor="middle" x="24" y="24">
+                      2
+                    <text class="month" text-anchor="middle" x="24" y="33">
+                      Oct
+              <p class="message">
+                Paper lanterns, quiet temples and maple leaves turning red. After weeks at sea the ground still sways a little, but we love it here.
+              <div class="address">
+                <span class="to">
+                  To
+                <span class="who">
+                  Mira & Tom
+        <section aria-label="Memories from Kyoto" class="leaf right">
+          <span aria-hidden="true" class="stitches">
+          <div class="item ask" data-kind="question" data-n="31" data-testid="journal-item">
+            <p class="eyebrow">
+              We asked each other
+            <h3>
+              Even in the quietest temple in Kyoto, one phrase would slip out of you. Which one do you say all the time?
+            <dl>
+              <div>
+                <dt>
+                  Tom
+                <dd data-slot="b">
+                  A very long nap
+              <div>
+                <dt>
+                  Mira
+                <dd data-slot="a">
+                  The window seat
+          <div class="item" data-kind="photo" data-task="photo-shoes-at-the-door" data-testid="journal-item">
+            <p class="eyebrow">
+              Shoes off at the door
+            <div class="prints">
+              <figure class="print" style="--tilt: -1.8deg;">
+                <figure class="photo" data-photo="photo-shoes-at-the-door-a" data-testid="photo" style="aspect-ratio: 8 / 6;">
+                  <img alt="Before the rain. After the ice cream." height="6" src="blob:" width="8">
+                <figcaption>
+                  <span class="cap">
+                    Before the rain. After the ice cream.
+                  <span class="by">
+                    Mira
+          <div class="item ask" data-kind="question" data-n="33" data-testid="journal-item">
+            <h3>
+              Kyoto's temples sell good-luck charms for almost everything. Rank these, favourite first.
+            <dl>
+              <div>
+                <dt>
+                  Tom
+                <dd data-slot="b">
+                  Good health › Safe travels › Lots of laughter › Never losing your keys
+              <div>
+                <dt>
+                  Mira
+                <dd data-slot="a">
+                  Safe travels › Lots of laughter › Never losing your keys › Good health
+            <p class="hearts" data-testid="journal-hearts">
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M12 20.5C4.5 15.2 2.5 11.5 4.3 8.3 6 5.4 9.9 5.5 12 8.4c2.1-2.900 6-3 7.700-.1 1.800 3.200-.2 6.900-7.700 12.200z">
+              Both guessed it
+          <div class="item ask" data-kind="question" data-n="35" data-testid="journal-item">
+            <h3>
+              If I ran a temple in Kyoto for a week, my one extra rule would be …
+            <dl>
+              <div>
+                <dt>
+                  Tom
+                <dd data-slot="b">
+                  The second alarm
+              <div>
+                <dt>
+                  Mira
+                <dd data-slot="a">
+                  Socks, somehow
+            <p class="hearts" data-testid="journal-hearts">
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M12 20.5C4.5 15.2 2.5 11.5 4.3 8.3 6 5.4 9.9 5.5 12 8.4c2.1-2.900 6-3 7.700-.1 1.800 3.200-.2 6.900-7.700 12.200z">
+              Both guessed it
+          <section class="scene" data-testid="journal-scene">
+            <h3>
+              Sea legs on temple stones
+            <p>
+              The temple path is lined with paper lanterns, and every one of them seems to sway. It takes you a while to notice that the lanterns are perfectly still – it's the two of you. Even after days on land, your knees haven't quite left the ship, so you hold on to each other, which helps about half the time. An old monk sweeping red maple leaves watches you zigzag past, bows politely and sweeps a little wider around you.
+    <nav aria-label="Turn the page" class="turn">
+      <button aria-label="Previous stop: Lisbon" class="quiet prev" data-testid="journal-prev" type="button">
+        <svg aria-hidden="true" viewBox="0 0 24 24">
+          <path d="M14.500 5.500 8 12l6.500 6.500">
+        <span>
+          Lisbon
+      <button aria-label="Next stop: Seoul" class="quiet next" data-testid="journal-next" type="button">
+        <span>
+          Seoul
+        <svg aria-hidden="true" viewBox="0 0 24 24">
+          <path d="M9.500 5.500 16 12l-6.500 6.500">

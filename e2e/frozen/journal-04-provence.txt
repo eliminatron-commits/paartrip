@@ -1,0 +1,124 @@
+<div class="screen">
+  <header class="dusk">
+    <button class="back" type="button">
+      <svg aria-hidden="true" viewBox="0 0 24 24">
+        <path d="M14.500 5.500 8 12l6.500 6.500">
+      Back
+    <p class="eyebrow">
+      Stop 4 of 12
+    <h2>
+      Provence
+    <p class="note">
+      Provence & the Riviera · 17–21 Sep
+  <div class="page">
+    <article aria-label="Travel journal: Provence" class="book" data-stop="provence" data-testid="journal">
+      <div class="spread">
+        <section aria-label="Postcard from Provence" class="leaf left">
+          <div class="postcard" data-stop="provence" data-testid="postcard">
+            <div class="front">
+              <div class="picture">
+                <svg aria-label="Postcard picture: Provence" preserveAspectRatio="xMidYMid slice" role="img" viewBox="436 0 576 384"> [Zeichnung: 78074 Zeichen, 79d61d3d]
+            <div class="back">
+              <div class="head">
+                <div class="title">
+                  <h3>
+                    Greetings from
+                    <span class="place">
+                      Provence
+                  <p class="region">
+                    Provence & the Riviera
+                <div aria-hidden="true" class="stamps">
+                  <svg class="stamp" viewBox="0 0 56 68"> [Zeichnung: 755 Zeichen, 00bc0306]
+                  <svg class="postmark" viewBox="0 0 96 48">
+                    <circle class="ring" cx="24" cy="24" r="19">
+                    <circle class="ring thin" cx="24" cy="24" r="15">
+                    <path class="waves" d="M46 14q5-4 10 0t10 0 10 0 10 0M46 24q5-4 10 0t10 0 10 0 10 0M46 34q5-4 10 0t10 0 10 0 10 0">
+                    <text class="day" text-anchor="middle" x="24" y="24">
+                      17
+                    <text class="month" text-anchor="middle" x="24" y="33">
+                      Sep
+              <p class="message">
+                Lavender as far as we can see, a little village on the hill, and the sea glittering just behind it. We could stay a while.
+              <div class="address">
+                <span class="to">
+                  To
+                <span class="who">
+                  Mira & Tom
+        <section aria-label="Memories from Provence" class="leaf right">
+          <span aria-hidden="true" class="stitches">
+          <div class="item ask" data-kind="question" data-n="16" data-testid="journal-item">
+            <p class="eyebrow">
+              We asked each other
+            <h3>
+              Which of us does the bigger panic dance when a wasp comes near?
+            <dl>
+              <div>
+                <dt>
+                  Mira
+                <dd data-slot="a">
+                  Tom
+              <div>
+                <dt>
+                  Tom
+                <dd data-slot="b">
+                  Tom
+            <p class="hearts" data-testid="journal-hearts">
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M12 20.5C4.5 15.2 2.5 11.5 4.3 8.3 6 5.4 9.9 5.5 12 8.4c2.1-2.900 6-3 7.700-.1 1.800 3.200-.2 6.900-7.700 12.200z">
+              Both guessed it
+          <div class="item ask" data-kind="question" data-n="18" data-testid="journal-item">
+            <h3>
+              On holiday, how good are you at doing absolutely nothing?
+            <dl>
+              <div>
+                <dt>
+                  Mira
+                <dd data-slot="a">
+                  9 of 10
+              <div>
+                <dt>
+                  Tom
+                <dd data-slot="b">
+                  6 of 10
+            <p class="hearts" data-testid="journal-hearts">
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M12 20.5C4.5 15.2 2.5 11.5 4.3 8.3 6 5.4 9.9 5.5 12 8.4c2.1-2.900 6-3 7.700-.1 1.800 3.200-.2 6.900-7.700 12.200z">
+              Both guessed it
+          <div class="item" data-kind="note" data-task="note-word-portrait" data-testid="journal-item">
+            <p class="eyebrow">
+              A portrait in words
+            <blockquote class="slip" style="--tilt: -0.3deg;">
+              <p class="text">
+                I hid the last biscuit behind the map. You are welcome.
+              <footer>
+                — Mira
+          <div class="item ask" data-kind="question" data-n="20" data-testid="journal-item">
+            <h3>
+              We stay in Provence for a whole year. What from home do you miss first?
+            <dl>
+              <div>
+                <dt>
+                  Mira
+                <dd data-slot="a">
+                  Yesterday’s soup
+              <div>
+                <dt>
+                  Tom
+                <dd data-slot="b">
+                  A walk without a plan
+          <section class="scene" data-testid="journal-scene">
+            <h3>
+              The village on the hill
+            <p>
+              The lavender rows run all the way down the hill, and the bees are still working late. On the way up to the village, one of you tucks a sprig behind the other's ear – and it stays there all evening, completely forgotten. In the square, a dog is asleep right in the middle of a petanque game, and the players simply throw around him. You sit on the warm wall by the church and watch the sea turn silver behind the roofs. Nobody says it, but you both start counting how long you could stay.
+    <nav aria-label="Turn the page" class="turn">
+      <button aria-label="Previous stop: Tuscany" class="quiet prev" data-testid="journal-prev" type="button">
+        <svg aria-hidden="true" viewBox="0 0 24 24">
+          <path d="M14.500 5.500 8 12l6.500 6.500">
+        <span>
+          Tuscany
+      <button aria-label="Next stop: Barcelona" class="quiet next" data-testid="journal-next" type="button">
+        <span>
+          Barcelona
+        <svg aria-hidden="true" viewBox="0 0 24 24">
+          <path d="M9.500 5.500 16 12l-6.500 6.500">

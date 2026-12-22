@@ -132,7 +132,7 @@ Wunsch des Nutzers, hat Vorrang vor allem anderen in diesem Plan. Gilt, während
 
 | Stelle | Heute | Anpassung |
 | --- | --- | --- |
-| `App.svelte`, Zweig ohne bekanntes Kapitel | **Lücke:** Hat Kapitel 3 begonnen und die App ist noch nicht aktualisiert, zeigt jeder Reiter nur „further along“. Haus, Bus, Tagebuch und Gutscheine sind dann unerreichbar | Hinweis behalten, darunter die früheren Kapitel und Gifts öffnen. **Muss vor Kapitel 3 auf den iPhones sein**, sonst wirkt es nicht |
+| `App.svelte`, Zweig ohne bekanntes Kapitel | **Behoben in Phase A, muss noch auf die iPhones.** Vorher: Hat Kapitel 3 begonnen und die App ist noch nicht aktualisiert, zeigt jeder Reiter nur „further along“. Haus, Bus, Tagebuch und Gutscheine sind dann unerreichbar | Hinweis behalten, darunter die früheren Kapitel und Gifts öffnen. **Muss vor Kapitel 3 auf den iPhones sein**, sonst wirkt es nicht |
 | `HomeScreen`, Liste `past` | jede Reise heißt „Our trip together“ | Text je Fahrzeug; Layout mit zwei und drei Einträgen prüfen |
 | `placeNoun` (`MoveCard`, `MilestoneScene`, `TodayScreen`, dort Vergleich mit `'bus'`) | jede Reise ist „bus“ | neues Feld `vehicle` im Kapitel, **Vorgabe `bus`**; Kapitel 2 wird nicht angefasst |
 | `House.svelte` | Vorlesetexte „Scroll the bus“, Farbe neben dem Fahrzeug | aus `vehicle` |
@@ -152,7 +152,8 @@ Wunsch des Nutzers, hat Vorrang vor allem anderen in diesem Plan. Gilt, während
 - `e2e/playthrough.spec.ts`: Haus 1 nach Kapitel 2, auch ohne Netz. Läuft nicht im Workflow.
 - `e2e/old-app.spec.ts`: prüft mit Kapitel 3 von selbst den Wechsel 2 → 3; die Erwartung „nur Hinweis auf jedem Reiter“ ändert sich durch 6.2.
 
-### 6.4 Belege: was fehlt (Phase A, vor jedem Umbau)
+### 6.4 Belege: was fehlte (Phase A, vor jedem Umbau)
+**Punkte 1–7 sind seit 2026-12-22 gebaut** (PROGRESS.md, „Kapitel 3, Phase A“; CLAUDE.md, „Kapitel 1 und 2 sind eingefroren“). Offen bleiben 8 und 9, sie brauchen Kapitel 3.
 1. **Altstand** `shared/fixtures/house-before-chapter3.json`, mit dem **heutigen** Code geschrieben, ausgedachtes Paar: Kapitel 1 in `past`, Kapitel 2 kurz vor dem Ende, mit Fotos, Notizen, allen Antwortarten, offener Entscheidung, eingelösten, offenen und geheimen Gutscheinen.
 2. **Inhalte eingefroren:** Prüfsumme über Kapitel 1 und 2 in `generated/content.json`. Eine gewollte Korrektur ändert sie bewusst.
 3. **Oberfläche eingefroren:** aus dem Altstand das DOM von Haus 1, Bus 2, Karte 2, allen zwölf Seiten und Postkarten sowie Gifts speichern; nach jedem Umbau Zeichen für Zeichen gleich. Dazu Bildvergleich auf Windows.

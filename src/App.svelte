@@ -6,6 +6,7 @@
   import TabBar from './components/TabBar.svelte';
   import TopBar from './components/TopBar.svelte';
   import UpdateBanner from './components/UpdateBanner.svelte';
+  import FurtherAlong from './components/FurtherAlong.svelte';
   import { isTrip } from '../shared/content-schema.ts';
   import { content } from './lib/content.ts';
   import { awaitsMyConfirm, chapterFor, myTurn, nextMove, openMoves, pastChapters, unseenMilestone } from './lib/house.ts';
@@ -18,6 +19,7 @@
   import GiftsScreen from './screens/gifts/GiftsScreen.svelte';
   import HomeScreen from './screens/home/HomeScreen.svelte';
   import PastChapterScreen from './screens/home/PastChapterScreen.svelte';
+  import WaitingHome from './screens/home/WaitingHome.svelte';
   import JournalScreen from './screens/journal/JournalScreen.svelte';
   import MilestoneScene from './screens/milestone/MilestoneScene.svelte';
   import OpeningScene from './screens/opening/OpeningScene.svelte';
@@ -103,22 +105,25 @@
             {#if roof}<svg viewBox={roof.viewBox}>{@html roof.body}</svg>{/if}
           </div>
           <div class="page"><Pairing /></div>
-        {:else if view && chapter}
+        {:else if view}
+          <!-- Frühere Kapitel und Geschenke gehen immer – auch, wenn dieses Bündel das laufende Kapitel (`chapter`) noch nicht kennt. -->
           {#if ui.tab === 'home' && journal}
             <JournalScreen {view} chapter={journal.chapter} record={journal.record} stop={journal.stop} />
           {:else if ui.tab === 'home' && visiting}
             <PastChapterScreen {view} entry={visiting} />
-          {:else if ui.tab === 'home'}
+          {:else if ui.tab === 'gifts'}
+            <GiftsScreen {view} {chapter} />
+          {:else if ui.tab === 'home' && chapter}
             <HomeScreen {view} {chapter} {move} />
-          {:else if ui.tab === 'today'}
+          {:else if ui.tab === 'home'}
+            <WaitingHome {view} />
+          {:else if chapter}
             <TodayScreen {view} {chapter} {move} />
           {:else}
-            <GiftsScreen {view} {chapter} />
+            <div class="page">
+              <section class="panel"><FurtherAlong /></section>
+            </div>
           {/if}
-        {:else if view}
-          <div class="page">
-            <p>This house is further along than this version of the app. Please update it in the settings.</p>
-          </div>
         {/if}
       </div>
     {/key}

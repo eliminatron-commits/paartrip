@@ -1,5 +1,7 @@
 // Gemeinsame Handgriffe der Zwei-Geräte-Tests: je Gerät ein eigener Browser-Kontext mit eigenem Speicher,
 // alle gegen den lokal gestarteten Worker.
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { type Browser, type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 import { dayKey, nextDay } from '../shared/time.ts';
 import { realChapterCount } from './test-chapters.ts';
@@ -45,6 +47,11 @@ export interface PhoneOptions {
    * `refresh` an ihm vorbei, wenn der Abgleich das Kapitel bringt – für Tests, denen es um etwas anderes geht.
    */
   keepOpening?: boolean;
+  /**
+   * Die App kommt aus einem anderen Build (Ordner unter dist-e2e/), unter derselben Adresse – so steht eine ältere App neben
+   * dem Worker dieses Projekts. Ohne Service Worker, denn an ihm vorbei ließe sich die Auslieferung nicht umleiten.
+   */
+  build?: string;
 }
 
 /** Geräte, auf denen der Auftakt stehen bleibt (`keepOpening`). */
@@ -81,7 +88,15 @@ const open: BrowserContext[] = [];
 
 /** Neues Gerät mit leerem Speicher. */
 export async function phone(browser: Browser, options: PhoneOptions = {}): Promise<Phone> {
-  const context = await browser.newContext();
+  const context = await browser.newContext(options.build ? { serviceWorkers: 'block' } : {});
+  if (options.build) {
+    const root = `dist-e2e/${options.build}`;
+    if (!existsSync(join(root, 'index.html'))) throw new Error(`${root} fehlt (e2e/build-versions.ts)`);
+    await context.route(
+      (url) => url.pathname.startsWith('/paartrip/'),
+      (route) => route.fulfill({ path: join(root, new URL(route.request().url()).pathname.slice('/paartrip/'.length) || 'index.html') }),
+    );
+  }
   open.push(context);
   if (options.now) await context.setExtraHTTPHeaders({ 'X-Test-Now': options.now });
   if (options.safeArea) {

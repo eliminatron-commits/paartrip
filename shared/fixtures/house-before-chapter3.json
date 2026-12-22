@@ -1,0 +1,6610 @@
+{
+ "running": {
+  "now": "2026-10-29T18:00:00.000Z",
+  "state": {
+   "id": "fixture-house-0003",
+   "chapter": 2,
+   "chapterStartedAt": "2026-09-02T06:01:00.000Z",
+   "createdAt": "2026-08-03T09:00:00.000Z",
+   "players": {
+    "a": {
+     "name": "Mira",
+     "joinedAt": "2026-08-03T09:00:00.000Z"
+    },
+    "b": {
+     "name": "Tom",
+     "joinedAt": "2026-08-03T09:00:00.000Z"
+    }
+   },
+   "task": {
+    "taskId": "knowme-feels-like-home",
+    "availableOn": "2026-10-29",
+    "progress": {
+     "type": "knowme",
+     "submissions": {
+      "a": {
+       "own": {
+        "kind": "text",
+        "text": "The second alarm"
+       },
+       "guess": {
+        "kind": "text",
+        "text": "Rain on the roof"
+       }
+      }
+     },
+     "hearts": [],
+     "judged": []
+    },
+    "completedAt": null
+   },
+   "done": [
+    {
+     "taskId": "knowme-road-trip-role",
+     "completedAt": "2026-09-02T19:01:00.000Z",
+     "progress": {
+      "type": "knowme",
+      "submissions": {
+       "a": {
+        "own": {
+         "kind": "choice",
+         "option": 1
+        },
+        "guess": {
+         "kind": "choice",
+         "option": 4
+        }
+       },
+       "b": {
+        "own": {
+         "kind": "choice",
+         "option": 4
+        },
+        "guess": {
+         "kind": "choice",
+         "option": 3
+        }
+       }
+      },
+      "hearts": [
+       "a"
+      ],
+      "judged": []
+     }
+    },
+    {
+     "taskId": "photo-travel-mascot",
+     "completedAt": "2026-09-03T17:02:00.000Z",
+     "progress": {
+      "type": "share",
+      "contributors": [
+       "a"
+      ],
+      "entries": {
+       "a": {
+        "text": "Somebody had to eat it.",
+        "photo": {
+         "id": "photo-travel-mascot-a",
+         "width": 8,
+         "height": 6
+        },
+        "at": "2026-09-03T17:02:00.000Z"
+       }
+      }
+     }
+    },
+    {
+     "taskId": "knowme-lighthouse-houseboat",
+     "completedAt": "2026-09-04T19:03:00.000Z",
+     "progress": {
+      "type": "knowme",
+      "submissions": {
+       "a": {
+        "own": {
+         "kind": "choice",
+         "option": 1
+        },
+        "guess": {
+         "kind": "choice",
+         "option": 0
+        }
+       },
+       "b": {
+        "own": {
+         "kind": "choice",
+         "option": 0
+        },
+        "guess": {
+         "kind": "choice",
+         "option": 1
+        }
+       }
+      },
+      "hearts": [
+       "a",
+       "b"
+      ],
+      "judged": []
+     }
+    },
+    {
+     "taskId": "reallife-bus-name",
+     "completedAt": "2026-09-05T19:04:00.000Z",
+     "progress": {
+      "type": "reallife",
+      "confirmedBy": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    {
+     "taskId": "knowme-campsite-chat",
+     "completedAt": "2026-09-06T19:05:00.000Z",
+     "progress": {
+      "type": "knowme",
+      "submissions": {
+       "a": {
+        "own": {
+         "kind": "who",
+         "who": "both"
+        },
+        "guess": {
+         "kind": "who",
+         "who": "b"
+        }
+       },
+       "b": {
+        "own": {
+         "kind": "who",
+         "who": "b"
+        },
+        "guess": {
+         "kind": "who",
+         "who": "both"
+        }
+       }
+      },
+      "hearts": [
+       "a",
+       "b"
+      ],
+      "judged": []
+     }
+    },
+    {
+     "taskId": "knowme-cold-feet",
+     "completedAt": "2026-09-07T17:06:00.000Z",
+     "progress": {
+      "type": "knowme",
+      "submissions": {
+       "b": {
+        "own": {
+         "kind": "scale",
+         "value": 10
+        },
+        "guess": {
+         "kind": "scale",
+         "value": 5
+        }
+       },
+       "a": {
+        "own": {
+         "kind": "scale",
+         "value": 7
+        },
+        "guess": {
+         "kind": "scale",
+         "value": 10
+        }
+       }
+      },
+      "hearts": [
+       "a"
+      ],
+      "judged": []
+     }
+    },
+    {
+     "taskId": "reallife-mountain-call",
+     "completedAt": "2026-09-08T19:07:00.000Z",
+     "progress": {
+      "type": "reallife",
+      "confirmedBy": [
+       "b"
+      ]
+     }
+    },
+    {
+     "taskId": "knowme-mountain-animal",
+     "completedAt": "2026-09-09T17:08:00.000Z",
+     "progress": {
+      "type": "knowme",
+      "submissions": {
+       "b": {
+        "own": {
+         "kind": "text",
+         "text": "A very long nap"
+        },
+        "guess": {
+         "kind": "text",
+         "text": "Socks, somehow"
+        }
+       },
+       "a": {
+        "own": {
+         "kind": "text",
+         "text": "The window seat"
+        },
+        "guess": {
+         "kind": "text",
+         "text": "The second alarm"
+        }
+       }
+      },
+      "hearts": [
+       "b"
+      ],
+      "judged": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    {
+     "taskId": "note-first-snow",
+     "completedAt": "2026-09-10T19:09:00.000Z",
+     "progress": {
+      "type": "share",
+      "contributors": [
+       "b"
+      ],
+      "entries": {
+       "b": {
+        "text": "You sang the whole way and I pretended not to know the words.",
+        "photo": null,
+        "at": "2026-09-10T19:09:00.000Z"
+       }
+      }
+     }
+    },
+    {
+     "taskId": "knowme-hiking-day",
+     "completedAt": "2026-09-11T17:10:00.000Z",
+     "progress": {
+      "type": "knowme",
+      "submissions": {
+       "b": {
+        "own": {
+         "kind": "rank",
+         "order": [
+          3,
+          0,
+          1,
+          2
+         ]
+        },
+        "guess": {
+         "kind": "rank",
+         "order": [
+          2,
+          3,
+          0,
+          1
+         ]
+        }
+       },
+       "a": {
+        "own": {
+         "kind": "rank",
+         "order": [
+          2,
+          3,
+          0,
+          1
+         ]
+        },
+        "guess": {
+         "kind": "rank",
+         "order": [
+          0,
+          1,
+          2,
+          3
+         ]
+        }
+       }
+      },
+      "hearts": [
+       "b"
+      ],
+      "judged": []
+     }
+    },
+    {
+     "taskId": "knowme-village-shop",
+     "completedAt": "2026-09-12T19:11:00.000Z",
+     "progress": {
+      "type": "knowme",
+      "submissions": {
+       "a": {
+        "own": {
+         "kind": "text",
+         "text": "Rain on the roof"
+        },
+        "guess": {
+         "kind": "text",
+         "text": "One more episode"
+        }
+       },
+       "b": {
+        "own": {
+         "kind": "text",
+         "text": "Mango with chilli"
+        },
+        "guess": {
+         "kind": "text",
+         "text": "The loud song"
+        }
+       }
+      },
+      "hearts": [
+       "b"
+      ],
+      "judged": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    {
+     "taskId": "photo-something-golden",
+     "completedAt": "2026-09-13T19:12:00.000Z",
+     "progress": {
+      "type": "share",
+      "contributors": [
+       "a",
+       "b"
+      ],
+      "entries": {
+       "a": {
+        "text": "Look how small the car is.",
+        "photo": {
+         "id": "photo-something-golden-a",
+         "width": 8,
+         "height": 6
+        },
+        "at": "2026-09-13T17:12:00.000Z"
+       },
+       "b": {
+        "text": null,
+        "photo": {
+         "id": "photo-something-golden-b",
+         "width": 8,
+         "height": 6
+        },
+        "at": "2026-09-13T19:12:00.000Z"
+       }
+      }
+     }
+    },
+    {
+     "taskId": "knowme-italian-habit",
+     "completedAt": "2026-09-14T19:13:00.000Z",
+     "progress": {
+      "type": "knowme",
+      "submissions": {
+       "a": {
+        "own": {
+         "kind": "choice",
+         "option": 3
+        },
+        "guess": {
+         "kind": "choice",
+         "option": 0
+        }
+       },
+       "b": {
+        "own": {
+         "kind": "choice",
+         "option": 0
+        },
+        "guess": {
+         "kind": "choice",
+         "option": 3
+        }
+       }
+      },
+      "hearts": [
+       "a",
+       "b"
+      ],
+      "judged": []
+     }
+    },
+    {
+     "taskId": "reallife-passeggiata",
+     "completedAt": "2026-09-15T19:14:00.000Z",
+     "progress": {
+      "type": "reallife",
+      "confirmedBy": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    {
+     "taskId": "knowme-boat-or-scooter",
+     "completedAt": "2026-09-16T19:15:00.000Z",
+     "progress": {
+      "type": "knowme",
+      "submissions": {
+       "a": {
+        "own": {
+         "kind": "choice",
+         "option": 1
+        },
+        "guess": {
+         "kind": "choice",
+         "option": 0
+        }
+       },
+       "b": {
+        "own": {
+         "kind": "choice",
+         "option": 0
+        },
+        "guess": {
+         "kind": "choice",
+         "option": 1
+        }
+       }
+      },
+      "hearts": [
+       "a",
+       "b"
+      ],
+      "judged": []
+     }
+    },
+    {
+     "taskId": "knowme-wasp-dance",
+     "completedAt": "2026-09-17T17:16:00.000Z",
+     "progress": {
+      "type": "knowme",
+      "submissions": {
+       "b": {
+        "own": {
+         "kind": "who",
+         "who": "b"
+        },
+        "guess": {
+         "kind": "who",
+         "who": "b"
+        }
+       },
+       "a": {
+        "own": {
+         "kind": "who",
+         "who": "b"
+        },
+        "guess": {
+         "kind": "who",
+         "who": "b"
+        }
+       }
+      },
+      "hearts": [
+       "a",
+       "b"
+      ],
+      "judged": []
+     }
+    },
+    {
+     "taskId": "reallife-sniff-test",
+     "completedAt": "2026-09-18T17:17:00.000Z",
+     "progress": {
+      "type": "reallife",
+      "confirmedBy": [
+       "a"
+      ]
+     }
+    },
+    {
+     "taskId": "knowme-doing-nothing",
+     "completedAt": "2026-09-19T17:18:00.000Z",
+     "progress": {
+      "type": "knowme",
+      "submissions": {
+       "b": {
+        "own": {
+         "kind": "scale",
+         "value": 6
+        },
+        "guess": {
+         "kind": "scale",
+         "value": 9
+        }
+       },
+       "a": {
+        "own": {
+         "kind": "scale",
+         "value": 9
+        },
+        "guess": {
+         "kind": "scale",
+         "value": 6
+        }
+       }
+      },
+      "hearts": [
+       "a",
+       "b"
+      ],
+      "judged": []
+     }
+    },
+    {
+     "taskId": "note-word-portrait",
+     "completedAt": "2026-09-20T17:19:00.000Z",
+     "progress": {
+      "type": "share",
+      "contributors": [
+       "a"
+      ],
+      "entries": {
+       "a": {
+        "text": "I hid the last biscuit behind the map. You are welcome.",
+        "photo": null,
+        "at": "2026-09-20T17:19:00.000Z"
+       }
+      }
+     }
+    },
+    {
+     "taskId": "knowme-miss-from-home",
+     "completedAt": "2026-09-21T17:20:00.000Z",
+     "progress": {
+      "type": "knowme",
+      "submissions": {
+       "b": {
+        "own": {
+         "kind": "text",
+         "text": "A walk without a plan"
+        },
+        "guess": {
+         "kind": "text",
+         "text": "Yesterday’s soup"
+        }
+       },
+       "a": {
+        "own": {
+         "kind": "text",
+         "text": "Yesterday’s soup"
+        },
+        "guess": {
+         "kind": "text",
+         "text": "A walk without a plan"
+        }
+       }
+      },
+      "hearts": [],
+      "judged": []
+     }
+    },
+    {
+     "taskId": "knowme-night-out",
+     "completedAt": "2026-09-22T19:21:00.000Z",
+     "progress": {
+      "type": "knowme",
+      "submissions": {
+       "a": {
+        "own": {
+         "kind": "rank",
+         "order": [
+          1,
+          2,
+          3,
+          0
+         ]
+        },
+        "guess": {
+         "kind": "rank",
+         "order": [
+          1,
+          2,
+          3,
+          0
+         ]
+        }
+       },
+       "b": {
+        "own": {
+         "kind": "rank",
+         "order": [
+          0,
+          1,
+          2,
+          3
+         ]
+        },
+        "guess": {
+         "kind": "rank",
+         "order": [
+          1,
+          2,
+          3,
+          0
+         ]
+        }
+       }
+      },
+      "hearts": [
+       "b"
+      ],
+      "judged": []
+     }
+    },
+    {
+     "taskId": "photo-hidden-face",
+     "completedAt": "2026-09-23T19:22:00.000Z",
+     "progress": {
+      "type": "share",
+      "contributors": [
+       "b"
+      ],
+      "entries": {
+       "b": {
+        "text": "We were not lost.",
+        "photo": {
+         "id": "photo-hidden-face-b",
+         "width": 8,
+         "height": 6
+        },
+        "at": "2026-09-23T19:22:00.000Z"
+       }
+      }
+     }
+    },
+    {
+     "taskId": "knowme-song-title",
+     "completedAt": "2026-09-24T19:23:00.000Z",
+     "progress": {
+      "type": "knowme",
+      "submissions": {
+       "a": {
+        "own": {
+         "kind": "text",
+         "text": "The blue mug"
+        },
+        "guess": {
+         "kind": "text",
+         "text": "Pancakes, always"
+        }
+       },
+       "b": {
+        "own": {
+         "kind": "text",
+         "text": "Pancakes, always"
+        },
+        "guess": {
+         "kind": "text",
+         "text": "The blue mug"
+        }
+       }
+      },
+      "hearts": [],
+      "judged": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    {
+     "taskId": "reallife-kitchen-flamenco",
+     "completedAt": "2026-09-25T19:24:00.000Z",
+     "progress": {
+      "type": "reallife",
+      "confirmedBy": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    {
+     "taskId": "knowme-stadium",
+     "completedAt": "2026-09-26T19:25:00.000Z",
+     "progress": {
+      "type": "knowme",
+      "submissions": {
+       "a": {
+        "own": {
+         "kind": "choice",
+         "option": 0
+        },
+        "guess": {
+         "kind": "choice",
+         "option": 1
+        }
+       },
+       "b": {
+        "own": {
+         "kind": "choice",
+         "option": 1
+        },
+        "guess": {
+         "kind": "choice",
+         "option": 0
+        }
+       }
+      },
+      "hearts": [
+       "a",
+       "b"
+      ],
+      "judged": []
+     }
+    },
+    {
+     "taskId": "knowme-last-tart",
+     "completedAt": "2026-09-27T17:26:00.000Z",
+     "progress": {
+      "type": "knowme",
+      "submissions": {
+       "b": {
+        "own": {
+         "kind": "choice",
+         "option": 1
+        },
+        "guess": {
+         "kind": "choice",
+         "option": 0
+        }
+       },
+       "a": {
+        "own": {
+         "kind": "choice",
+         "option": 0
+        },
+        "guess": {
+         "kind": "choice",
+         "option": 0
+        }
+       }
+      },
+      "hearts": [
+       "b"
+      ],
+      "judged": []
+     }
+    },
+    {
+     "taskId": "reallife-harbour-wave",
+     "completedAt": "2026-09-28T19:27:00.000Z",
+     "progress": {
+      "type": "reallife",
+      "confirmedBy": [
+       "b"
+      ]
+     }
+    },
+    {
+     "taskId": "knowme-long-goodbye",
+     "completedAt": "2026-09-29T17:28:00.000Z",
+     "progress": {
+      "type": "knowme",
+      "submissions": {
+       "b": {
+        "own": {
+         "kind": "who",
+         "who": "b"
+        },
+        "guess": {
+         "kind": "who",
+         "who": "a"
+        }
+       },
+       "a": {
+        "own": {
+         "kind": "who",
+         "who": "b"
+        },
+        "guess": {
+         "kind": "who",
+         "who": "a"
+        }
+       }
+      },
+      "hearts": [],
+      "judged": []
+     }
+    },
+    {
+     "taskId": "note-message-bottle",
+     "completedAt": "2026-09-30T19:29:00.000Z",
+     "progress": {
+      "type": "share",
+      "contributors": [
+       "a",
+       "b"
+      ],
+      "entries": {
+       "a": {
+        "text": "Today smelled of oranges and warm asphalt. I would like to keep that.",
+        "photo": null,
+        "at": "2026-09-30T17:29:00.000Z"
+       },
+       "b": {
+        "text": "The man at the ferry thought we had a plan. Let’s never tell him.",
+        "photo": null,
+        "at": "2026-09-30T19:29:00.000Z"
+       }
+      }
+     }
+    },
+    {
+     "taskId": "knowme-weeks-at-sea",
+     "completedAt": "2026-10-01T17:30:00.000Z",
+     "progress": {
+      "type": "knowme",
+      "submissions": {
+       "b": {
+        "own": {
+         "kind": "scale",
+         "value": 2
+        },
+        "guess": {
+         "kind": "scale",
+         "value": 3
+        }
+       },
+       "a": {
+        "own": {
+         "kind": "scale",
+         "value": 1
+        },
+        "guess": {
+         "kind": "scale",
+         "value": 3
+        }
+       }
+      },
+      "hearts": [
+       "a"
+      ],
+      "judged": []
+     }
+    },
+    {
+     "taskId": "knowme-catchphrase",
+     "completedAt": "2026-10-02T19:31:00.000Z",
+     "progress": {
+      "type": "knowme",
+      "submissions": {
+       "a": {
+        "own": {
+         "kind": "text",
+         "text": "The window seat"
+        },
+        "guess": {
+         "kind": "text",
+         "text": "A very long nap"
+        }
+       },
+       "b": {
+        "own": {
+         "kind": "text",
+         "text": "A very long nap"
+        },
+        "guess": {
+         "kind": "text",
+         "text": "The window seat"
+        }
+       }
+      },
+      "hearts": [],
+      "judged": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    {
+     "taskId": "photo-shoes-at-the-door",
+     "completedAt": "2026-10-03T17:32:00.000Z",
+     "progress": {
+      "type": "share",
+      "contributors": [
+       "a"
+      ],
+      "entries": {
+       "a": {
+        "text": "Before the rain. After the ice cream.",
+        "photo": {
+         "id": "photo-shoes-at-the-door-a",
+         "width": 8,
+         "height": 6
+        },
+        "at": "2026-10-03T17:32:00.000Z"
+       }
+      }
+     }
+    },
+    {
+     "taskId": "knowme-lucky-charms",
+     "completedAt": "2026-10-04T19:33:00.000Z",
+     "progress": {
+      "type": "knowme",
+      "submissions": {
+       "a": {
+        "own": {
+         "kind": "rank",
+         "order": [
+          1,
+          2,
+          3,
+          0
+         ]
+        },
+        "guess": {
+         "kind": "rank",
+         "order": [
+          0,
+          1,
+          2,
+          3
+         ]
+        }
+       },
+       "b": {
+        "own": {
+         "kind": "rank",
+         "order": [
+          0,
+          1,
+          2,
+          3
+         ]
+        },
+        "guess": {
+         "kind": "rank",
+         "order": [
+          1,
+          2,
+          3,
+          0
+         ]
+        }
+       }
+      },
+      "hearts": [
+       "a",
+       "b"
+      ],
+      "judged": []
+     }
+    },
+    {
+     "taskId": "reallife-tea-ceremony",
+     "completedAt": "2026-10-05T19:34:00.000Z",
+     "progress": {
+      "type": "reallife",
+      "confirmedBy": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    {
+     "taskId": "knowme-temple-week",
+     "completedAt": "2026-10-06T19:35:00.000Z",
+     "progress": {
+      "type": "knowme",
+      "submissions": {
+       "a": {
+        "own": {
+         "kind": "text",
+         "text": "Socks, somehow"
+        },
+        "guess": {
+         "kind": "text",
+         "text": "The second alarm"
+        }
+       },
+       "b": {
+        "own": {
+         "kind": "text",
+         "text": "The second alarm"
+        },
+        "guess": {
+         "kind": "text",
+         "text": "Rain on the roof"
+        }
+       }
+      },
+      "hearts": [
+       "b",
+       "a"
+      ],
+      "judged": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    {
+     "taskId": "knowme-karaoke",
+     "completedAt": "2026-10-07T17:36:00.000Z",
+     "progress": {
+      "type": "knowme",
+      "submissions": {
+       "b": {
+        "own": {
+         "kind": "choice",
+         "option": 4
+        },
+        "guess": {
+         "kind": "choice",
+         "option": 4
+        }
+       },
+       "a": {
+        "own": {
+         "kind": "choice",
+         "option": 1
+        },
+        "guess": {
+         "kind": "choice",
+         "option": 4
+        }
+       }
+      },
+      "hearts": [
+       "a"
+      ],
+      "judged": []
+     }
+    },
+    {
+     "taskId": "reallife-snack-stall",
+     "completedAt": "2026-10-08T17:37:00.000Z",
+     "progress": {
+      "type": "reallife",
+      "confirmedBy": [
+       "a"
+      ]
+     }
+    },
+    {
+     "taskId": "knowme-spicy",
+     "completedAt": "2026-10-09T17:38:00.000Z",
+     "progress": {
+      "type": "knowme",
+      "submissions": {
+       "b": {
+        "own": {
+         "kind": "choice",
+         "option": 1
+        },
+        "guess": {
+         "kind": "choice",
+         "option": 0
+        }
+       },
+       "a": {
+        "own": {
+         "kind": "choice",
+         "option": 0
+        },
+        "guess": {
+         "kind": "choice",
+         "option": 0
+        }
+       }
+      },
+      "hearts": [
+       "b"
+      ],
+      "judged": []
+     }
+    },
+    {
+     "taskId": "note-old-and-new",
+     "completedAt": "2026-10-10T19:39:00.000Z",
+     "progress": {
+      "type": "share",
+      "contributors": [
+       "b"
+      ],
+      "entries": {
+       "b": {
+        "text": "You sang the whole way and I pretended not to know the words.",
+        "photo": null,
+        "at": "2026-10-10T19:39:00.000Z"
+       }
+      }
+     }
+    },
+    {
+     "taskId": "knowme-noodle-aisle",
+     "completedAt": "2026-10-11T17:40:00.000Z",
+     "progress": {
+      "type": "knowme",
+      "submissions": {
+       "b": {
+        "own": {
+         "kind": "who",
+         "who": "b"
+        },
+        "guess": {
+         "kind": "who",
+         "who": "b"
+        }
+       },
+       "a": {
+        "own": {
+         "kind": "who",
+         "who": "b"
+        },
+        "guess": {
+         "kind": "who",
+         "who": "a"
+        }
+       }
+      },
+      "hearts": [
+       "b"
+      ],
+      "judged": []
+     }
+    },
+    {
+     "taskId": "knowme-haggling",
+     "completedAt": "2026-10-12T19:41:00.000Z",
+     "progress": {
+      "type": "knowme",
+      "submissions": {
+       "a": {
+        "own": {
+         "kind": "scale",
+         "value": 2
+        },
+        "guess": {
+         "kind": "scale",
+         "value": 5
+        }
+       },
+       "b": {
+        "own": {
+         "kind": "scale",
+         "value": 5
+        },
+        "guess": {
+         "kind": "scale",
+         "value": 10
+        }
+       }
+      },
+      "hearts": [
+       "a"
+      ],
+      "judged": []
+     }
+    },
+    {
+     "taskId": "photo-not-for-sale",
+     "completedAt": "2026-10-13T19:42:00.000Z",
+     "progress": {
+      "type": "share",
+      "contributors": [
+       "a",
+       "b"
+      ],
+      "entries": {
+       "a": {
+        "text": null,
+        "photo": {
+         "id": "photo-not-for-sale-a",
+         "width": 8,
+         "height": 6
+        },
+        "at": "2026-10-13T17:42:00.000Z"
+       },
+       "b": {
+        "text": "Somebody had to eat it.",
+        "photo": {
+         "id": "photo-not-for-sale-b",
+         "width": 8,
+         "height": 6
+        },
+        "at": "2026-10-13T19:42:00.000Z"
+       }
+      }
+     }
+    },
+    {
+     "taskId": "knowme-small-wish",
+     "completedAt": "2026-10-14T19:43:00.000Z",
+     "progress": {
+      "type": "knowme",
+      "submissions": {
+       "a": {
+        "own": {
+         "kind": "text",
+         "text": "Mango with chilli"
+        },
+        "guess": {
+         "kind": "text",
+         "text": "The loud song"
+        }
+       },
+       "b": {
+        "own": {
+         "kind": "text",
+         "text": "One more episode"
+        },
+        "guess": {
+         "kind": "text",
+         "text": "Yesterday’s soup"
+        }
+       }
+      },
+      "hearts": [
+       "a"
+      ],
+      "judged": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    {
+     "taskId": "reallife-shoulder-rub",
+     "completedAt": "2026-10-15T19:44:00.000Z",
+     "progress": {
+      "type": "reallife",
+      "confirmedBy": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    {
+     "taskId": "knowme-jungle-neighbours",
+     "completedAt": "2026-10-16T19:45:00.000Z",
+     "progress": {
+      "type": "knowme",
+      "submissions": {
+       "a": {
+        "own": {
+         "kind": "rank",
+         "order": [
+          1,
+          2,
+          3,
+          0
+         ]
+        },
+        "guess": {
+         "kind": "rank",
+         "order": [
+          1,
+          2,
+          3,
+          0
+         ]
+        }
+       },
+       "b": {
+        "own": {
+         "kind": "rank",
+         "order": [
+          0,
+          1,
+          2,
+          3
+         ]
+        },
+        "guess": {
+         "kind": "rank",
+         "order": [
+          1,
+          2,
+          3,
+          0
+         ]
+        }
+       }
+      },
+      "hearts": [
+       "b"
+      ],
+      "judged": []
+     }
+    },
+    {
+     "taskId": "knowme-five-am",
+     "completedAt": "2026-10-17T17:46:00.000Z",
+     "progress": {
+      "type": "knowme",
+      "submissions": {
+       "b": {
+        "own": {
+         "kind": "text",
+         "text": "The blue mug"
+        },
+        "guess": {
+         "kind": "text",
+         "text": "A walk without a plan"
+        }
+       },
+       "a": {
+        "own": {
+         "kind": "text",
+         "text": "A walk without a plan"
+        },
+        "guess": {
+         "kind": "text",
+         "text": "The blue mug"
+        }
+       }
+      },
+      "hearts": [],
+      "judged": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    {
+     "taskId": "reallife-sunrise-surprise",
+     "completedAt": "2026-10-18T19:47:00.000Z",
+     "progress": {
+      "type": "reallife",
+      "confirmedBy": [
+       "b"
+      ]
+     }
+    },
+    {
+     "taskId": "knowme-temple-monkey",
+     "completedAt": "2026-10-19T17:48:00.000Z",
+     "progress": {
+      "type": "knowme",
+      "submissions": {
+       "b": {
+        "own": {
+         "kind": "choice",
+         "option": 0
+        },
+        "guess": {
+         "kind": "choice",
+         "option": 3
+        }
+       },
+       "a": {
+        "own": {
+         "kind": "choice",
+         "option": 3
+        },
+        "guess": {
+         "kind": "choice",
+         "option": 3
+        }
+       }
+      },
+      "hearts": [
+       "b"
+      ],
+      "judged": []
+     }
+    },
+    {
+     "taskId": "note-temple-legend",
+     "completedAt": "2026-10-20T17:49:00.000Z",
+     "progress": {
+      "type": "share",
+      "contributors": [
+       "a"
+      ],
+      "entries": {
+       "a": {
+        "text": "I hid the last biscuit behind the map. You are welcome.",
+        "photo": null,
+        "at": "2026-10-20T17:49:00.000Z"
+       }
+      }
+     }
+    },
+    {
+     "taskId": "knowme-guide-or-lost",
+     "completedAt": "2026-10-21T17:00:00.000Z",
+     "progress": {
+      "type": "knowme",
+      "submissions": {
+       "b": {
+        "own": {
+         "kind": "choice",
+         "option": 1
+        },
+        "guess": {
+         "kind": "choice",
+         "option": 0
+        }
+       },
+       "a": {
+        "own": {
+         "kind": "choice",
+         "option": 0
+        },
+        "guess": {
+         "kind": "choice",
+         "option": 1
+        }
+       }
+      },
+      "hearts": [
+       "a",
+       "b"
+      ],
+      "judged": []
+     }
+    },
+    {
+     "taskId": "knowme-first-jump",
+     "completedAt": "2026-10-22T19:01:00.000Z",
+     "progress": {
+      "type": "knowme",
+      "submissions": {
+       "a": {
+        "own": {
+         "kind": "who",
+         "who": "a"
+        },
+        "guess": {
+         "kind": "who",
+         "who": "both"
+        }
+       },
+       "b": {
+        "own": {
+         "kind": "who",
+         "who": "b"
+        },
+        "guess": {
+         "kind": "who",
+         "who": "both"
+        }
+       }
+      },
+      "hearts": [],
+      "judged": []
+     }
+    },
+    {
+     "taskId": "photo-tiny-bay",
+     "completedAt": "2026-10-23T19:02:00.000Z",
+     "progress": {
+      "type": "share",
+      "contributors": [
+       "b"
+      ],
+      "entries": {
+       "b": {
+        "text": "Look how small the car is.",
+        "photo": {
+         "id": "photo-tiny-bay-b",
+         "width": 8,
+         "height": 6
+        },
+        "at": "2026-10-23T19:02:00.000Z"
+       }
+      }
+     }
+    },
+    {
+     "taskId": "knowme-food-with-eyes",
+     "completedAt": "2026-10-24T19:03:00.000Z",
+     "progress": {
+      "type": "knowme",
+      "submissions": {
+       "a": {
+        "own": {
+         "kind": "scale",
+         "value": 4
+        },
+        "guess": {
+         "kind": "scale",
+         "value": 4
+        }
+       },
+       "b": {
+        "own": {
+         "kind": "scale",
+         "value": 1
+        },
+        "guess": {
+         "kind": "scale",
+         "value": 4
+        }
+       }
+      },
+      "hearts": [
+       "b"
+      ],
+      "judged": []
+     }
+    },
+    {
+     "taskId": "reallife-dinner-afloat",
+     "completedAt": "2026-10-25T19:04:00.000Z",
+     "progress": {
+      "type": "reallife",
+      "confirmedBy": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    {
+     "taskId": "knowme-island-name",
+     "completedAt": "2026-10-26T19:05:00.000Z",
+     "progress": {
+      "type": "knowme",
+      "submissions": {
+       "a": {
+        "own": {
+         "kind": "text",
+         "text": "Pancakes, always"
+        },
+        "guess": {
+         "kind": "text",
+         "text": "A very long nap"
+        }
+       },
+       "b": {
+        "own": {
+         "kind": "text",
+         "text": "The window seat"
+        },
+        "guess": {
+         "kind": "text",
+         "text": "Socks, somehow"
+        }
+       }
+      },
+      "hearts": [
+       "b",
+       "a"
+      ],
+      "judged": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    {
+     "taskId": "knowme-dragon-powers",
+     "completedAt": "2026-10-27T17:06:00.000Z",
+     "progress": {
+      "type": "knowme",
+      "submissions": {
+       "b": {
+        "own": {
+         "kind": "rank",
+         "order": [
+          1,
+          2,
+          3,
+          0
+         ]
+        },
+        "guess": {
+         "kind": "rank",
+         "order": [
+          0,
+          1,
+          2,
+          3
+         ]
+        }
+       },
+       "a": {
+        "own": {
+         "kind": "rank",
+         "order": [
+          0,
+          1,
+          2,
+          3
+         ]
+        },
+        "guess": {
+         "kind": "rank",
+         "order": [
+          2,
+          3,
+          0,
+          1
+         ]
+        }
+       }
+      },
+      "hearts": [
+       "b"
+      ],
+      "judged": []
+     }
+    },
+    {
+     "taskId": "reallife-childhood-game",
+     "completedAt": "2026-10-28T17:07:00.000Z",
+     "progress": {
+      "type": "reallife",
+      "confirmedBy": [
+       "a"
+      ]
+     }
+    }
+   ],
+   "buildTurns": [
+    {
+     "n": 3,
+     "chooser": "b",
+     "offer": [
+      "photo-string",
+      "moka-stove",
+      "binoculars"
+     ],
+     "chosen": "moka-stove",
+     "placedAt": "bus-camp-ground-1"
+    },
+    {
+     "n": 6,
+     "chooser": "a",
+     "offer": [
+      "herb-basket",
+      "patchwork-quilt",
+      "vintage-suitcases"
+     ],
+     "chosen": "patchwork-quilt",
+     "placedAt": "bus-inside-surface-1"
+    },
+    {
+     "n": 9,
+     "chooser": "b",
+     "offer": [
+      "bed-petrol",
+      "bunk-bedding",
+      "dinette-rattan"
+     ],
+     "chosen": "bunk-bedding",
+     "placedAt": "bus-inside-bunk-1"
+    },
+    {
+     "n": 12,
+     "chooser": "a",
+     "offer": [
+      "bunting",
+      "curtains-linen",
+      "bed-petrol"
+     ],
+     "chosen": "bunting",
+     "placedAt": "bus-camp-awning-1"
+    },
+    {
+     "n": 15,
+     "chooser": "b",
+     "offer": [
+      "kitchen-sage",
+      "vintage-suitcases",
+      "ceiling-lamp-brass"
+     ],
+     "chosen": "vintage-suitcases",
+     "placedAt": "bus-roof-rack-1"
+    },
+    {
+     "n": 18,
+     "chooser": "a",
+     "offer": [
+      "ceiling-lamp-brass",
+      "picnic-table",
+      "photo-string"
+     ],
+     "chosen": "picnic-table",
+     "placedAt": "bus-camp-ground-4"
+    },
+    {
+     "n": 21,
+     "chooser": "b",
+     "offer": [
+      "camp-chairs",
+      "water-can",
+      "macrame-hangers"
+     ],
+     "chosen": "camp-chairs",
+     "placedAt": "bus-camp-ground-2"
+    },
+    {
+     "n": 24,
+     "chooser": "a",
+     "offer": [
+      "dinette-teal",
+      "macrame-hangers",
+      "curtains-linen"
+     ],
+     "chosen": "macrame-hangers",
+     "placedAt": "bus-camp-awning-2"
+    },
+    {
+     "n": 27,
+     "chooser": "b",
+     "offer": [
+      "herb-basket",
+      "curtains-linen",
+      "curtains-stripes"
+     ],
+     "chosen": "curtains-stripes",
+     "placedAt": "bus-inside-curtain-1"
+    },
+    {
+     "n": 30,
+     "chooser": "a",
+     "offer": [
+      "ceiling-lamp-globe",
+      "kitchen-wood",
+      "dinette-rattan"
+     ],
+     "chosen": "dinette-rattan",
+     "placedAt": "bus-inside-seating-1"
+    },
+    {
+     "n": 33,
+     "chooser": "b",
+     "offer": [
+      "snorkel-set",
+      "curtains-petrol",
+      "photo-string"
+     ],
+     "chosen": "curtains-petrol",
+     "placedAt": "bus-inside-curtain-2"
+    },
+    {
+     "n": 36,
+     "chooser": "a",
+     "offer": [
+      "ceiling-lamp-brass",
+      "bike-rack",
+      "kayak"
+     ],
+     "chosen": "bike-rack",
+     "placedAt": "bus-roof-rack-3"
+    },
+    {
+     "n": 39,
+     "chooser": "b",
+     "offer": [
+      "roof-box",
+      "photo-string",
+      "curtains-linen"
+     ],
+     "chosen": "curtains-linen",
+     "placedAt": "bus-inside-curtain-3"
+    },
+    {
+     "n": 42,
+     "chooser": "a",
+     "offer": [
+      "herb-basket",
+      "ceiling-lamp-enamel",
+      "shell-jar"
+     ],
+     "chosen": "herb-basket",
+     "placedAt": "bus-inside-wall-2"
+    },
+    {
+     "n": 45,
+     "chooser": "b",
+     "offer": [
+      "coat-hooks",
+      "kitchen-wood",
+      "photo-string"
+     ],
+     "chosen": "photo-string",
+     "placedAt": "bus-inside-wall-3"
+    },
+    {
+     "n": 48,
+     "chooser": "a",
+     "offer": [
+      "shell-jar",
+      "ceiling-lamp-brass",
+      "ceiling-lamp-globe"
+     ],
+     "chosen": "ceiling-lamp-brass",
+     "placedAt": "bus-inside-ceiling-1"
+    },
+    {
+     "n": 51,
+     "chooser": "b",
+     "offer": [
+      "kayak",
+      "ceiling-lamp-rattan",
+      "ceiling-lamp-enamel"
+     ],
+     "chosen": "ceiling-lamp-enamel",
+     "placedAt": "bus-inside-ceiling-2"
+    },
+    {
+     "n": 54,
+     "chooser": "a",
+     "offer": [
+      "road-atlas",
+      "kitchen-sage",
+      "shell-jar"
+     ],
+     "chosen": "shell-jar",
+     "placedAt": "bus-inside-surface-2"
+    },
+    {
+     "n": 57,
+     "chooser": "b",
+     "offer": [
+      "kitchen-sage",
+      "ceiling-lamp-globe",
+      "kitchen-wood"
+     ],
+     "chosen": "kitchen-wood",
+     "placedAt": "bus-inside-kitchen-1"
+    }
+   ],
+   "placements": [
+    {
+     "pieceId": "moka-stove",
+     "spotId": "bus-camp-ground-1"
+    },
+    {
+     "pieceId": "deco-lighthouse-lamp",
+     "spotId": "bus-inside-surface-4"
+    },
+    {
+     "pieceId": "patchwork-quilt",
+     "spotId": "bus-inside-surface-1"
+    },
+    {
+     "pieceId": "bunk-bedding",
+     "spotId": "bus-inside-bunk-1"
+    },
+    {
+     "pieceId": "bunting",
+     "spotId": "bus-camp-awning-1"
+    },
+    {
+     "pieceId": "vintage-suitcases",
+     "spotId": "bus-roof-rack-1"
+    },
+    {
+     "pieceId": "deco-olive-tree",
+     "spotId": "bus-camp-ground-5"
+    },
+    {
+     "pieceId": "picnic-table",
+     "spotId": "bus-camp-ground-4"
+    },
+    {
+     "pieceId": "camp-chairs",
+     "spotId": "bus-camp-ground-2"
+    },
+    {
+     "pieceId": "macrame-hangers",
+     "spotId": "bus-camp-awning-2"
+    },
+    {
+     "pieceId": "curtains-stripes",
+     "spotId": "bus-inside-curtain-1"
+    },
+    {
+     "pieceId": "dinette-rattan",
+     "spotId": "bus-inside-seating-1"
+    },
+    {
+     "pieceId": "deco-azulejo",
+     "spotId": "bus-inside-wall-1"
+    },
+    {
+     "pieceId": "curtains-petrol",
+     "spotId": "bus-inside-curtain-2"
+    },
+    {
+     "pieceId": "bike-rack",
+     "spotId": "bus-roof-rack-3"
+    },
+    {
+     "pieceId": "curtains-linen",
+     "spotId": "bus-inside-curtain-3"
+    },
+    {
+     "pieceId": "herb-basket",
+     "spotId": "bus-inside-wall-2"
+    },
+    {
+     "pieceId": "photo-string",
+     "spotId": "bus-inside-wall-3"
+    },
+    {
+     "pieceId": "deco-paper-umbrella",
+     "spotId": "bus-camp-ground-3"
+    },
+    {
+     "pieceId": "ceiling-lamp-brass",
+     "spotId": "bus-inside-ceiling-1"
+    },
+    {
+     "pieceId": "ceiling-lamp-enamel",
+     "spotId": "bus-inside-ceiling-2"
+    },
+    {
+     "pieceId": "shell-jar",
+     "spotId": "bus-inside-surface-2"
+    },
+    {
+     "pieceId": "deco-junk-boat",
+     "spotId": "bus-inside-surface-3"
+    },
+    {
+     "pieceId": "kitchen-wood",
+     "spotId": "bus-inside-kitchen-1"
+    }
+   ],
+   "milestones": [
+    {
+     "at": 5,
+     "reachedAt": "2026-09-06T19:05:00.000Z",
+     "decoPiece": "deco-lighthouse-lamp",
+     "seenBy": [
+      "a",
+      "b"
+     ]
+    },
+    {
+     "at": 10,
+     "reachedAt": "2026-09-11T17:10:00.000Z",
+     "decoPiece": null,
+     "seenBy": [
+      "a",
+      "b"
+     ]
+    },
+    {
+     "at": 15,
+     "reachedAt": "2026-09-16T19:15:00.000Z",
+     "decoPiece": "deco-olive-tree",
+     "seenBy": [
+      "a",
+      "b"
+     ]
+    },
+    {
+     "at": 20,
+     "reachedAt": "2026-09-21T17:20:00.000Z",
+     "decoPiece": null,
+     "seenBy": [
+      "a",
+      "b"
+     ]
+    },
+    {
+     "at": 25,
+     "reachedAt": "2026-09-26T19:25:00.000Z",
+     "decoPiece": null,
+     "seenBy": [
+      "a",
+      "b"
+     ]
+    },
+    {
+     "at": 30,
+     "reachedAt": "2026-10-01T17:30:00.000Z",
+     "decoPiece": "deco-azulejo",
+     "seenBy": [
+      "a",
+      "b"
+     ]
+    },
+    {
+     "at": 35,
+     "reachedAt": "2026-10-06T19:35:00.000Z",
+     "decoPiece": null,
+     "seenBy": [
+      "a",
+      "b"
+     ]
+    },
+    {
+     "at": 40,
+     "reachedAt": "2026-10-11T17:40:00.000Z",
+     "decoPiece": null,
+     "seenBy": [
+      "a",
+      "b"
+     ]
+    },
+    {
+     "at": 45,
+     "reachedAt": "2026-10-16T19:45:00.000Z",
+     "decoPiece": "deco-paper-umbrella",
+     "seenBy": [
+      "a",
+      "b"
+     ]
+    },
+    {
+     "at": 50,
+     "reachedAt": "2026-10-21T17:00:00.000Z",
+     "decoPiece": null,
+     "seenBy": [
+      "a",
+      "b"
+     ]
+    },
+    {
+     "at": 55,
+     "reachedAt": "2026-10-26T19:05:00.000Z",
+     "decoPiece": "deco-junk-boat",
+     "seenBy": [
+      "a",
+      "b"
+     ]
+    }
+   ],
+   "past": [
+    {
+     "number": 1,
+     "startedAt": "2026-08-03T09:00:00.000Z",
+     "endedAt": "2026-09-02T06:01:00.000Z",
+     "done": [
+      {
+       "taskId": "split-code-1",
+       "completedAt": "2026-08-03T17:01:00.000Z",
+       "progress": {
+        "type": "puzzle",
+        "solvedBy": "a"
+       }
+      },
+      {
+       "taskId": "knowme-sunday-morning",
+       "completedAt": "2026-08-04T17:02:00.000Z",
+       "progress": {
+        "type": "knowme",
+        "submissions": {
+         "b": {
+          "own": {
+           "kind": "choice",
+           "option": 3
+          },
+          "guess": {
+           "kind": "choice",
+           "option": 2
+          }
+         },
+         "a": {
+          "own": {
+           "kind": "choice",
+           "option": 2
+          },
+          "guess": {
+           "kind": "choice",
+           "option": 3
+          }
+         }
+        },
+        "hearts": [
+         "a",
+         "b"
+        ],
+        "judged": []
+       }
+      },
+      {
+       "taskId": "reallife-song",
+       "completedAt": "2026-08-05T19:03:00.000Z",
+       "progress": {
+        "type": "reallife",
+        "confirmedBy": [
+         "b"
+        ]
+       }
+      },
+      {
+       "taskId": "map-legend-1",
+       "completedAt": "2026-08-06T19:04:00.000Z",
+       "progress": {
+        "type": "puzzle",
+        "solvedBy": "b"
+       }
+      },
+      {
+       "taskId": "knowme-everyday-dish",
+       "completedAt": "2026-08-07T19:05:00.000Z",
+       "progress": {
+        "type": "knowme",
+        "submissions": {
+         "a": {
+          "own": {
+           "kind": "text",
+           "text": "Pancakes, always"
+          },
+          "guess": {
+           "kind": "text",
+           "text": "A very long nap"
+          }
+         },
+         "b": {
+          "own": {
+           "kind": "text",
+           "text": "The window seat"
+          },
+          "guess": {
+           "kind": "text",
+           "text": "Pancakes, always"
+          }
+         }
+        },
+        "hearts": [
+         "b",
+         "a"
+        ],
+        "judged": [
+         "a",
+         "b"
+        ]
+       }
+      },
+      {
+       "taskId": "describe-arrange-1",
+       "completedAt": "2026-08-08T19:06:00.000Z",
+       "progress": {
+        "type": "puzzle",
+        "solvedBy": "b"
+       }
+      },
+      {
+       "taskId": "reallife-window-view",
+       "completedAt": "2026-08-09T19:07:00.000Z",
+       "progress": {
+        "type": "reallife",
+        "confirmedBy": [
+         "a",
+         "b"
+        ]
+       }
+      },
+      {
+       "taskId": "knowme-evening-at-home",
+       "completedAt": "2026-08-10T17:08:00.000Z",
+       "progress": {
+        "type": "knowme",
+        "submissions": {
+         "b": {
+          "own": {
+           "kind": "choice",
+           "option": 1
+          },
+          "guess": {
+           "kind": "choice",
+           "option": 2
+          }
+         },
+         "a": {
+          "own": {
+           "kind": "choice",
+           "option": 0
+          },
+          "guess": {
+           "kind": "choice",
+           "option": 2
+          }
+         }
+        },
+        "hearts": [],
+        "judged": []
+       }
+      },
+      {
+       "taskId": "spot-difference-1",
+       "completedAt": "2026-08-11T19:09:00.000Z",
+       "progress": {
+        "type": "puzzle",
+        "solvedBy": "b"
+       }
+      },
+      {
+       "taskId": "reallife-three-good-things",
+       "completedAt": "2026-08-12T17:10:00.000Z",
+       "progress": {
+        "type": "reallife",
+        "confirmedBy": [
+         "a"
+        ]
+       }
+      },
+      {
+       "taskId": "knowme-hour-alone",
+       "completedAt": "2026-08-13T19:11:00.000Z",
+       "progress": {
+        "type": "knowme",
+        "submissions": {
+         "a": {
+          "own": {
+           "kind": "choice",
+           "option": 1
+          },
+          "guess": {
+           "kind": "choice",
+           "option": 4
+          }
+         },
+         "b": {
+          "own": {
+           "kind": "choice",
+           "option": 4
+          },
+          "guess": {
+           "kind": "choice",
+           "option": 4
+          }
+         }
+        },
+        "hearts": [
+         "a"
+        ],
+        "judged": []
+       }
+      },
+      {
+       "taskId": "sequence-1",
+       "completedAt": "2026-08-14T17:12:00.000Z",
+       "progress": {
+        "type": "puzzle",
+        "solvedBy": "a"
+       }
+      },
+      {
+       "taskId": "knowme-weekend-bag",
+       "completedAt": "2026-08-15T19:13:00.000Z",
+       "progress": {
+        "type": "knowme",
+        "submissions": {
+         "a": {
+          "own": {
+           "kind": "text",
+           "text": "Socks, somehow"
+          },
+          "guess": {
+           "kind": "text",
+           "text": "Rain on the roof"
+          }
+         },
+         "b": {
+          "own": {
+           "kind": "text",
+           "text": "The second alarm"
+          },
+          "guess": {
+           "kind": "text",
+           "text": "Socks, somehow"
+          }
+         }
+        },
+        "hearts": [
+         "b"
+        ],
+        "judged": [
+         "a",
+         "b"
+        ]
+       }
+      },
+      {
+       "taskId": "blind-maze-1",
+       "completedAt": "2026-08-16T17:14:00.000Z",
+       "progress": {
+        "type": "puzzle",
+        "solvedBy": "a"
+       }
+      },
+      {
+       "taskId": "reallife-same-dish",
+       "completedAt": "2026-08-17T19:15:00.000Z",
+       "progress": {
+        "type": "reallife",
+        "confirmedBy": [
+         "a",
+         "b"
+        ]
+       }
+      },
+      {
+       "taskId": "split-code-2",
+       "completedAt": "2026-08-18T19:16:00.000Z",
+       "progress": {
+        "type": "puzzle",
+        "solvedBy": "b"
+       }
+      },
+      {
+       "taskId": "knowme-chore",
+       "completedAt": "2026-08-19T19:17:00.000Z",
+       "progress": {
+        "type": "knowme",
+        "submissions": {
+         "a": {
+          "own": {
+           "kind": "choice",
+           "option": 2
+          },
+          "guess": {
+           "kind": "choice",
+           "option": 1
+          }
+         },
+         "b": {
+          "own": {
+           "kind": "choice",
+           "option": 2
+          },
+          "guess": {
+           "kind": "choice",
+           "option": 2
+          }
+         }
+        },
+        "hearts": [
+         "b"
+        ],
+        "judged": []
+       }
+      },
+      {
+       "taskId": "map-legend-2",
+       "completedAt": "2026-08-20T17:18:00.000Z",
+       "progress": {
+        "type": "puzzle",
+        "solvedBy": "a"
+       }
+      },
+      {
+       "taskId": "reallife-little-note",
+       "completedAt": "2026-08-21T19:19:00.000Z",
+       "progress": {
+        "type": "reallife",
+        "confirmedBy": [
+         "b"
+        ]
+       }
+      },
+      {
+       "taskId": "knowme-childhood-food",
+       "completedAt": "2026-08-22T17:20:00.000Z",
+       "progress": {
+        "type": "knowme",
+        "submissions": {
+         "b": {
+          "own": {
+           "kind": "text",
+           "text": "One more episode"
+          },
+          "guess": {
+           "kind": "text",
+           "text": "The loud song"
+          }
+         },
+         "a": {
+          "own": {
+           "kind": "text",
+           "text": "Mango with chilli"
+          },
+          "guess": {
+           "kind": "text",
+           "text": "One more episode"
+          }
+         }
+        },
+        "hearts": [],
+        "judged": []
+       }
+      },
+      {
+       "taskId": "describe-arrange-2",
+       "completedAt": "2026-08-23T17:21:00.000Z",
+       "progress": {
+        "type": "puzzle",
+        "solvedBy": "a"
+       }
+      },
+      {
+       "taskId": "knowme-rainy-day",
+       "completedAt": "2026-08-24T17:22:00.000Z",
+       "progress": {
+        "type": "knowme",
+        "submissions": {
+         "b": {
+          "own": {
+           "kind": "choice",
+           "option": 3
+          },
+          "guess": {
+           "kind": "choice",
+           "option": 2
+          }
+         },
+         "a": {
+          "own": {
+           "kind": "choice",
+           "option": 2
+          },
+          "guess": {
+           "kind": "choice",
+           "option": 3
+          }
+         }
+        },
+        "hearts": [
+         "a",
+         "b"
+        ],
+        "judged": []
+       }
+      },
+      {
+       "taskId": "reallife-old-photo",
+       "completedAt": "2026-08-25T19:23:00.000Z",
+       "progress": {
+        "type": "reallife",
+        "confirmedBy": [
+         "a",
+         "b"
+        ]
+       }
+      },
+      {
+       "taskId": "spot-difference-2",
+       "completedAt": "2026-08-26T17:24:00.000Z",
+       "progress": {
+        "type": "puzzle",
+        "solvedBy": "a"
+       }
+      },
+      {
+       "taskId": "knowme-coffee",
+       "completedAt": "2026-08-27T19:25:00.000Z",
+       "progress": {
+        "type": "knowme",
+        "submissions": {
+         "a": {
+          "own": {
+           "kind": "choice",
+           "option": 1
+          },
+          "guess": {
+           "kind": "choice",
+           "option": 1
+          }
+         },
+         "b": {
+          "own": {
+           "kind": "choice",
+           "option": 0
+          },
+          "guess": {
+           "kind": "choice",
+           "option": 1
+          }
+         }
+        },
+        "hearts": [
+         "b"
+        ],
+        "judged": []
+       }
+      },
+      {
+       "taskId": "sequence-2",
+       "completedAt": "2026-08-28T19:26:00.000Z",
+       "progress": {
+        "type": "puzzle",
+        "solvedBy": "b"
+       }
+      },
+      {
+       "taskId": "reallife-new-word",
+       "completedAt": "2026-08-29T17:27:00.000Z",
+       "progress": {
+        "type": "reallife",
+        "confirmedBy": [
+         "a"
+        ]
+       }
+      },
+      {
+       "taskId": "knowme-next-trip",
+       "completedAt": "2026-08-30T17:28:00.000Z",
+       "progress": {
+        "type": "knowme",
+        "submissions": {
+         "b": {
+          "own": {
+           "kind": "text",
+           "text": "A walk without a plan"
+          },
+          "guess": {
+           "kind": "text",
+           "text": "The blue mug"
+          }
+         },
+         "a": {
+          "own": {
+           "kind": "text",
+           "text": "Yesterday’s soup"
+          },
+          "guess": {
+           "kind": "text",
+           "text": "Pancakes, always"
+          }
+         }
+        },
+        "hearts": [
+         "b",
+         "a"
+        ],
+        "judged": [
+         "a",
+         "b"
+        ]
+       }
+      },
+      {
+       "taskId": "blind-maze-2",
+       "completedAt": "2026-08-31T19:29:00.000Z",
+       "progress": {
+        "type": "puzzle",
+        "solvedBy": "b"
+       }
+      },
+      {
+       "taskId": "reallife-toast",
+       "completedAt": "2026-09-01T19:30:00.000Z",
+       "progress": {
+        "type": "reallife",
+        "confirmedBy": [
+         "a",
+         "b"
+        ]
+       }
+      }
+     ],
+     "buildTurns": [
+      {
+       "n": 1,
+       "chooser": "a",
+       "offer": [
+        "garden-lantern",
+        "dining-table",
+        "pan-rail"
+       ],
+       "chosen": "dining-table",
+       "placedAt": "living-room-floor-3"
+      },
+      {
+       "n": 2,
+       "chooser": "b",
+       "offer": [
+        "herb-patch",
+        "lotus-pond",
+        "cuckoo-clock"
+       ],
+       "chosen": "herb-patch",
+       "placedAt": "garden-back-4"
+      },
+      {
+       "n": 3,
+       "chooser": "a",
+       "offer": [
+        "ca-phe-phin",
+        "grill",
+        "non-la"
+       ],
+       "chosen": "grill",
+       "placedAt": "garden-back-2"
+      },
+      {
+       "n": 4,
+       "chooser": "b",
+       "offer": [
+        "climbing-roses",
+        "sofa",
+        "bread-basket"
+       ],
+       "chosen": "bread-basket",
+       "placedAt": "living-room-shelf-3"
+      },
+      {
+       "n": 5,
+       "chooser": "a",
+       "offer": [
+        "hammock",
+        "bookshelf",
+        "kumquat-tree"
+       ],
+       "chosen": "bookshelf",
+       "placedAt": "living-room-floor-2"
+      },
+      {
+       "n": 6,
+       "chooser": "b",
+       "offer": [
+        "apple-tree",
+        "cuckoo-clock",
+        "monstera"
+       ],
+       "chosen": "apple-tree",
+       "placedAt": "garden-front-1"
+      },
+      {
+       "n": 7,
+       "chooser": "a",
+       "offer": [
+        "non-la",
+        "lotus-pond",
+        "pho-bowls"
+       ],
+       "chosen": "pho-bowls",
+       "placedAt": "kitchen-counter-1"
+      },
+      {
+       "n": 8,
+       "chooser": "b",
+       "offer": [
+        "framed-picture",
+        "flower-bed",
+        "garden-gnome"
+       ],
+       "chosen": "flower-bed",
+       "placedAt": "garden-back-3"
+      },
+      {
+       "n": 9,
+       "chooser": "a",
+       "offer": [
+        "candle",
+        "cookbooks",
+        "pinboard"
+       ],
+       "chosen": "pinboard",
+       "placedAt": "living-room-wall-3"
+      },
+      {
+       "n": 10,
+       "chooser": "b",
+       "offer": [
+        "little-stool",
+        "climbing-roses",
+        "sofa"
+       ],
+       "chosen": "little-stool",
+       "placedAt": "kitchen-floor-1"
+      },
+      {
+       "n": 11,
+       "chooser": "a",
+       "offer": [
+        "world-map",
+        "garden-lantern",
+        "radio"
+       ],
+       "chosen": "garden-lantern",
+       "placedAt": "garden-back-1"
+      },
+      {
+       "n": 12,
+       "chooser": "b",
+       "offer": [
+        "garden-gnome",
+        "cookbooks",
+        "pan-rail"
+       ],
+       "chosen": "cookbooks",
+       "placedAt": "kitchen-counter-2"
+      },
+      {
+       "n": 13,
+       "chooser": "a",
+       "offer": [
+        "radio",
+        "world-map",
+        "fruit-bowl"
+       ],
+       "chosen": "world-map",
+       "placedAt": "kitchen-wall-2"
+      },
+      {
+       "n": 14,
+       "chooser": "b",
+       "offer": [
+        "beer-mug",
+        "candle",
+        "hammock"
+       ],
+       "chosen": "hammock",
+       "placedAt": "garden-front-3"
+      },
+      {
+       "n": 15,
+       "chooser": "a",
+       "offer": [
+        "radio",
+        "pan-rail",
+        "rice-cooker"
+       ],
+       "chosen": "rice-cooker",
+       "placedAt": "kitchen-counter-3"
+      },
+      {
+       "n": 16,
+       "chooser": "b",
+       "offer": [
+        "floor-lamp",
+        "non-la",
+        "fruit-bowl"
+       ],
+       "chosen": "floor-lamp",
+       "placedAt": "kitchen-floor-2"
+      },
+      {
+       "n": 17,
+       "chooser": "a",
+       "offer": [
+        "pan-rail",
+        "fruit-bowl",
+        "non-la"
+       ],
+       "chosen": "pan-rail",
+       "placedAt": "living-room-wall-4"
+      },
+      {
+       "n": 18,
+       "chooser": "b",
+       "offer": [
+        "garden-bench",
+        "kumquat-tree",
+        "non-la"
+       ],
+       "chosen": "non-la",
+       "placedAt": "kitchen-wall-1"
+      },
+      {
+       "n": 19,
+       "chooser": "a",
+       "offer": [
+        "teapot",
+        "fruit-bowl",
+        "climbing-roses"
+       ],
+       "chosen": "climbing-roses",
+       "placedAt": "garden-fence-1"
+      },
+      {
+       "n": 20,
+       "chooser": "b",
+       "offer": [
+        "kumquat-tree",
+        "garden-gnome",
+        "lotus-pond"
+       ],
+       "chosen": "lotus-pond",
+       "placedAt": "garden-front-2"
+      },
+      {
+       "n": 21,
+       "chooser": "a",
+       "offer": [
+        "monstera",
+        "string-lights",
+        "round-mirror"
+       ],
+       "chosen": "monstera",
+       "placedAt": "living-room-floor-4"
+      },
+      {
+       "n": 22,
+       "chooser": "b",
+       "offer": [
+        "sofa",
+        "beer-mug",
+        "succulent"
+       ],
+       "chosen": "sofa",
+       "placedAt": "living-room-floor-1"
+      },
+      {
+       "n": 23,
+       "chooser": "a",
+       "offer": [
+        "fruit-bowl",
+        "wind-chime",
+        "bird-house"
+       ],
+       "chosen": "bird-house",
+       "placedAt": "garden-fence-2"
+      },
+      {
+       "n": 24,
+       "chooser": "b",
+       "offer": [
+        "ca-phe-phin",
+        "teapot",
+        "cuckoo-clock"
+       ],
+       "chosen": "cuckoo-clock",
+       "placedAt": "kitchen-wall-4"
+      },
+      {
+       "n": 25,
+       "chooser": "a",
+       "offer": [
+        "ca-phe-phin",
+        "candle",
+        "framed-picture"
+       ],
+       "chosen": "framed-picture",
+       "placedAt": "living-room-wall-2"
+      },
+      {
+       "n": 26,
+       "chooser": "b",
+       "offer": [
+        "ca-phe-phin",
+        "succulent",
+        "guitar"
+       ],
+       "chosen": "guitar",
+       "placedAt": "kitchen-wall-3"
+      },
+      {
+       "n": 27,
+       "chooser": "a",
+       "offer": [
+        "ca-phe-phin",
+        "round-mirror",
+        "teapot"
+       ],
+       "chosen": "ca-phe-phin",
+       "placedAt": "living-room-shelf-1"
+      },
+      {
+       "n": 28,
+       "chooser": "b",
+       "offer": [
+        "beer-mug",
+        "string-lights",
+        "candle"
+       ],
+       "chosen": "string-lights",
+       "placedAt": "garden-fence-3"
+      },
+      {
+       "n": 29,
+       "chooser": "a",
+       "offer": [
+        "lacquer-painting",
+        "radio",
+        "succulent"
+       ],
+       "chosen": "radio",
+       "placedAt": "living-room-shelf-4"
+      },
+      {
+       "n": 30,
+       "chooser": "b",
+       "offer": [
+        "wind-chime",
+        "succulent",
+        "candle"
+       ],
+       "chosen": "wind-chime",
+       "placedAt": "living-room-wall-1"
+      }
+     ],
+     "placements": [
+      {
+       "pieceId": "dining-table",
+       "spotId": "living-room-floor-3"
+      },
+      {
+       "pieceId": "herb-patch",
+       "spotId": "garden-back-4"
+      },
+      {
+       "pieceId": "grill",
+       "spotId": "garden-back-2"
+      },
+      {
+       "pieceId": "bread-basket",
+       "spotId": "living-room-shelf-3"
+      },
+      {
+       "pieceId": "bookshelf",
+       "spotId": "living-room-floor-2"
+      },
+      {
+       "pieceId": "deco-lucky-cat",
+       "spotId": "living-room-shelf-2"
+      },
+      {
+       "pieceId": "apple-tree",
+       "spotId": "garden-front-1"
+      },
+      {
+       "pieceId": "pho-bowls",
+       "spotId": "kitchen-counter-1"
+      },
+      {
+       "pieceId": "flower-bed",
+       "spotId": "garden-back-3"
+      },
+      {
+       "pieceId": "pinboard",
+       "spotId": "living-room-wall-3"
+      },
+      {
+       "pieceId": "little-stool",
+       "spotId": "kitchen-floor-1"
+      },
+      {
+       "pieceId": "garden-lantern",
+       "spotId": "garden-back-1"
+      },
+      {
+       "pieceId": "cookbooks",
+       "spotId": "kitchen-counter-2"
+      },
+      {
+       "pieceId": "world-map",
+       "spotId": "kitchen-wall-2"
+      },
+      {
+       "pieceId": "hammock",
+       "spotId": "garden-front-3"
+      },
+      {
+       "pieceId": "rice-cooker",
+       "spotId": "kitchen-counter-3"
+      },
+      {
+       "pieceId": "floor-lamp",
+       "spotId": "kitchen-floor-2"
+      },
+      {
+       "pieceId": "pan-rail",
+       "spotId": "living-room-wall-4"
+      },
+      {
+       "pieceId": "non-la",
+       "spotId": "kitchen-wall-1"
+      },
+      {
+       "pieceId": "climbing-roses",
+       "spotId": "garden-fence-1"
+      },
+      {
+       "pieceId": "lotus-pond",
+       "spotId": "garden-front-2"
+      },
+      {
+       "pieceId": "monstera",
+       "spotId": "living-room-floor-4"
+      },
+      {
+       "pieceId": "sofa",
+       "spotId": "living-room-floor-1"
+      },
+      {
+       "pieceId": "bird-house",
+       "spotId": "garden-fence-2"
+      },
+      {
+       "pieceId": "cuckoo-clock",
+       "spotId": "kitchen-wall-4"
+      },
+      {
+       "pieceId": "framed-picture",
+       "spotId": "living-room-wall-2"
+      },
+      {
+       "pieceId": "deco-bird-bath",
+       "spotId": "garden-front-4"
+      },
+      {
+       "pieceId": "guitar",
+       "spotId": "kitchen-wall-3"
+      },
+      {
+       "pieceId": "ca-phe-phin",
+       "spotId": "living-room-shelf-1"
+      },
+      {
+       "pieceId": "string-lights",
+       "spotId": "garden-fence-3"
+      },
+      {
+       "pieceId": "radio",
+       "spotId": "living-room-shelf-4"
+      },
+      {
+       "pieceId": "wind-chime",
+       "spotId": "living-room-wall-1"
+      }
+     ],
+     "milestones": [
+      {
+       "at": 5,
+       "reachedAt": "2026-08-07T19:05:00.000Z",
+       "decoPiece": "deco-lucky-cat",
+       "seenBy": [
+        "a",
+        "b"
+       ]
+      },
+      {
+       "at": 10,
+       "reachedAt": "2026-08-12T17:10:00.000Z",
+       "decoPiece": null,
+       "seenBy": [
+        "a",
+        "b"
+       ]
+      },
+      {
+       "at": 15,
+       "reachedAt": "2026-08-17T19:15:00.000Z",
+       "decoPiece": null,
+       "seenBy": [
+        "a",
+        "b"
+       ]
+      },
+      {
+       "at": 20,
+       "reachedAt": "2026-08-22T17:20:00.000Z",
+       "decoPiece": null,
+       "seenBy": [
+        "a",
+        "b"
+       ]
+      },
+      {
+       "at": 25,
+       "reachedAt": "2026-08-27T19:25:00.000Z",
+       "decoPiece": "deco-bird-bath",
+       "seenBy": [
+        "a",
+        "b"
+       ]
+      },
+      {
+       "at": 30,
+       "reachedAt": "2026-09-01T19:30:00.000Z",
+       "decoPiece": null,
+       "seenBy": [
+        "a",
+        "b"
+       ]
+      }
+     ]
+    }
+   ],
+   "coupons": [
+    {
+     "kind": "fixed",
+     "id": "fixed-10",
+     "chapter": 1,
+     "from": "a",
+     "to": "b",
+     "milestone": 10,
+     "state": "redeemed",
+     "redeemRequestedAt": "2026-08-16T21:00:00.000Z",
+     "redeemedAt": "2026-08-16T22:00:00.000Z"
+    },
+    {
+     "kind": "fixed",
+     "id": "fixed-20",
+     "chapter": 1,
+     "from": "a",
+     "to": "b",
+     "milestone": 20,
+     "state": "unlocked",
+     "redeemRequestedAt": "2026-10-15T21:00:00.000Z",
+     "redeemedAt": null
+    },
+    {
+     "kind": "fixed",
+     "id": "fixed-30",
+     "chapter": 1,
+     "from": "a",
+     "to": "b",
+     "milestone": 30,
+     "state": "unlocked",
+     "redeemRequestedAt": null,
+     "redeemedAt": null
+    },
+    {
+     "kind": "secret",
+     "id": "fixture-action-26",
+     "chapter": 1,
+     "from": "b",
+     "to": "a",
+     "milestone": 15,
+     "state": "unlocked",
+     "redeemRequestedAt": null,
+     "redeemedAt": null,
+     "text": "One morning without an alarm, I do everything"
+    },
+    {
+     "kind": "fixed",
+     "id": "coupon-foot-massage",
+     "chapter": 2,
+     "from": "a",
+     "to": "b",
+     "milestone": 10,
+     "state": "redeemed",
+     "redeemRequestedAt": "2026-09-15T21:00:00.000Z",
+     "redeemedAt": "2026-09-15T22:00:00.000Z"
+    },
+    {
+     "kind": "fixed",
+     "id": "coupon-breakfast-in-bed",
+     "chapter": 2,
+     "from": "a",
+     "to": "b",
+     "milestone": 20,
+     "state": "unlocked",
+     "redeemRequestedAt": null,
+     "redeemedAt": null
+    },
+    {
+     "kind": "fixed",
+     "id": "coupon-movie-night",
+     "chapter": 2,
+     "from": "a",
+     "to": "b",
+     "milestone": 40,
+     "state": "unlocked",
+     "redeemRequestedAt": null,
+     "redeemedAt": null
+    },
+    {
+     "kind": "fixed",
+     "id": "coupon-chore-off",
+     "chapter": 2,
+     "from": "a",
+     "to": "b",
+     "milestone": 50,
+     "state": "unlocked",
+     "redeemRequestedAt": null,
+     "redeemedAt": null
+    },
+    {
+     "kind": "fixed",
+     "id": "coupon-weekend-away",
+     "chapter": 2,
+     "from": "a",
+     "to": "b",
+     "milestone": 60,
+     "state": "veiled",
+     "redeemRequestedAt": null,
+     "redeemedAt": null
+    },
+    {
+     "kind": "secret",
+     "id": "fixture-action-181",
+     "chapter": 2,
+     "from": "b",
+     "to": "a",
+     "milestone": 25,
+     "state": "redeemed",
+     "redeemRequestedAt": "2026-09-29T21:00:00.000Z",
+     "redeemedAt": "2026-09-29T22:00:00.000Z",
+     "text": "I drive, you choose the music, no comments"
+    },
+    {
+     "kind": "secret",
+     "id": "fixture-action-232",
+     "chapter": 2,
+     "from": "a",
+     "to": "b",
+     "milestone": 35,
+     "state": "unlocked",
+     "redeemRequestedAt": null,
+     "redeemedAt": null,
+     "text": "A letter by post, with a real stamp"
+    },
+    {
+     "kind": "secret",
+     "id": "fixture-action-313",
+     "chapter": 2,
+     "from": "a",
+     "to": "b",
+     "milestone": 60,
+     "state": "veiled",
+     "redeemRequestedAt": null,
+     "redeemedAt": null,
+     "text": "Tea in bed for one whole week"
+    }
+   ]
+  }
+ },
+ "ended": {
+  "now": "2026-10-31T22:30:00.000Z",
+  "state": {
+   "id": "fixture-house-0003",
+   "chapter": 2,
+   "chapterStartedAt": "2026-09-02T06:01:00.000Z",
+   "createdAt": "2026-08-03T09:00:00.000Z",
+   "players": {
+    "a": {
+     "name": "Mira",
+     "joinedAt": "2026-08-03T09:00:00.000Z"
+    },
+    "b": {
+     "name": "Tom",
+     "joinedAt": "2026-08-03T09:00:00.000Z"
+    }
+   },
+   "task": {
+    "taskId": "note-last-page",
+    "availableOn": "2026-10-31",
+    "progress": {
+     "type": "share",
+     "contributors": [
+      "a",
+      "b"
+     ],
+     "entries": {
+      "a": {
+       "text": "Today smelled of oranges and warm asphalt. I would like to keep that.",
+       "photo": null,
+       "at": "2026-10-31T17:10:00.000Z"
+      },
+      "b": {
+       "text": "The man at the ferry thought we had a plan. Let’s never tell him.",
+       "photo": null,
+       "at": "2026-10-31T19:10:00.000Z"
+      }
+     }
+    },
+    "completedAt": "2026-10-31T19:10:00.000Z"
+   },
+   "done": [
+    {
+     "taskId": "knowme-road-trip-role",
+     "completedAt": "2026-09-02T19:01:00.000Z",
+     "progress": {
+      "type": "knowme",
+      "submissions": {
+       "a": {
+        "own": {
+         "kind": "choice",
+         "option": 1
+        },
+        "guess": {
+         "kind": "choice",
+         "option": 4
+        }
+       },
+       "b": {
+        "own": {
+         "kind": "choice",
+         "option": 4
+        },
+        "guess": {
+         "kind": "choice",
+         "option": 3
+        }
+       }
+      },
+      "hearts": [
+       "a"
+      ],
+      "judged": []
+     }
+    },
+    {
+     "taskId": "photo-travel-mascot",
+     "completedAt": "2026-09-03T17:02:00.000Z",
+     "progress": {
+      "type": "share",
+      "contributors": [
+       "a"
+      ],
+      "entries": {
+       "a": {
+        "text": "Somebody had to eat it.",
+        "photo": {
+         "id": "photo-travel-mascot-a",
+         "width": 8,
+         "height": 6
+        },
+        "at": "2026-09-03T17:02:00.000Z"
+       }
+      }
+     }
+    },
+    {
+     "taskId": "knowme-lighthouse-houseboat",
+     "completedAt": "2026-09-04T19:03:00.000Z",
+     "progress": {
+      "type": "knowme",
+      "submissions": {
+       "a": {
+        "own": {
+         "kind": "choice",
+         "option": 1
+        },
+        "guess": {
+         "kind": "choice",
+         "option": 0
+        }
+       },
+       "b": {
+        "own": {
+         "kind": "choice",
+         "option": 0
+        },
+        "guess": {
+         "kind": "choice",
+         "option": 1
+        }
+       }
+      },
+      "hearts": [
+       "a",
+       "b"
+      ],
+      "judged": []
+     }
+    },
+    {
+     "taskId": "reallife-bus-name",
+     "completedAt": "2026-09-05T19:04:00.000Z",
+     "progress": {
+      "type": "reallife",
+      "confirmedBy": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    {
+     "taskId": "knowme-campsite-chat",
+     "completedAt": "2026-09-06T19:05:00.000Z",
+     "progress": {
+      "type": "knowme",
+      "submissions": {
+       "a": {
+        "own": {
+         "kind": "who",
+         "who": "both"
+        },
+        "guess": {
+         "kind": "who",
+         "who": "b"
+        }
+       },
+       "b": {
+        "own": {
+         "kind": "who",
+         "who": "b"
+        },
+        "guess": {
+         "kind": "who",
+         "who": "both"
+        }
+       }
+      },
+      "hearts": [
+       "a",
+       "b"
+      ],
+      "judged": []
+     }
+    },
+    {
+     "taskId": "knowme-cold-feet",
+     "completedAt": "2026-09-07T17:06:00.000Z",
+     "progress": {
+      "type": "knowme",
+      "submissions": {
+       "b": {
+        "own": {
+         "kind": "scale",
+         "value": 10
+        },
+        "guess": {
+         "kind": "scale",
+         "value": 5
+        }
+       },
+       "a": {
+        "own": {
+         "kind": "scale",
+         "value": 7
+        },
+        "guess": {
+         "kind": "scale",
+         "value": 10
+        }
+       }
+      },
+      "hearts": [
+       "a"
+      ],
+      "judged": []
+     }
+    },
+    {
+     "taskId": "reallife-mountain-call",
+     "completedAt": "2026-09-08T19:07:00.000Z",
+     "progress": {
+      "type": "reallife",
+      "confirmedBy": [
+       "b"
+      ]
+     }
+    },
+    {
+     "taskId": "knowme-mountain-animal",
+     "completedAt": "2026-09-09T17:08:00.000Z",
+     "progress": {
+      "type": "knowme",
+      "submissions": {
+       "b": {
+        "own": {
+         "kind": "text",
+         "text": "A very long nap"
+        },
+        "guess": {
+         "kind": "text",
+         "text": "Socks, somehow"
+        }
+       },
+       "a": {
+        "own": {
+         "kind": "text",
+         "text": "The window seat"
+        },
+        "guess": {
+         "kind": "text",
+         "text": "The second alarm"
+        }
+       }
+      },
+      "hearts": [
+       "b"
+      ],
+      "judged": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    {
+     "taskId": "note-first-snow",
+     "completedAt": "2026-09-10T19:09:00.000Z",
+     "progress": {
+      "type": "share",
+      "contributors": [
+       "b"
+      ],
+      "entries": {
+       "b": {
+        "text": "You sang the whole way and I pretended not to know the words.",
+        "photo": null,
+        "at": "2026-09-10T19:09:00.000Z"
+       }
+      }
+     }
+    },
+    {
+     "taskId": "knowme-hiking-day",
+     "completedAt": "2026-09-11T17:10:00.000Z",
+     "progress": {
+      "type": "knowme",
+      "submissions": {
+       "b": {
+        "own": {
+         "kind": "rank",
+         "order": [
+          3,
+          0,
+          1,
+          2
+         ]
+        },
+        "guess": {
+         "kind": "rank",
+         "order": [
+          2,
+          3,
+          0,
+          1
+         ]
+        }
+       },
+       "a": {
+        "own": {
+         "kind": "rank",
+         "order": [
+          2,
+          3,
+          0,
+          1
+         ]
+        },
+        "guess": {
+         "kind": "rank",
+         "order": [
+          0,
+          1,
+          2,
+          3
+         ]
+        }
+       }
+      },
+      "hearts": [
+       "b"
+      ],
+      "judged": []
+     }
+    },
+    {
+     "taskId": "knowme-village-shop",
+     "completedAt": "2026-09-12T19:11:00.000Z",
+     "progress": {
+      "type": "knowme",
+      "submissions": {
+       "a": {
+        "own": {
+         "kind": "text",
+         "text": "Rain on the roof"
+        },
+        "guess": {
+         "kind": "text",
+         "text": "One more episode"
+        }
+       },
+       "b": {
+        "own": {
+         "kind": "text",
+         "text": "Mango with chilli"
+        },
+        "guess": {
+         "kind": "text",
+         "text": "The loud song"
+        }
+       }
+      },
+      "hearts": [
+       "b"
+      ],
+      "judged": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    {
+     "taskId": "photo-something-golden",
+     "completedAt": "2026-09-13T19:12:00.000Z",
+     "progress": {
+      "type": "share",
+      "contributors": [
+       "a",
+       "b"
+      ],
+      "entries": {
+       "a": {
+        "text": "Look how small the car is.",
+        "photo": {
+         "id": "photo-something-golden-a",
+         "width": 8,
+         "height": 6
+        },
+        "at": "2026-09-13T17:12:00.000Z"
+       },
+       "b": {
+        "text": null,
+        "photo": {
+         "id": "photo-something-golden-b",
+         "width": 8,
+         "height": 6
+        },
+        "at": "2026-09-13T19:12:00.000Z"
+       }
+      }
+     }
+    },
+    {
+     "taskId": "knowme-italian-habit",
+     "completedAt": "2026-09-14T19:13:00.000Z",
+     "progress": {
+      "type": "knowme",
+      "submissions": {
+       "a": {
+        "own": {
+         "kind": "choice",
+         "option": 3
+        },
+        "guess": {
+         "kind": "choice",
+         "option": 0
+        }
+       },
+       "b": {
+        "own": {
+         "kind": "choice",
+         "option": 0
+        },
+        "guess": {
+         "kind": "choice",
+         "option": 3
+        }
+       }
+      },
+      "hearts": [
+       "a",
+       "b"
+      ],
+      "judged": []
+     }
+    },
+    {
+     "taskId": "reallife-passeggiata",
+     "completedAt": "2026-09-15T19:14:00.000Z",
+     "progress": {
+      "type": "reallife",
+      "confirmedBy": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    {
+     "taskId": "knowme-boat-or-scooter",
+     "completedAt": "2026-09-16T19:15:00.000Z",
+     "progress": {
+      "type": "knowme",
+      "submissions": {
+       "a": {
+        "own": {
+         "kind": "choice",
+         "option": 1
+        },
+        "guess": {
+         "kind": "choice",
+         "option": 0
+        }
+       },
+       "b": {
+        "own": {
+         "kind": "choice",
+         "option": 0
+        },
+        "guess": {
+         "kind": "choice",
+         "option": 1
+        }
+       }
+      },
+      "hearts": [
+       "a",
+       "b"
+      ],
+      "judged": []
+     }
+    },
+    {
+     "taskId": "knowme-wasp-dance",
+     "completedAt": "2026-09-17T17:16:00.000Z",
+     "progress": {
+      "type": "knowme",
+      "submissions": {
+       "b": {
+        "own": {
+         "kind": "who",
+         "who": "b"
+        },
+        "guess": {
+         "kind": "who",
+         "who": "b"
+        }
+       },
+       "a": {
+        "own": {
+         "kind": "who",
+         "who": "b"
+        },
+        "guess": {
+         "kind": "who",
+         "who": "b"
+        }
+       }
+      },
+      "hearts": [
+       "a",
+       "b"
+      ],
+      "judged": []
+     }
+    },
+    {
+     "taskId": "reallife-sniff-test",
+     "completedAt": "2026-09-18T17:17:00.000Z",
+     "progress": {
+      "type": "reallife",
+      "confirmedBy": [
+       "a"
+      ]
+     }
+    },
+    {
+     "taskId": "knowme-doing-nothing",
+     "completedAt": "2026-09-19T17:18:00.000Z",
+     "progress": {
+      "type": "knowme",
+      "submissions": {
+       "b": {
+        "own": {
+         "kind": "scale",
+         "value": 6
+        },
+        "guess": {
+         "kind": "scale",
+         "value": 9
+        }
+       },
+       "a": {
+        "own": {
+         "kind": "scale",
+         "value": 9
+        },
+        "guess": {
+         "kind": "scale",
+         "value": 6
+        }
+       }
+      },
+      "hearts": [
+       "a",
+       "b"
+      ],
+      "judged": []
+     }
+    },
+    {
+     "taskId": "note-word-portrait",
+     "completedAt": "2026-09-20T17:19:00.000Z",
+     "progress": {
+      "type": "share",
+      "contributors": [
+       "a"
+      ],
+      "entries": {
+       "a": {
+        "text": "I hid the last biscuit behind the map. You are welcome.",
+        "photo": null,
+        "at": "2026-09-20T17:19:00.000Z"
+       }
+      }
+     }
+    },
+    {
+     "taskId": "knowme-miss-from-home",
+     "completedAt": "2026-09-21T17:20:00.000Z",
+     "progress": {
+      "type": "knowme",
+      "submissions": {
+       "b": {
+        "own": {
+         "kind": "text",
+         "text": "A walk without a plan"
+        },
+        "guess": {
+         "kind": "text",
+         "text": "Yesterday’s soup"
+        }
+       },
+       "a": {
+        "own": {
+         "kind": "text",
+         "text": "Yesterday’s soup"
+        },
+        "guess": {
+         "kind": "text",
+         "text": "A walk without a plan"
+        }
+       }
+      },
+      "hearts": [],
+      "judged": []
+     }
+    },
+    {
+     "taskId": "knowme-night-out",
+     "completedAt": "2026-09-22T19:21:00.000Z",
+     "progress": {
+      "type": "knowme",
+      "submissions": {
+       "a": {
+        "own": {
+         "kind": "rank",
+         "order": [
+          1,
+          2,
+          3,
+          0
+         ]
+        },
+        "guess": {
+         "kind": "rank",
+         "order": [
+          1,
+          2,
+          3,
+          0
+         ]
+        }
+       },
+       "b": {
+        "own": {
+         "kind": "rank",
+         "order": [
+          0,
+          1,
+          2,
+          3
+         ]
+        },
+        "guess": {
+         "kind": "rank",
+         "order": [
+          1,
+          2,
+          3,
+          0
+         ]
+        }
+       }
+      },
+      "hearts": [
+       "b"
+      ],
+      "judged": []
+     }
+    },
+    {
+     "taskId": "photo-hidden-face",
+     "completedAt": "2026-09-23T19:22:00.000Z",
+     "progress": {
+      "type": "share",
+      "contributors": [
+       "b"
+      ],
+      "entries": {
+       "b": {
+        "text": "We were not lost.",
+        "photo": {
+         "id": "photo-hidden-face-b",
+         "width": 8,
+         "height": 6
+        },
+        "at": "2026-09-23T19:22:00.000Z"
+       }
+      }
+     }
+    },
+    {
+     "taskId": "knowme-song-title",
+     "completedAt": "2026-09-24T19:23:00.000Z",
+     "progress": {
+      "type": "knowme",
+      "submissions": {
+       "a": {
+        "own": {
+         "kind": "text",
+         "text": "The blue mug"
+        },
+        "guess": {
+         "kind": "text",
+         "text": "Pancakes, always"
+        }
+       },
+       "b": {
+        "own": {
+         "kind": "text",
+         "text": "Pancakes, always"
+        },
+        "guess": {
+         "kind": "text",
+         "text": "The blue mug"
+        }
+       }
+      },
+      "hearts": [],
+      "judged": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    {
+     "taskId": "reallife-kitchen-flamenco",
+     "completedAt": "2026-09-25T19:24:00.000Z",
+     "progress": {
+      "type": "reallife",
+      "confirmedBy": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    {
+     "taskId": "knowme-stadium",
+     "completedAt": "2026-09-26T19:25:00.000Z",
+     "progress": {
+      "type": "knowme",
+      "submissions": {
+       "a": {
+        "own": {
+         "kind": "choice",
+         "option": 0
+        },
+        "guess": {
+         "kind": "choice",
+         "option": 1
+        }
+       },
+       "b": {
+        "own": {
+         "kind": "choice",
+         "option": 1
+        },
+        "guess": {
+         "kind": "choice",
+         "option": 0
+        }
+       }
+      },
+      "hearts": [
+       "a",
+       "b"
+      ],
+      "judged": []
+     }
+    },
+    {
+     "taskId": "knowme-last-tart",
+     "completedAt": "2026-09-27T17:26:00.000Z",
+     "progress": {
+      "type": "knowme",
+      "submissions": {
+       "b": {
+        "own": {
+         "kind": "choice",
+         "option": 1
+        },
+        "guess": {
+         "kind": "choice",
+         "option": 0
+        }
+       },
+       "a": {
+        "own": {
+         "kind": "choice",
+         "option": 0
+        },
+        "guess": {
+         "kind": "choice",
+         "option": 0
+        }
+       }
+      },
+      "hearts": [
+       "b"
+      ],
+      "judged": []
+     }
+    },
+    {
+     "taskId": "reallife-harbour-wave",
+     "completedAt": "2026-09-28T19:27:00.000Z",
+     "progress": {
+      "type": "reallife",
+      "confirmedBy": [
+       "b"
+      ]
+     }
+    },
+    {
+     "taskId": "knowme-long-goodbye",
+     "completedAt": "2026-09-29T17:28:00.000Z",
+     "progress": {
+      "type": "knowme",
+      "submissions": {
+       "b": {
+        "own": {
+         "kind": "who",
+         "who": "b"
+        },
+        "guess": {
+         "kind": "who",
+         "who": "a"
+        }
+       },
+       "a": {
+        "own": {
+         "kind": "who",
+         "who": "b"
+        },
+        "guess": {
+         "kind": "who",
+         "who": "a"
+        }
+       }
+      },
+      "hearts": [],
+      "judged": []
+     }
+    },
+    {
+     "taskId": "note-message-bottle",
+     "completedAt": "2026-09-30T19:29:00.000Z",
+     "progress": {
+      "type": "share",
+      "contributors": [
+       "a",
+       "b"
+      ],
+      "entries": {
+       "a": {
+        "text": "Today smelled of oranges and warm asphalt. I would like to keep that.",
+        "photo": null,
+        "at": "2026-09-30T17:29:00.000Z"
+       },
+       "b": {
+        "text": "The man at the ferry thought we had a plan. Let’s never tell him.",
+        "photo": null,
+        "at": "2026-09-30T19:29:00.000Z"
+       }
+      }
+     }
+    },
+    {
+     "taskId": "knowme-weeks-at-sea",
+     "completedAt": "2026-10-01T17:30:00.000Z",
+     "progress": {
+      "type": "knowme",
+      "submissions": {
+       "b": {
+        "own": {
+         "kind": "scale",
+         "value": 2
+        },
+        "guess": {
+         "kind": "scale",
+         "value": 3
+        }
+       },
+       "a": {
+        "own": {
+         "kind": "scale",
+         "value": 1
+        },
+        "guess": {
+         "kind": "scale",
+         "value": 3
+        }
+       }
+      },
+      "hearts": [
+       "a"
+      ],
+      "judged": []
+     }
+    },
+    {
+     "taskId": "knowme-catchphrase",
+     "completedAt": "2026-10-02T19:31:00.000Z",
+     "progress": {
+      "type": "knowme",
+      "submissions": {
+       "a": {
+        "own": {
+         "kind": "text",
+         "text": "The window seat"
+        },
+        "guess": {
+         "kind": "text",
+         "text": "A very long nap"
+        }
+       },
+       "b": {
+        "own": {
+         "kind": "text",
+         "text": "A very long nap"
+        },
+        "guess": {
+         "kind": "text",
+         "text": "The window seat"
+        }
+       }
+      },
+      "hearts": [],
+      "judged": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    {
+     "taskId": "photo-shoes-at-the-door",
+     "completedAt": "2026-10-03T17:32:00.000Z",
+     "progress": {
+      "type": "share",
+      "contributors": [
+       "a"
+      ],
+      "entries": {
+       "a": {
+        "text": "Before the rain. After the ice cream.",
+        "photo": {
+         "id": "photo-shoes-at-the-door-a",
+         "width": 8,
+         "height": 6
+        },
+        "at": "2026-10-03T17:32:00.000Z"
+       }
+      }
+     }
+    },
+    {
+     "taskId": "knowme-lucky-charms",
+     "completedAt": "2026-10-04T19:33:00.000Z",
+     "progress": {
+      "type": "knowme",
+      "submissions": {
+       "a": {
+        "own": {
+         "kind": "rank",
+         "order": [
+          1,
+          2,
+          3,
+          0
+         ]
+        },
+        "guess": {
+         "kind": "rank",
+         "order": [
+          0,
+          1,
+          2,
+          3
+         ]
+        }
+       },
+       "b": {
+        "own": {
+         "kind": "rank",
+         "order": [
+          0,
+          1,
+          2,
+          3
+         ]
+        },
+        "guess": {
+         "kind": "rank",
+         "order": [
+          1,
+          2,
+          3,
+          0
+         ]
+        }
+       }
+      },
+      "hearts": [
+       "a",
+       "b"
+      ],
+      "judged": []
+     }
+    },
+    {
+     "taskId": "reallife-tea-ceremony",
+     "completedAt": "2026-10-05T19:34:00.000Z",
+     "progress": {
+      "type": "reallife",
+      "confirmedBy": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    {
+     "taskId": "knowme-temple-week",
+     "completedAt": "2026-10-06T19:35:00.000Z",
+     "progress": {
+      "type": "knowme",
+      "submissions": {
+       "a": {
+        "own": {
+         "kind": "text",
+         "text": "Socks, somehow"
+        },
+        "guess": {
+         "kind": "text",
+         "text": "The second alarm"
+        }
+       },
+       "b": {
+        "own": {
+         "kind": "text",
+         "text": "The second alarm"
+        },
+        "guess": {
+         "kind": "text",
+         "text": "Rain on the roof"
+        }
+       }
+      },
+      "hearts": [
+       "b",
+       "a"
+      ],
+      "judged": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    {
+     "taskId": "knowme-karaoke",
+     "completedAt": "2026-10-07T17:36:00.000Z",
+     "progress": {
+      "type": "knowme",
+      "submissions": {
+       "b": {
+        "own": {
+         "kind": "choice",
+         "option": 4
+        },
+        "guess": {
+         "kind": "choice",
+         "option": 4
+        }
+       },
+       "a": {
+        "own": {
+         "kind": "choice",
+         "option": 1
+        },
+        "guess": {
+         "kind": "choice",
+         "option": 4
+        }
+       }
+      },
+      "hearts": [
+       "a"
+      ],
+      "judged": []
+     }
+    },
+    {
+     "taskId": "reallife-snack-stall",
+     "completedAt": "2026-10-08T17:37:00.000Z",
+     "progress": {
+      "type": "reallife",
+      "confirmedBy": [
+       "a"
+      ]
+     }
+    },
+    {
+     "taskId": "knowme-spicy",
+     "completedAt": "2026-10-09T17:38:00.000Z",
+     "progress": {
+      "type": "knowme",
+      "submissions": {
+       "b": {
+        "own": {
+         "kind": "choice",
+         "option": 1
+        },
+        "guess": {
+         "kind": "choice",
+         "option": 0
+        }
+       },
+       "a": {
+        "own": {
+         "kind": "choice",
+         "option": 0
+        },
+        "guess": {
+         "kind": "choice",
+         "option": 0
+        }
+       }
+      },
+      "hearts": [
+       "b"
+      ],
+      "judged": []
+     }
+    },
+    {
+     "taskId": "note-old-and-new",
+     "completedAt": "2026-10-10T19:39:00.000Z",
+     "progress": {
+      "type": "share",
+      "contributors": [
+       "b"
+      ],
+      "entries": {
+       "b": {
+        "text": "You sang the whole way and I pretended not to know the words.",
+        "photo": null,
+        "at": "2026-10-10T19:39:00.000Z"
+       }
+      }
+     }
+    },
+    {
+     "taskId": "knowme-noodle-aisle",
+     "completedAt": "2026-10-11T17:40:00.000Z",
+     "progress": {
+      "type": "knowme",
+      "submissions": {
+       "b": {
+        "own": {
+         "kind": "who",
+         "who": "b"
+        },
+        "guess": {
+         "kind": "who",
+         "who": "b"
+        }
+       },
+       "a": {
+        "own": {
+         "kind": "who",
+         "who": "b"
+        },
+        "guess": {
+         "kind": "who",
+         "who": "a"
+        }
+       }
+      },
+      "hearts": [
+       "b"
+      ],
+      "judged": []
+     }
+    },
+    {
+     "taskId": "knowme-haggling",
+     "completedAt": "2026-10-12T19:41:00.000Z",
+     "progress": {
+      "type": "knowme",
+      "submissions": {
+       "a": {
+        "own": {
+         "kind": "scale",
+         "value": 2
+        },
+        "guess": {
+         "kind": "scale",
+         "value": 5
+        }
+       },
+       "b": {
+        "own": {
+         "kind": "scale",
+         "value": 5
+        },
+        "guess": {
+         "kind": "scale",
+         "value": 10
+        }
+       }
+      },
+      "hearts": [
+       "a"
+      ],
+      "judged": []
+     }
+    },
+    {
+     "taskId": "photo-not-for-sale",
+     "completedAt": "2026-10-13T19:42:00.000Z",
+     "progress": {
+      "type": "share",
+      "contributors": [
+       "a",
+       "b"
+      ],
+      "entries": {
+       "a": {
+        "text": null,
+        "photo": {
+         "id": "photo-not-for-sale-a",
+         "width": 8,
+         "height": 6
+        },
+        "at": "2026-10-13T17:42:00.000Z"
+       },
+       "b": {
+        "text": "Somebody had to eat it.",
+        "photo": {
+         "id": "photo-not-for-sale-b",
+         "width": 8,
+         "height": 6
+        },
+        "at": "2026-10-13T19:42:00.000Z"
+       }
+      }
+     }
+    },
+    {
+     "taskId": "knowme-small-wish",
+     "completedAt": "2026-10-14T19:43:00.000Z",
+     "progress": {
+      "type": "knowme",
+      "submissions": {
+       "a": {
+        "own": {
+         "kind": "text",
+         "text": "Mango with chilli"
+        },
+        "guess": {
+         "kind": "text",
+         "text": "The loud song"
+        }
+       },
+       "b": {
+        "own": {
+         "kind": "text",
+         "text": "One more episode"
+        },
+        "guess": {
+         "kind": "text",
+         "text": "Yesterday’s soup"
+        }
+       }
+      },
+      "hearts": [
+       "a"
+      ],
+      "judged": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    {
+     "taskId": "reallife-shoulder-rub",
+     "completedAt": "2026-10-15T19:44:00.000Z",
+     "progress": {
+      "type": "reallife",
+      "confirmedBy": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    {
+     "taskId": "knowme-jungle-neighbours",
+     "completedAt": "2026-10-16T19:45:00.000Z",
+     "progress": {
+      "type": "knowme",
+      "submissions": {
+       "a": {
+        "own": {
+         "kind": "rank",
+         "order": [
+          1,
+          2,
+          3,
+          0
+         ]
+        },
+        "guess": {
+         "kind": "rank",
+         "order": [
+          1,
+          2,
+          3,
+          0
+         ]
+        }
+       },
+       "b": {
+        "own": {
+         "kind": "rank",
+         "order": [
+          0,
+          1,
+          2,
+          3
+         ]
+        },
+        "guess": {
+         "kind": "rank",
+         "order": [
+          1,
+          2,
+          3,
+          0
+         ]
+        }
+       }
+      },
+      "hearts": [
+       "b"
+      ],
+      "judged": []
+     }
+    },
+    {
+     "taskId": "knowme-five-am",
+     "completedAt": "2026-10-17T17:46:00.000Z",
+     "progress": {
+      "type": "knowme",
+      "submissions": {
+       "b": {
+        "own": {
+         "kind": "text",
+         "text": "The blue mug"
+        },
+        "guess": {
+         "kind": "text",
+         "text": "A walk without a plan"
+        }
+       },
+       "a": {
+        "own": {
+         "kind": "text",
+         "text": "A walk without a plan"
+        },
+        "guess": {
+         "kind": "text",
+         "text": "The blue mug"
+        }
+       }
+      },
+      "hearts": [],
+      "judged": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    {
+     "taskId": "reallife-sunrise-surprise",
+     "completedAt": "2026-10-18T19:47:00.000Z",
+     "progress": {
+      "type": "reallife",
+      "confirmedBy": [
+       "b"
+      ]
+     }
+    },
+    {
+     "taskId": "knowme-temple-monkey",
+     "completedAt": "2026-10-19T17:48:00.000Z",
+     "progress": {
+      "type": "knowme",
+      "submissions": {
+       "b": {
+        "own": {
+         "kind": "choice",
+         "option": 0
+        },
+        "guess": {
+         "kind": "choice",
+         "option": 3
+        }
+       },
+       "a": {
+        "own": {
+         "kind": "choice",
+         "option": 3
+        },
+        "guess": {
+         "kind": "choice",
+         "option": 3
+        }
+       }
+      },
+      "hearts": [
+       "b"
+      ],
+      "judged": []
+     }
+    },
+    {
+     "taskId": "note-temple-legend",
+     "completedAt": "2026-10-20T17:49:00.000Z",
+     "progress": {
+      "type": "share",
+      "contributors": [
+       "a"
+      ],
+      "entries": {
+       "a": {
+        "text": "I hid the last biscuit behind the map. You are welcome.",
+        "photo": null,
+        "at": "2026-10-20T17:49:00.000Z"
+       }
+      }
+     }
+    },
+    {
+     "taskId": "knowme-guide-or-lost",
+     "completedAt": "2026-10-21T17:00:00.000Z",
+     "progress": {
+      "type": "knowme",
+      "submissions": {
+       "b": {
+        "own": {
+         "kind": "choice",
+         "option": 1
+        },
+        "guess": {
+         "kind": "choice",
+         "option": 0
+        }
+       },
+       "a": {
+        "own": {
+         "kind": "choice",
+         "option": 0
+        },
+        "guess": {
+         "kind": "choice",
+         "option": 1
+        }
+       }
+      },
+      "hearts": [
+       "a",
+       "b"
+      ],
+      "judged": []
+     }
+    },
+    {
+     "taskId": "knowme-first-jump",
+     "completedAt": "2026-10-22T19:01:00.000Z",
+     "progress": {
+      "type": "knowme",
+      "submissions": {
+       "a": {
+        "own": {
+         "kind": "who",
+         "who": "a"
+        },
+        "guess": {
+         "kind": "who",
+         "who": "both"
+        }
+       },
+       "b": {
+        "own": {
+         "kind": "who",
+         "who": "b"
+        },
+        "guess": {
+         "kind": "who",
+         "who": "both"
+        }
+       }
+      },
+      "hearts": [],
+      "judged": []
+     }
+    },
+    {
+     "taskId": "photo-tiny-bay",
+     "completedAt": "2026-10-23T19:02:00.000Z",
+     "progress": {
+      "type": "share",
+      "contributors": [
+       "b"
+      ],
+      "entries": {
+       "b": {
+        "text": "Look how small the car is.",
+        "photo": {
+         "id": "photo-tiny-bay-b",
+         "width": 8,
+         "height": 6
+        },
+        "at": "2026-10-23T19:02:00.000Z"
+       }
+      }
+     }
+    },
+    {
+     "taskId": "knowme-food-with-eyes",
+     "completedAt": "2026-10-24T19:03:00.000Z",
+     "progress": {
+      "type": "knowme",
+      "submissions": {
+       "a": {
+        "own": {
+         "kind": "scale",
+         "value": 4
+        },
+        "guess": {
+         "kind": "scale",
+         "value": 4
+        }
+       },
+       "b": {
+        "own": {
+         "kind": "scale",
+         "value": 1
+        },
+        "guess": {
+         "kind": "scale",
+         "value": 4
+        }
+       }
+      },
+      "hearts": [
+       "b"
+      ],
+      "judged": []
+     }
+    },
+    {
+     "taskId": "reallife-dinner-afloat",
+     "completedAt": "2026-10-25T19:04:00.000Z",
+     "progress": {
+      "type": "reallife",
+      "confirmedBy": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    {
+     "taskId": "knowme-island-name",
+     "completedAt": "2026-10-26T19:05:00.000Z",
+     "progress": {
+      "type": "knowme",
+      "submissions": {
+       "a": {
+        "own": {
+         "kind": "text",
+         "text": "Pancakes, always"
+        },
+        "guess": {
+         "kind": "text",
+         "text": "A very long nap"
+        }
+       },
+       "b": {
+        "own": {
+         "kind": "text",
+         "text": "The window seat"
+        },
+        "guess": {
+         "kind": "text",
+         "text": "Socks, somehow"
+        }
+       }
+      },
+      "hearts": [
+       "b",
+       "a"
+      ],
+      "judged": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    {
+     "taskId": "knowme-dragon-powers",
+     "completedAt": "2026-10-27T17:06:00.000Z",
+     "progress": {
+      "type": "knowme",
+      "submissions": {
+       "b": {
+        "own": {
+         "kind": "rank",
+         "order": [
+          1,
+          2,
+          3,
+          0
+         ]
+        },
+        "guess": {
+         "kind": "rank",
+         "order": [
+          0,
+          1,
+          2,
+          3
+         ]
+        }
+       },
+       "a": {
+        "own": {
+         "kind": "rank",
+         "order": [
+          0,
+          1,
+          2,
+          3
+         ]
+        },
+        "guess": {
+         "kind": "rank",
+         "order": [
+          2,
+          3,
+          0,
+          1
+         ]
+        }
+       }
+      },
+      "hearts": [
+       "b"
+      ],
+      "judged": []
+     }
+    },
+    {
+     "taskId": "reallife-childhood-game",
+     "completedAt": "2026-10-28T17:07:00.000Z",
+     "progress": {
+      "type": "reallife",
+      "confirmedBy": [
+       "a"
+      ]
+     }
+    },
+    {
+     "taskId": "knowme-feels-like-home",
+     "completedAt": "2026-10-29T19:08:00.000Z",
+     "progress": {
+      "type": "knowme",
+      "submissions": {
+       "a": {
+        "own": {
+         "kind": "text",
+         "text": "The second alarm"
+        },
+        "guess": {
+         "kind": "text",
+         "text": "Rain on the roof"
+        }
+       },
+       "b": {
+        "own": {
+         "kind": "text",
+         "text": "One more episode"
+        },
+        "guess": {
+         "kind": "text",
+         "text": "The loud song"
+        }
+       }
+      },
+      "hearts": [
+       "b"
+      ],
+      "judged": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    {
+     "taskId": "knowme-arrival-party",
+     "completedAt": "2026-10-30T19:09:00.000Z",
+     "progress": {
+      "type": "knowme",
+      "submissions": {
+       "a": {
+        "own": {
+         "kind": "choice",
+         "option": 4
+        },
+        "guess": {
+         "kind": "choice",
+         "option": 0
+        }
+       },
+       "b": {
+        "own": {
+         "kind": "choice",
+         "option": 3
+        },
+        "guess": {
+         "kind": "choice",
+         "option": 4
+        }
+       }
+      },
+      "hearts": [
+       "b"
+      ],
+      "judged": []
+     }
+    },
+    {
+     "taskId": "note-last-page",
+     "completedAt": "2026-10-31T19:10:00.000Z",
+     "progress": {
+      "type": "share",
+      "contributors": [
+       "a",
+       "b"
+      ],
+      "entries": {
+       "a": {
+        "text": "Today smelled of oranges and warm asphalt. I would like to keep that.",
+        "photo": null,
+        "at": "2026-10-31T17:10:00.000Z"
+       },
+       "b": {
+        "text": "The man at the ferry thought we had a plan. Let’s never tell him.",
+        "photo": null,
+        "at": "2026-10-31T19:10:00.000Z"
+       }
+      }
+     }
+    }
+   ],
+   "buildTurns": [
+    {
+     "n": 3,
+     "chooser": "b",
+     "offer": [
+      "photo-string",
+      "moka-stove",
+      "binoculars"
+     ],
+     "chosen": "moka-stove",
+     "placedAt": "bus-camp-ground-1"
+    },
+    {
+     "n": 6,
+     "chooser": "a",
+     "offer": [
+      "herb-basket",
+      "patchwork-quilt",
+      "vintage-suitcases"
+     ],
+     "chosen": "patchwork-quilt",
+     "placedAt": "bus-inside-surface-1"
+    },
+    {
+     "n": 9,
+     "chooser": "b",
+     "offer": [
+      "bed-petrol",
+      "bunk-bedding",
+      "dinette-rattan"
+     ],
+     "chosen": "bunk-bedding",
+     "placedAt": "bus-inside-bunk-1"
+    },
+    {
+     "n": 12,
+     "chooser": "a",
+     "offer": [
+      "bunting",
+      "curtains-linen",
+      "bed-petrol"
+     ],
+     "chosen": "bunting",
+     "placedAt": "bus-camp-awning-1"
+    },
+    {
+     "n": 15,
+     "chooser": "b",
+     "offer": [
+      "kitchen-sage",
+      "vintage-suitcases",
+      "ceiling-lamp-brass"
+     ],
+     "chosen": "vintage-suitcases",
+     "placedAt": "bus-roof-rack-1"
+    },
+    {
+     "n": 18,
+     "chooser": "a",
+     "offer": [
+      "ceiling-lamp-brass",
+      "picnic-table",
+      "photo-string"
+     ],
+     "chosen": "picnic-table",
+     "placedAt": "bus-camp-ground-4"
+    },
+    {
+     "n": 21,
+     "chooser": "b",
+     "offer": [
+      "camp-chairs",
+      "water-can",
+      "macrame-hangers"
+     ],
+     "chosen": "camp-chairs",
+     "placedAt": "bus-camp-ground-2"
+    },
+    {
+     "n": 24,
+     "chooser": "a",
+     "offer": [
+      "dinette-teal",
+      "macrame-hangers",
+      "curtains-linen"
+     ],
+     "chosen": "macrame-hangers",
+     "placedAt": "bus-camp-awning-2"
+    },
+    {
+     "n": 27,
+     "chooser": "b",
+     "offer": [
+      "herb-basket",
+      "curtains-linen",
+      "curtains-stripes"
+     ],
+     "chosen": "curtains-stripes",
+     "placedAt": "bus-inside-curtain-1"
+    },
+    {
+     "n": 30,
+     "chooser": "a",
+     "offer": [
+      "ceiling-lamp-globe",
+      "kitchen-wood",
+      "dinette-rattan"
+     ],
+     "chosen": "dinette-rattan",
+     "placedAt": "bus-inside-seating-1"
+    },
+    {
+     "n": 33,
+     "chooser": "b",
+     "offer": [
+      "snorkel-set",
+      "curtains-petrol",
+      "photo-string"
+     ],
+     "chosen": "curtains-petrol",
+     "placedAt": "bus-inside-curtain-2"
+    },
+    {
+     "n": 36,
+     "chooser": "a",
+     "offer": [
+      "ceiling-lamp-brass",
+      "bike-rack",
+      "kayak"
+     ],
+     "chosen": "bike-rack",
+     "placedAt": "bus-roof-rack-3"
+    },
+    {
+     "n": 39,
+     "chooser": "b",
+     "offer": [
+      "roof-box",
+      "photo-string",
+      "curtains-linen"
+     ],
+     "chosen": "curtains-linen",
+     "placedAt": "bus-inside-curtain-3"
+    },
+    {
+     "n": 42,
+     "chooser": "a",
+     "offer": [
+      "herb-basket",
+      "ceiling-lamp-enamel",
+      "shell-jar"
+     ],
+     "chosen": "herb-basket",
+     "placedAt": "bus-inside-wall-2"
+    },
+    {
+     "n": 45,
+     "chooser": "b",
+     "offer": [
+      "coat-hooks",
+      "kitchen-wood",
+      "photo-string"
+     ],
+     "chosen": "photo-string",
+     "placedAt": "bus-inside-wall-3"
+    },
+    {
+     "n": 48,
+     "chooser": "a",
+     "offer": [
+      "shell-jar",
+      "ceiling-lamp-brass",
+      "ceiling-lamp-globe"
+     ],
+     "chosen": "ceiling-lamp-brass",
+     "placedAt": "bus-inside-ceiling-1"
+    },
+    {
+     "n": 51,
+     "chooser": "b",
+     "offer": [
+      "kayak",
+      "ceiling-lamp-rattan",
+      "ceiling-lamp-enamel"
+     ],
+     "chosen": "ceiling-lamp-enamel",
+     "placedAt": "bus-inside-ceiling-2"
+    },
+    {
+     "n": 54,
+     "chooser": "a",
+     "offer": [
+      "road-atlas",
+      "kitchen-sage",
+      "shell-jar"
+     ],
+     "chosen": "shell-jar",
+     "placedAt": "bus-inside-surface-2"
+    },
+    {
+     "n": 57,
+     "chooser": "b",
+     "offer": [
+      "kitchen-sage",
+      "ceiling-lamp-globe",
+      "kitchen-wood"
+     ],
+     "chosen": "kitchen-wood",
+     "placedAt": "bus-inside-kitchen-1"
+    },
+    {
+     "n": 60,
+     "chooser": "a",
+     "offer": [
+      "roof-box",
+      "ceiling-lamp-rattan",
+      "bed-cream"
+     ],
+     "chosen": "bed-cream",
+     "placedAt": "bus-inside-bed-1"
+    }
+   ],
+   "placements": [
+    {
+     "pieceId": "moka-stove",
+     "spotId": "bus-camp-ground-1"
+    },
+    {
+     "pieceId": "deco-lighthouse-lamp",
+     "spotId": "bus-inside-surface-4"
+    },
+    {
+     "pieceId": "patchwork-quilt",
+     "spotId": "bus-inside-surface-1"
+    },
+    {
+     "pieceId": "bunk-bedding",
+     "spotId": "bus-inside-bunk-1"
+    },
+    {
+     "pieceId": "bunting",
+     "spotId": "bus-camp-awning-1"
+    },
+    {
+     "pieceId": "vintage-suitcases",
+     "spotId": "bus-roof-rack-1"
+    },
+    {
+     "pieceId": "deco-olive-tree",
+     "spotId": "bus-camp-ground-5"
+    },
+    {
+     "pieceId": "picnic-table",
+     "spotId": "bus-camp-ground-4"
+    },
+    {
+     "pieceId": "camp-chairs",
+     "spotId": "bus-camp-ground-2"
+    },
+    {
+     "pieceId": "macrame-hangers",
+     "spotId": "bus-camp-awning-2"
+    },
+    {
+     "pieceId": "curtains-stripes",
+     "spotId": "bus-inside-curtain-1"
+    },
+    {
+     "pieceId": "dinette-rattan",
+     "spotId": "bus-inside-seating-1"
+    },
+    {
+     "pieceId": "deco-azulejo",
+     "spotId": "bus-inside-wall-1"
+    },
+    {
+     "pieceId": "curtains-petrol",
+     "spotId": "bus-inside-curtain-2"
+    },
+    {
+     "pieceId": "bike-rack",
+     "spotId": "bus-roof-rack-3"
+    },
+    {
+     "pieceId": "curtains-linen",
+     "spotId": "bus-inside-curtain-3"
+    },
+    {
+     "pieceId": "herb-basket",
+     "spotId": "bus-inside-wall-2"
+    },
+    {
+     "pieceId": "photo-string",
+     "spotId": "bus-inside-wall-3"
+    },
+    {
+     "pieceId": "deco-paper-umbrella",
+     "spotId": "bus-camp-ground-3"
+    },
+    {
+     "pieceId": "ceiling-lamp-brass",
+     "spotId": "bus-inside-ceiling-1"
+    },
+    {
+     "pieceId": "ceiling-lamp-enamel",
+     "spotId": "bus-inside-ceiling-2"
+    },
+    {
+     "pieceId": "shell-jar",
+     "spotId": "bus-inside-surface-2"
+    },
+    {
+     "pieceId": "deco-junk-boat",
+     "spotId": "bus-inside-surface-3"
+    },
+    {
+     "pieceId": "kitchen-wood",
+     "spotId": "bus-inside-kitchen-1"
+    },
+    {
+     "pieceId": "bed-cream",
+     "spotId": "bus-inside-bed-1"
+    }
+   ],
+   "milestones": [
+    {
+     "at": 5,
+     "reachedAt": "2026-09-06T19:05:00.000Z",
+     "decoPiece": "deco-lighthouse-lamp",
+     "seenBy": [
+      "a",
+      "b"
+     ]
+    },
+    {
+     "at": 10,
+     "reachedAt": "2026-09-11T17:10:00.000Z",
+     "decoPiece": null,
+     "seenBy": [
+      "a",
+      "b"
+     ]
+    },
+    {
+     "at": 15,
+     "reachedAt": "2026-09-16T19:15:00.000Z",
+     "decoPiece": "deco-olive-tree",
+     "seenBy": [
+      "a",
+      "b"
+     ]
+    },
+    {
+     "at": 20,
+     "reachedAt": "2026-09-21T17:20:00.000Z",
+     "decoPiece": null,
+     "seenBy": [
+      "a",
+      "b"
+     ]
+    },
+    {
+     "at": 25,
+     "reachedAt": "2026-09-26T19:25:00.000Z",
+     "decoPiece": null,
+     "seenBy": [
+      "a",
+      "b"
+     ]
+    },
+    {
+     "at": 30,
+     "reachedAt": "2026-10-01T17:30:00.000Z",
+     "decoPiece": "deco-azulejo",
+     "seenBy": [
+      "a",
+      "b"
+     ]
+    },
+    {
+     "at": 35,
+     "reachedAt": "2026-10-06T19:35:00.000Z",
+     "decoPiece": null,
+     "seenBy": [
+      "a",
+      "b"
+     ]
+    },
+    {
+     "at": 40,
+     "reachedAt": "2026-10-11T17:40:00.000Z",
+     "decoPiece": null,
+     "seenBy": [
+      "a",
+      "b"
+     ]
+    },
+    {
+     "at": 45,
+     "reachedAt": "2026-10-16T19:45:00.000Z",
+     "decoPiece": "deco-paper-umbrella",
+     "seenBy": [
+      "a",
+      "b"
+     ]
+    },
+    {
+     "at": 50,
+     "reachedAt": "2026-10-21T17:00:00.000Z",
+     "decoPiece": null,
+     "seenBy": [
+      "a",
+      "b"
+     ]
+    },
+    {
+     "at": 55,
+     "reachedAt": "2026-10-26T19:05:00.000Z",
+     "decoPiece": "deco-junk-boat",
+     "seenBy": [
+      "a",
+      "b"
+     ]
+    },
+    {
+     "at": 60,
+     "reachedAt": "2026-10-31T19:10:00.000Z",
+     "decoPiece": null,
+     "seenBy": [
+      "a",
+      "b"
+     ]
+    }
+   ],
+   "past": [
+    {
+     "number": 1,
+     "startedAt": "2026-08-03T09:00:00.000Z",
+     "endedAt": "2026-09-02T06:01:00.000Z",
+     "done": [
+      {
+       "taskId": "split-code-1",
+       "completedAt": "2026-08-03T17:01:00.000Z",
+       "progress": {
+        "type": "puzzle",
+        "solvedBy": "a"
+       }
+      },
+      {
+       "taskId": "knowme-sunday-morning",
+       "completedAt": "2026-08-04T17:02:00.000Z",
+       "progress": {
+        "type": "knowme",
+        "submissions": {
+         "b": {
+          "own": {
+           "kind": "choice",
+           "option": 3
+          },
+          "guess": {
+           "kind": "choice",
+           "option": 2
+          }
+         },
+         "a": {
+          "own": {
+           "kind": "choice",
+           "option": 2
+          },
+          "guess": {
+           "kind": "choice",
+           "option": 3
+          }
+         }
+        },
+        "hearts": [
+         "a",
+         "b"
+        ],
+        "judged": []
+       }
+      },
+      {
+       "taskId": "reallife-song",
+       "completedAt": "2026-08-05T19:03:00.000Z",
+       "progress": {
+        "type": "reallife",
+        "confirmedBy": [
+         "b"
+        ]
+       }
+      },
+      {
+       "taskId": "map-legend-1",
+       "completedAt": "2026-08-06T19:04:00.000Z",
+       "progress": {
+        "type": "puzzle",
+        "solvedBy": "b"
+       }
+      },
+      {
+       "taskId": "knowme-everyday-dish",
+       "completedAt": "2026-08-07T19:05:00.000Z",
+       "progress": {
+        "type": "knowme",
+        "submissions": {
+         "a": {
+          "own": {
+           "kind": "text",
+           "text": "Pancakes, always"
+          },
+          "guess": {
+           "kind": "text",
+           "text": "A very long nap"
+          }
+         },
+         "b": {
+          "own": {
+           "kind": "text",
+           "text": "The window seat"
+          },
+          "guess": {
+           "kind": "text",
+           "text": "Pancakes, always"
+          }
+         }
+        },
+        "hearts": [
+         "b",
+         "a"
+        ],
+        "judged": [
+         "a",
+         "b"
+        ]
+       }
+      },
+      {
+       "taskId": "describe-arrange-1",
+       "completedAt": "2026-08-08T19:06:00.000Z",
+       "progress": {
+        "type": "puzzle",
+        "solvedBy": "b"
+       }
+      },
+      {
+       "taskId": "reallife-window-view",
+       "completedAt": "2026-08-09T19:07:00.000Z",
+       "progress": {
+        "type": "reallife",
+        "confirmedBy": [
+         "a",
+         "b"
+        ]
+       }
+      },
+      {
+       "taskId": "knowme-evening-at-home",
+       "completedAt": "2026-08-10T17:08:00.000Z",
+       "progress": {
+        "type": "knowme",
+        "submissions": {
+         "b": {
+          "own": {
+           "kind": "choice",
+           "option": 1
+          },
+          "guess": {
+           "kind": "choice",
+           "option": 2
+          }
+         },
+         "a": {
+          "own": {
+           "kind": "choice",
+           "option": 0
+          },
+          "guess": {
+           "kind": "choice",
+           "option": 2
+          }
+         }
+        },
+        "hearts": [],
+        "judged": []
+       }
+      },
+      {
+       "taskId": "spot-difference-1",
+       "completedAt": "2026-08-11T19:09:00.000Z",
+       "progress": {
+        "type": "puzzle",
+        "solvedBy": "b"
+       }
+      },
+      {
+       "taskId": "reallife-three-good-things",
+       "completedAt": "2026-08-12T17:10:00.000Z",
+       "progress": {
+        "type": "reallife",
+        "confirmedBy": [
+         "a"
+        ]
+       }
+      },
+      {
+       "taskId": "knowme-hour-alone",
+       "completedAt": "2026-08-13T19:11:00.000Z",
+       "progress": {
+        "type": "knowme",
+        "submissions": {
+         "a": {
+          "own": {
+           "kind": "choice",
+           "option": 1
+          },
+          "guess": {
+           "kind": "choice",
+           "option": 4
+          }
+         },
+         "b": {
+          "own": {
+           "kind": "choice",
+           "option": 4
+          },
+          "guess": {
+           "kind": "choice",
+           "option": 4
+          }
+         }
+        },
+        "hearts": [
+         "a"
+        ],
+        "judged": []
+       }
+      },
+      {
+       "taskId": "sequence-1",
+       "completedAt": "2026-08-14T17:12:00.000Z",
+       "progress": {
+        "type": "puzzle",
+        "solvedBy": "a"
+       }
+      },
+      {
+       "taskId": "knowme-weekend-bag",
+       "completedAt": "2026-08-15T19:13:00.000Z",
+       "progress": {
+        "type": "knowme",
+        "submissions": {
+         "a": {
+          "own": {
+           "kind": "text",
+           "text": "Socks, somehow"
+          },
+          "guess": {
+           "kind": "text",
+           "text": "Rain on the roof"
+          }
+         },
+         "b": {
+          "own": {
+           "kind": "text",
+           "text": "The second alarm"
+          },
+          "guess": {
+           "kind": "text",
+           "text": "Socks, somehow"
+          }
+         }
+        },
+        "hearts": [
+         "b"
+        ],
+        "judged": [
+         "a",
+         "b"
+        ]
+       }
+      },
+      {
+       "taskId": "blind-maze-1",
+       "completedAt": "2026-08-16T17:14:00.000Z",
+       "progress": {
+        "type": "puzzle",
+        "solvedBy": "a"
+       }
+      },
+      {
+       "taskId": "reallife-same-dish",
+       "completedAt": "2026-08-17T19:15:00.000Z",
+       "progress": {
+        "type": "reallife",
+        "confirmedBy": [
+         "a",
+         "b"
+        ]
+       }
+      },
+      {
+       "taskId": "split-code-2",
+       "completedAt": "2026-08-18T19:16:00.000Z",
+       "progress": {
+        "type": "puzzle",
+        "solvedBy": "b"
+       }
+      },
+      {
+       "taskId": "knowme-chore",
+       "completedAt": "2026-08-19T19:17:00.000Z",
+       "progress": {
+        "type": "knowme",
+        "submissions": {
+         "a": {
+          "own": {
+           "kind": "choice",
+           "option": 2
+          },
+          "guess": {
+           "kind": "choice",
+           "option": 1
+          }
+         },
+         "b": {
+          "own": {
+           "kind": "choice",
+           "option": 2
+          },
+          "guess": {
+           "kind": "choice",
+           "option": 2
+          }
+         }
+        },
+        "hearts": [
+         "b"
+        ],
+        "judged": []
+       }
+      },
+      {
+       "taskId": "map-legend-2",
+       "completedAt": "2026-08-20T17:18:00.000Z",
+       "progress": {
+        "type": "puzzle",
+        "solvedBy": "a"
+       }
+      },
+      {
+       "taskId": "reallife-little-note",
+       "completedAt": "2026-08-21T19:19:00.000Z",
+       "progress": {
+        "type": "reallife",
+        "confirmedBy": [
+         "b"
+        ]
+       }
+      },
+      {
+       "taskId": "knowme-childhood-food",
+       "completedAt": "2026-08-22T17:20:00.000Z",
+       "progress": {
+        "type": "knowme",
+        "submissions": {
+         "b": {
+          "own": {
+           "kind": "text",
+           "text": "One more episode"
+          },
+          "guess": {
+           "kind": "text",
+           "text": "The loud song"
+          }
+         },
+         "a": {
+          "own": {
+           "kind": "text",
+           "text": "Mango with chilli"
+          },
+          "guess": {
+           "kind": "text",
+           "text": "One more episode"
+          }
+         }
+        },
+        "hearts": [],
+        "judged": []
+       }
+      },
+      {
+       "taskId": "describe-arrange-2",
+       "completedAt": "2026-08-23T17:21:00.000Z",
+       "progress": {
+        "type": "puzzle",
+        "solvedBy": "a"
+       }
+      },
+      {
+       "taskId": "knowme-rainy-day",
+       "completedAt": "2026-08-24T17:22:00.000Z",
+       "progress": {
+        "type": "knowme",
+        "submissions": {
+         "b": {
+          "own": {
+           "kind": "choice",
+           "option": 3
+          },
+          "guess": {
+           "kind": "choice",
+           "option": 2
+          }
+         },
+         "a": {
+          "own": {
+           "kind": "choice",
+           "option": 2
+          },
+          "guess": {
+           "kind": "choice",
+           "option": 3
+          }
+         }
+        },
+        "hearts": [
+         "a",
+         "b"
+        ],
+        "judged": []
+       }
+      },
+      {
+       "taskId": "reallife-old-photo",
+       "completedAt": "2026-08-25T19:23:00.000Z",
+       "progress": {
+        "type": "reallife",
+        "confirmedBy": [
+         "a",
+         "b"
+        ]
+       }
+      },
+      {
+       "taskId": "spot-difference-2",
+       "completedAt": "2026-08-26T17:24:00.000Z",
+       "progress": {
+        "type": "puzzle",
+        "solvedBy": "a"
+       }
+      },
+      {
+       "taskId": "knowme-coffee",
+       "completedAt": "2026-08-27T19:25:00.000Z",
+       "progress": {
+        "type": "knowme",
+        "submissions": {
+         "a": {
+          "own": {
+           "kind": "choice",
+           "option": 1
+          },
+          "guess": {
+           "kind": "choice",
+           "option": 1
+          }
+         },
+         "b": {
+          "own": {
+           "kind": "choice",
+           "option": 0
+          },
+          "guess": {
+           "kind": "choice",
+           "option": 1
+          }
+         }
+        },
+        "hearts": [
+         "b"
+        ],
+        "judged": []
+       }
+      },
+      {
+       "taskId": "sequence-2",
+       "completedAt": "2026-08-28T19:26:00.000Z",
+       "progress": {
+        "type": "puzzle",
+        "solvedBy": "b"
+       }
+      },
+      {
+       "taskId": "reallife-new-word",
+       "completedAt": "2026-08-29T17:27:00.000Z",
+       "progress": {
+        "type": "reallife",
+        "confirmedBy": [
+         "a"
+        ]
+       }
+      },
+      {
+       "taskId": "knowme-next-trip",
+       "completedAt": "2026-08-30T17:28:00.000Z",
+       "progress": {
+        "type": "knowme",
+        "submissions": {
+         "b": {
+          "own": {
+           "kind": "text",
+           "text": "A walk without a plan"
+          },
+          "guess": {
+           "kind": "text",
+           "text": "The blue mug"
+          }
+         },
+         "a": {
+          "own": {
+           "kind": "text",
+           "text": "Yesterday’s soup"
+          },
+          "guess": {
+           "kind": "text",
+           "text": "Pancakes, always"
+          }
+         }
+        },
+        "hearts": [
+         "b",
+         "a"
+        ],
+        "judged": [
+         "a",
+         "b"
+        ]
+       }
+      },
+      {
+       "taskId": "blind-maze-2",
+       "completedAt": "2026-08-31T19:29:00.000Z",
+       "progress": {
+        "type": "puzzle",
+        "solvedBy": "b"
+       }
+      },
+      {
+       "taskId": "reallife-toast",
+       "completedAt": "2026-09-01T19:30:00.000Z",
+       "progress": {
+        "type": "reallife",
+        "confirmedBy": [
+         "a",
+         "b"
+        ]
+       }
+      }
+     ],
+     "buildTurns": [
+      {
+       "n": 1,
+       "chooser": "a",
+       "offer": [
+        "garden-lantern",
+        "dining-table",
+        "pan-rail"
+       ],
+       "chosen": "dining-table",
+       "placedAt": "living-room-floor-3"
+      },
+      {
+       "n": 2,
+       "chooser": "b",
+       "offer": [
+        "herb-patch",
+        "lotus-pond",
+        "cuckoo-clock"
+       ],
+       "chosen": "herb-patch",
+       "placedAt": "garden-back-4"
+      },
+      {
+       "n": 3,
+       "chooser": "a",
+       "offer": [
+        "ca-phe-phin",
+        "grill",
+        "non-la"
+       ],
+       "chosen": "grill",
+       "placedAt": "garden-back-2"
+      },
+      {
+       "n": 4,
+       "chooser": "b",
+       "offer": [
+        "climbing-roses",
+        "sofa",
+        "bread-basket"
+       ],
+       "chosen": "bread-basket",
+       "placedAt": "living-room-shelf-3"
+      },
+      {
+       "n": 5,
+       "chooser": "a",
+       "offer": [
+        "hammock",
+        "bookshelf",
+        "kumquat-tree"
+       ],
+       "chosen": "bookshelf",
+       "placedAt": "living-room-floor-2"
+      },
+      {
+       "n": 6,
+       "chooser": "b",
+       "offer": [
+        "apple-tree",
+        "cuckoo-clock",
+        "monstera"
+       ],
+       "chosen": "apple-tree",
+       "placedAt": "garden-front-1"
+      },
+      {
+       "n": 7,
+       "chooser": "a",
+       "offer": [
+        "non-la",
+        "lotus-pond",
+        "pho-bowls"
+       ],
+       "chosen": "pho-bowls",
+       "placedAt": "kitchen-counter-1"
+      },
+      {
+       "n": 8,
+       "chooser": "b",
+       "offer": [
+        "framed-picture",
+        "flower-bed",
+        "garden-gnome"
+       ],
+       "chosen": "flower-bed",
+       "placedAt": "garden-back-3"
+      },
+      {
+       "n": 9,
+       "chooser": "a",
+       "offer": [
+        "candle",
+        "cookbooks",
+        "pinboard"
+       ],
+       "chosen": "pinboard",
+       "placedAt": "living-room-wall-3"
+      },
+      {
+       "n": 10,
+       "chooser": "b",
+       "offer": [
+        "little-stool",
+        "climbing-roses",
+        "sofa"
+       ],
+       "chosen": "little-stool",
+       "placedAt": "kitchen-floor-1"
+      },
+      {
+       "n": 11,
+       "chooser": "a",
+       "offer": [
+        "world-map",
+        "garden-lantern",
+        "radio"
+       ],
+       "chosen": "garden-lantern",
+       "placedAt": "garden-back-1"
+      },
+      {
+       "n": 12,
+       "chooser": "b",
+       "offer": [
+        "garden-gnome",
+        "cookbooks",
+        "pan-rail"
+       ],
+       "chosen": "cookbooks",
+       "placedAt": "kitchen-counter-2"
+      },
+      {
+       "n": 13,
+       "chooser": "a",
+       "offer": [
+        "radio",
+        "world-map",
+        "fruit-bowl"
+       ],
+       "chosen": "world-map",
+       "placedAt": "kitchen-wall-2"
+      },
+      {
+       "n": 14,
+       "chooser": "b",
+       "offer": [
+        "beer-mug",
+        "candle",
+        "hammock"
+       ],
+       "chosen": "hammock",
+       "placedAt": "garden-front-3"
+      },
+      {
+       "n": 15,
+       "chooser": "a",
+       "offer": [
+        "radio",
+        "pan-rail",
+        "rice-cooker"
+       ],
+       "chosen": "rice-cooker",
+       "placedAt": "kitchen-counter-3"
+      },
+      {
+       "n": 16,
+       "chooser": "b",
+       "offer": [
+        "floor-lamp",
+        "non-la",
+        "fruit-bowl"
+       ],
+       "chosen": "floor-lamp",
+       "placedAt": "kitchen-floor-2"
+      },
+      {
+       "n": 17,
+       "chooser": "a",
+       "offer": [
+        "pan-rail",
+        "fruit-bowl",
+        "non-la"
+       ],
+       "chosen": "pan-rail",
+       "placedAt": "living-room-wall-4"
+      },
+      {
+       "n": 18,
+       "chooser": "b",
+       "offer": [
+        "garden-bench",
+        "kumquat-tree",
+        "non-la"
+       ],
+       "chosen": "non-la",
+       "placedAt": "kitchen-wall-1"
+      },
+      {
+       "n": 19,
+       "chooser": "a",
+       "offer": [
+        "teapot",
+        "fruit-bowl",
+        "climbing-roses"
+       ],
+       "chosen": "climbing-roses",
+       "placedAt": "garden-fence-1"
+      },
+      {
+       "n": 20,
+       "chooser": "b",
+       "offer": [
+        "kumquat-tree",
+        "garden-gnome",
+        "lotus-pond"
+       ],
+       "chosen": "lotus-pond",
+       "placedAt": "garden-front-2"
+      },
+      {
+       "n": 21,
+       "chooser": "a",
+       "offer": [
+        "monstera",
+        "string-lights",
+        "round-mirror"
+       ],
+       "chosen": "monstera",
+       "placedAt": "living-room-floor-4"
+      },
+      {
+       "n": 22,
+       "chooser": "b",
+       "offer": [
+        "sofa",
+        "beer-mug",
+        "succulent"
+       ],
+       "chosen": "sofa",
+       "placedAt": "living-room-floor-1"
+      },
+      {
+       "n": 23,
+       "chooser": "a",
+       "offer": [
+        "fruit-bowl",
+        "wind-chime",
+        "bird-house"
+       ],
+       "chosen": "bird-house",
+       "placedAt": "garden-fence-2"
+      },
+      {
+       "n": 24,
+       "chooser": "b",
+       "offer": [
+        "ca-phe-phin",
+        "teapot",
+        "cuckoo-clock"
+       ],
+       "chosen": "cuckoo-clock",
+       "placedAt": "kitchen-wall-4"
+      },
+      {
+       "n": 25,
+       "chooser": "a",
+       "offer": [
+        "ca-phe-phin",
+        "candle",
+        "framed-picture"
+       ],
+       "chosen": "framed-picture",
+       "placedAt": "living-room-wall-2"
+      },
+      {
+       "n": 26,
+       "chooser": "b",
+       "offer": [
+        "ca-phe-phin",
+        "succulent",
+        "guitar"
+       ],
+       "chosen": "guitar",
+       "placedAt": "kitchen-wall-3"
+      },
+      {
+       "n": 27,
+       "chooser": "a",
+       "offer": [
+        "ca-phe-phin",
+        "round-mirror",
+        "teapot"
+       ],
+       "chosen": "ca-phe-phin",
+       "placedAt": "living-room-shelf-1"
+      },
+      {
+       "n": 28,
+       "chooser": "b",
+       "offer": [
+        "beer-mug",
+        "string-lights",
+        "candle"
+       ],
+       "chosen": "string-lights",
+       "placedAt": "garden-fence-3"
+      },
+      {
+       "n": 29,
+       "chooser": "a",
+       "offer": [
+        "lacquer-painting",
+        "radio",
+        "succulent"
+       ],
+       "chosen": "radio",
+       "placedAt": "living-room-shelf-4"
+      },
+      {
+       "n": 30,
+       "chooser": "b",
+       "offer": [
+        "wind-chime",
+        "succulent",
+        "candle"
+       ],
+       "chosen": "wind-chime",
+       "placedAt": "living-room-wall-1"
+      }
+     ],
+     "placements": [
+      {
+       "pieceId": "dining-table",
+       "spotId": "living-room-floor-3"
+      },
+      {
+       "pieceId": "herb-patch",
+       "spotId": "garden-back-4"
+      },
+      {
+       "pieceId": "grill",
+       "spotId": "garden-back-2"
+      },
+      {
+       "pieceId": "bread-basket",
+       "spotId": "living-room-shelf-3"
+      },
+      {
+       "pieceId": "bookshelf",
+       "spotId": "living-room-floor-2"
+      },
+      {
+       "pieceId": "deco-lucky-cat",
+       "spotId": "living-room-shelf-2"
+      },
+      {
+       "pieceId": "apple-tree",
+       "spotId": "garden-front-1"
+      },
+      {
+       "pieceId": "pho-bowls",
+       "spotId": "kitchen-counter-1"
+      },
+      {
+       "pieceId": "flower-bed",
+       "spotId": "garden-back-3"
+      },
+      {
+       "pieceId": "pinboard",
+       "spotId": "living-room-wall-3"
+      },
+      {
+       "pieceId": "little-stool",
+       "spotId": "kitchen-floor-1"
+      },
+      {
+       "pieceId": "garden-lantern",
+       "spotId": "garden-back-1"
+      },
+      {
+       "pieceId": "cookbooks",
+       "spotId": "kitchen-counter-2"
+      },
+      {
+       "pieceId": "world-map",
+       "spotId": "kitchen-wall-2"
+      },
+      {
+       "pieceId": "hammock",
+       "spotId": "garden-front-3"
+      },
+      {
+       "pieceId": "rice-cooker",
+       "spotId": "kitchen-counter-3"
+      },
+      {
+       "pieceId": "floor-lamp",
+       "spotId": "kitchen-floor-2"
+      },
+      {
+       "pieceId": "pan-rail",
+       "spotId": "living-room-wall-4"
+      },
+      {
+       "pieceId": "non-la",
+       "spotId": "kitchen-wall-1"
+      },
+      {
+       "pieceId": "climbing-roses",
+       "spotId": "garden-fence-1"
+      },
+      {
+       "pieceId": "lotus-pond",
+       "spotId": "garden-front-2"
+      },
+      {
+       "pieceId": "monstera",
+       "spotId": "living-room-floor-4"
+      },
+      {
+       "pieceId": "sofa",
+       "spotId": "living-room-floor-1"
+      },
+      {
+       "pieceId": "bird-house",
+       "spotId": "garden-fence-2"
+      },
+      {
+       "pieceId": "cuckoo-clock",
+       "spotId": "kitchen-wall-4"
+      },
+      {
+       "pieceId": "framed-picture",
+       "spotId": "living-room-wall-2"
+      },
+      {
+       "pieceId": "deco-bird-bath",
+       "spotId": "garden-front-4"
+      },
+      {
+       "pieceId": "guitar",
+       "spotId": "kitchen-wall-3"
+      },
+      {
+       "pieceId": "ca-phe-phin",
+       "spotId": "living-room-shelf-1"
+      },
+      {
+       "pieceId": "string-lights",
+       "spotId": "garden-fence-3"
+      },
+      {
+       "pieceId": "radio",
+       "spotId": "living-room-shelf-4"
+      },
+      {
+       "pieceId": "wind-chime",
+       "spotId": "living-room-wall-1"
+      }
+     ],
+     "milestones": [
+      {
+       "at": 5,
+       "reachedAt": "2026-08-07T19:05:00.000Z",
+       "decoPiece": "deco-lucky-cat",
+       "seenBy": [
+        "a",
+        "b"
+       ]
+      },
+      {
+       "at": 10,
+       "reachedAt": "2026-08-12T17:10:00.000Z",
+       "decoPiece": null,
+       "seenBy": [
+        "a",
+        "b"
+       ]
+      },
+      {
+       "at": 15,
+       "reachedAt": "2026-08-17T19:15:00.000Z",
+       "decoPiece": null,
+       "seenBy": [
+        "a",
+        "b"
+       ]
+      },
+      {
+       "at": 20,
+       "reachedAt": "2026-08-22T17:20:00.000Z",
+       "decoPiece": null,
+       "seenBy": [
+        "a",
+        "b"
+       ]
+      },
+      {
+       "at": 25,
+       "reachedAt": "2026-08-27T19:25:00.000Z",
+       "decoPiece": "deco-bird-bath",
+       "seenBy": [
+        "a",
+        "b"
+       ]
+      },
+      {
+       "at": 30,
+       "reachedAt": "2026-09-01T19:30:00.000Z",
+       "decoPiece": null,
+       "seenBy": [
+        "a",
+        "b"
+       ]
+      }
+     ]
+    }
+   ],
+   "coupons": [
+    {
+     "kind": "fixed",
+     "id": "fixed-10",
+     "chapter": 1,
+     "from": "a",
+     "to": "b",
+     "milestone": 10,
+     "state": "redeemed",
+     "redeemRequestedAt": "2026-08-16T21:00:00.000Z",
+     "redeemedAt": "2026-08-16T22:00:00.000Z"
+    },
+    {
+     "kind": "fixed",
+     "id": "fixed-20",
+     "chapter": 1,
+     "from": "a",
+     "to": "b",
+     "milestone": 20,
+     "state": "unlocked",
+     "redeemRequestedAt": "2026-10-15T21:00:00.000Z",
+     "redeemedAt": null
+    },
+    {
+     "kind": "fixed",
+     "id": "fixed-30",
+     "chapter": 1,
+     "from": "a",
+     "to": "b",
+     "milestone": 30,
+     "state": "unlocked",
+     "redeemRequestedAt": null,
+     "redeemedAt": null
+    },
+    {
+     "kind": "secret",
+     "id": "fixture-action-26",
+     "chapter": 1,
+     "from": "b",
+     "to": "a",
+     "milestone": 15,
+     "state": "unlocked",
+     "redeemRequestedAt": null,
+     "redeemedAt": null,
+     "text": "One morning without an alarm, I do everything"
+    },
+    {
+     "kind": "fixed",
+     "id": "coupon-foot-massage",
+     "chapter": 2,
+     "from": "a",
+     "to": "b",
+     "milestone": 10,
+     "state": "redeemed",
+     "redeemRequestedAt": "2026-09-15T21:00:00.000Z",
+     "redeemedAt": "2026-09-15T22:00:00.000Z"
+    },
+    {
+     "kind": "fixed",
+     "id": "coupon-breakfast-in-bed",
+     "chapter": 2,
+     "from": "a",
+     "to": "b",
+     "milestone": 20,
+     "state": "unlocked",
+     "redeemRequestedAt": null,
+     "redeemedAt": null
+    },
+    {
+     "kind": "fixed",
+     "id": "coupon-movie-night",
+     "chapter": 2,
+     "from": "a",
+     "to": "b",
+     "milestone": 40,
+     "state": "unlocked",
+     "redeemRequestedAt": null,
+     "redeemedAt": null
+    },
+    {
+     "kind": "fixed",
+     "id": "coupon-chore-off",
+     "chapter": 2,
+     "from": "a",
+     "to": "b",
+     "milestone": 50,
+     "state": "unlocked",
+     "redeemRequestedAt": null,
+     "redeemedAt": null
+    },
+    {
+     "kind": "fixed",
+     "id": "coupon-weekend-away",
+     "chapter": 2,
+     "from": "a",
+     "to": "b",
+     "milestone": 60,
+     "state": "unlocked",
+     "redeemRequestedAt": null,
+     "redeemedAt": null
+    },
+    {
+     "kind": "secret",
+     "id": "fixture-action-181",
+     "chapter": 2,
+     "from": "b",
+     "to": "a",
+     "milestone": 25,
+     "state": "redeemed",
+     "redeemRequestedAt": "2026-09-29T21:00:00.000Z",
+     "redeemedAt": "2026-09-29T22:00:00.000Z",
+     "text": "I drive, you choose the music, no comments"
+    },
+    {
+     "kind": "secret",
+     "id": "fixture-action-232",
+     "chapter": 2,
+     "from": "a",
+     "to": "b",
+     "milestone": 35,
+     "state": "unlocked",
+     "redeemRequestedAt": null,
+     "redeemedAt": null,
+     "text": "A letter by post, with a real stamp"
+    },
+    {
+     "kind": "secret",
+     "id": "fixture-action-313",
+     "chapter": 2,
+     "from": "a",
+     "to": "b",
+     "milestone": 60,
+     "state": "unlocked",
+     "redeemRequestedAt": null,
+     "redeemedAt": null,
+     "text": "Tea in bed for one whole week"
+    }
+   ]
+  }
+ }
+}

@@ -6,7 +6,7 @@
 import { readFileSync } from 'node:fs';
 import { createServer, request } from 'node:http';
 import type { ActionBody } from '../shared/actions.ts';
-import { stepsToFinish } from '../shared/autoplay.ts';
+import { stepsToFinish, TEST_JPEG } from '../shared/autoplay.ts';
 import type { RulesContent } from '../shared/content-schema.ts';
 import type { HouseState, Slot } from '../shared/model.ts';
 import { activeTurn, advance, applyAction, chapterComplete, chapterOf, moveSpotsFor, placeSpotsFor, type RuleContext, unplacedDeco, upcomingTask } from '../shared/rules.ts';
@@ -232,6 +232,23 @@ async function finishChapterRoute(code: string, params: URLSearchParams): Promis
   return true;
 }
 
+/**
+ * Ersetzt den Stand dieses Hauses durch das ausgedachte Paar aus shared/fixtures/house-before-chapter3.json (Mira und Tom,
+ * Kapitel 1 und 2 gespielt): `which=running` am Tag von Aufgabe 58 der Reise, `which=ended` nach deren letzter Aufgabe –
+ * liegt die Uhr danach, beginnt beim nächsten Abgleich das dritte Kapitel. Die Geräte bleiben gekoppelt.
+ */
+async function loadHouse(code: string, params: URLSearchParams): Promise<boolean> {
+  const row = await load(code);
+  const fixture = JSON.parse(readFileSync('shared/fixtures/house-before-chapter3.json', 'utf8')) as Record<string, { state: HouseState }>;
+  const saved = fixture[params.get('which') ?? 'ended'];
+  if (!row || !saved) return false;
+  const photos = [...saved.state.past.flatMap((p) => p.done), ...saved.state.done].flatMap((done) =>
+    done.progress.type === 'share' ? Object.values(done.progress.entries).flatMap((entry) => (entry?.photo ? [{ id: entry.photo.id, jpeg: TEST_JPEG }] : [])) : [],
+  );
+  await save(row, { ...saved.state, id: row.id }, photos);
+  return true;
+}
+
 const TEST_ROUTES: Record<string, (code: string, params: URLSearchParams) => Promise<boolean>> = {
   '/__test/forget-house': forgetHouse,
   '/__test/fill-house': fillHouse,
@@ -239,6 +256,7 @@ const TEST_ROUTES: Record<string, (code: string, params: URLSearchParams) => Pro
   '/__test/finish-task': finishTask,
   '/__test/open-task': openTask,
   '/__test/finish-chapter': finishChapterRoute,
+  '/__test/load-house': loadHouse,
 };
 
 const server = createServer((req, res) => {

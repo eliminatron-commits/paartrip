@@ -4,6 +4,7 @@
 // die Kapitelgrenzen kommen aus den Inhalten.
 // - Bis zum Wechsel läuft das vorletzte Kapitel unverändert.
 // - Danach zeigt die alte App einen Hinweis statt der Aufgabe, ohne Fehler, und Reiter und Einstellungen bleiben bedienbar.
+//   Die Kapitel davor und die Gutscheine bleiben erreichbar; dass sie dort aussehen wie immer, belegt e2e/past-chapters.spec.ts.
 // - Nach "Update" steht das Telefon ohne neues Koppeln im letzten Kapitel und sieht erst dessen Auftakt; was der schon
 //   aktualisierte Partner tat, ist da.
 // - Eine Aktion, die in der alten App noch in der Warteschlange lag, hält nichts auf.
@@ -52,7 +53,7 @@ test.beforeEach(() => {
 });
 test.afterEach(closePhones);
 // Zwei Geräte, mehrere Kapitel auf dem Server, ein Update: Unter Last reicht die übliche Minute nicht.
-test.describe.configure({ timeout: timeLimit(120_000) });
+test.describe.configure({ timeout: timeLimit(180_000) });
 
 const content = JSON.parse(await readFile('generated/content.json', 'utf8')) as Content;
 /** Das Kapitel, das die alte App nicht kennt, und die Zahl der Kapitel davor. */
@@ -87,6 +88,25 @@ async function expectNotice(page: Page, where: string): Promise<void> {
   await expect(page.getByText(FURTHER_ALONG), where).toBeVisible();
   await expect(page.getByTestId('task'), where).toHaveCount(0);
   await expect(page.getByTestId('task-done'), where).toHaveCount(0);
+}
+
+/** Alles von früher ist da: auf Home eine Tür je gespieltem Kapitel, die sich öffnen lässt, auf Gifts jeder Gutschein. */
+async function expectEarlier(page: Page): Promise<void> {
+  await openTab(page, 'Home');
+  await expect(page.getByTestId('past-chapter')).toHaveCount(known);
+  for (const chapter of content.chapters.slice(0, known)) {
+    await page.getByTestId('past-chapter').filter({ hasText: chapter.title }).click();
+    await expect(page.getByTestId('past-progress')).toHaveText(new RegExp(`^${chapter.tasks.length} tasks together`));
+    await expect(page.locator('svg[data-piece]').first()).toBeVisible();
+    await page.getByRole('button', { name: 'Back', exact: true }).click();
+    await expect(page.getByText(FURTHER_ALONG)).toBeVisible();
+  }
+  await openTab(page, 'Gifts');
+  for (const coupon of content.chapters.slice(0, known).flatMap((chapter) => chapter.coupons)) {
+    await expect(page.getByTestId('gift').filter({ hasText: coupon.text })).toHaveCount(1);
+  }
+  // Hinterlegen ließe sich nur für das Kapitel, das diese App nicht kennt.
+  await expect(page.getByLabel('Your promise')).toHaveCount(0);
 }
 
 /** Die Versionszeile in den Einstellungen nennt diese Kennung. */
@@ -186,6 +206,7 @@ test('alte App: bis zum Wechsel wie gewohnt, danach ein Hinweis statt der Aufgab
       await expectNotice(page, `${label}${name}`);
       await checkScreen(page, `old-app-${label}${name}`);
     }
+    await expectEarlier(page);
     await openSettings(page);
     await expect(page.getByTestId('version-line')).toContainText(OLD.commit);
     await checkScreen(page, `old-app-${label}settings`);

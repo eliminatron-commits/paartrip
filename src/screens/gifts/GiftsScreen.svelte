@@ -3,15 +3,17 @@
   // geheimer Gutscheine. Einlösen: Der Beschenkte tippt "Redeem", der Schenkende bestätigt.
   import type { Chapter } from '../../../shared/content-schema.ts';
   import { LIMITS } from '../../../shared/limits.ts';
+  import FurtherAlong from '../../components/FurtherAlong.svelte';
   import { type CouponView, type HouseView, otherSlot } from '../../../shared/model.ts';
   import { canDeposit, gifts, redeemSent } from '../../lib/house.ts';
   import { dispatch, session } from '../../lib/session.svelte.ts';
 
-  let { view, chapter }: { view: HouseView; chapter: Chapter } = $props();
+  /** `chapter` ist null, wenn dieses Bündel das laufende Kapitel noch nicht kennt: Dann lässt sich nichts hinterlegen, alles andere geht. */
+  let { view, chapter }: { view: HouseView; chapter: Chapter | null } = $props();
 
   const partner = $derived(view.players[otherSlot(view.you)]);
   const lists = $derived(gifts(view));
-  const open = $derived(canDeposit(view, chapter));
+  const open = $derived(chapter !== null && canDeposit(view, chapter));
 
   let text = $state('');
   let busy = $state(false);
@@ -120,7 +122,9 @@
 
     <section class="panel" aria-labelledby="secret-title">
       <h2 id="secret-title">A secret gift</h2>
-      {#if open}
+      {#if !chapter}
+        <FurtherAlong />
+      {:else if open}
         <p>Leave a little promise for {partner.name}. It stays wrapped until a milestone opens it.</p>
         <form onsubmit={wrap}>
           <label>

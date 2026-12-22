@@ -62,8 +62,10 @@ function testContent(): Plugin {
  * Bündel aus generated/, aber ohne sein letztes Kapitel – so, wie die App auf den iPhones ist, bevor jemand auf "Update"
  * tippt, während der Worker das neue Kapitel schon liefert. Das Kapitel wird erst beim Bauen herausgenommen; es entsteht
  * keine Datei. Der Verweis steht nur hier; ohne die Umgebungsvariable gibt es dieses Plugin nicht.
+ * PAARTRIP_CONTENT=played nimmt stattdessen alles nach Kapitel 2 heraus, gleich wie viele Kapitel es inzwischen gibt: die
+ * App, die genau die Kapitel kennt, die in shared/fixtures/house-before-chapter3.json gespielt sind (e2e/past-chapters.spec.ts).
  */
-function oldContent(): Plugin {
+function oldContent(end: number): Plugin {
   const files = new Map(['content.json', 'content-rules.json'].map((file) => [resolve('generated', file), file]));
   // Die Kennung endet bewusst nicht auf .json, sonst läse das JSON-Plugin den Inhalt noch einmal als JSON.
   const prefix = '\0paartrip-old-content:';
@@ -79,7 +81,7 @@ function oldContent(): Plugin {
     load(id) {
       if (!id.startsWith(prefix)) return null;
       const bundle = JSON.parse(readFileSync(resolve('generated', `${id.slice(prefix.length)}.json`), 'utf8')) as { chapters: unknown[] };
-      return `export default ${JSON.stringify({ ...bundle, chapters: bundle.chapters.slice(0, -1) })};`;
+      return `export default ${JSON.stringify({ ...bundle, chapters: bundle.chapters.slice(0, end) })};`;
     },
   };
 }
@@ -93,7 +95,8 @@ export default defineConfig(({ command, mode }) => {
   // Ein Build mit Testkapitel darf nie veröffentlicht werden: Er spricht nur mit einem Worker auf diesem Rechner.
   const nextContent = process.env.PAARTRIP_CONTENT === 'next';
   const oldBundle = process.env.PAARTRIP_CONTENT === 'old';
-  for (const [active, name, what] of [[nextContent, 'next', 'Testkapitel'], [oldBundle, 'old', 'Bündel ohne letztes Kapitel']] as const) {
+  const playedBundle = process.env.PAARTRIP_CONTENT === 'played';
+  for (const [active, name, what] of [[nextContent, 'next', 'Testkapitel'], [oldBundle, 'old', 'Bündel ohne letztes Kapitel'], [playedBundle, 'played', 'Bündel nur mit Kapitel 1 und 2']] as const) {
     if (active && !/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\/?$/.test(env.VITE_API_URL ?? '')) {
       throw new Error(`PAARTRIP_CONTENT=${name} (${what}) braucht VITE_API_URL auf localhost – so ein Build gehört nie auf einen Server.`);
     }
@@ -108,7 +111,8 @@ export default defineConfig(({ command, mode }) => {
     },
     plugins: [
       ...(nextContent ? [testContent()] : []),
-      ...(oldBundle ? [oldContent()] : []),
+      ...(oldBundle ? [oldContent(-1)] : []),
+      ...(playedBundle ? [oldContent(2)] : []),
       svelte(),
       startupImages(),
       // In Vitest wird kein Service Worker gebaut.

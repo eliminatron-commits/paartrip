@@ -1,0 +1,144 @@
+<div class="screen">
+  <div class="home">
+    <div class="sky">
+      <div class="page">
+        <section aria-labelledby="home-title" class="intro">
+          <h2 data-testid="house-names" id="home-title">
+            Mira & Tom
+          <p class="chapter">
+            <span class="eyebrow">
+              Chapter 2
+            On the Road ·
+            <span class="vi" lang="vi">
+              Lên đường
+          <p class="note" data-testid="progress">
+            Stop 12 of 12 · Đà Nẵng · next gift after task 60
+          <ul class="past">
+            <li>
+              <button class="plain visit" data-testid="past-chapter" type="button">
+                <span class="visit-title">
+                  Moving In
+                <span class="visit-sub">
+                  Our old home
+        <div class="journal-row">
+          <button class="plain postcard-hint" data-testid="postcard-hint" type="button">
+            <svg aria-hidden="true" class="card" viewBox="0 0 64 44">
+              <rect class="paper" height="40" rx="4" width="60" x="2" y="2">
+              <rect class="stamp" height="16" rx="2" width="13" x="43" y="8">
+              <path class="lines" d="M10 15h24M10 22h24M10 29h16">
+            <span>
+              A postcard from Đà Nẵng
+          <button class="quiet outline" data-testid="journal-button" type="button">
+            Travel journal
+      <div class="chart-wrap">
+        <div class="chart" data-testid="trip-map">
+          <div class="map" data-map="europe" style="aspect-ratio: 400 / 300;">
+            <svg aria-hidden="true" viewBox="0 0 400 300"> [Zeichnung: 43807 Zeichen, c8d200d4]
+            <div class="stop visited" data-state="visited" data-stop="hamburg" data-testid="stop" style="left: 63.5%; top: 18.666667%;">
+              <button aria-label="Open the journal: Hamburg" class="plain hit" type="button">
+                <span class="dot">
+              <span class="tag" data-label="right">
+                Hamburg
+            <div class="stop visited" data-state="visited" data-stop="alps" data-testid="stop" style="left: 64.5%; top: 45.333333%;">
+              <button aria-label="Open the journal: Alps" class="plain hit" type="button">
+                <span class="dot">
+              <span class="tag" data-label="above">
+                Alps
+            <div class="stop visited" data-state="visited" data-stop="tuscany" data-testid="stop" style="left: 71.5%; top: 60.666667%;">
+              <button aria-label="Open the journal: Tuscany" class="plain hit" type="button">
+                <span class="dot">
+              <span class="tag" data-label="right">
+                Tuscany
+            <div class="stop visited" data-state="visited" data-stop="provence" data-testid="stop" style="left: 50.5%; top: 56%;">
+              <button aria-label="Open the journal: Provence" class="plain hit" type="button">
+                <span class="dot">
+              <span class="tag" data-label="left">
+                Provence
+            <div class="stop visited" data-state="visited" data-stop="barcelona" data-testid="stop" style="left: 40%; top: 68%;">
+              <button aria-label="Open the journal: Barcelona" class="plain hit" type="button">
+                <span class="dot">
+              <span class="tag" data-label="below">
+                Barcelona
+            <div class="stop visited" data-state="visited" data-stop="lisbon" data-testid="stop" style="left: 12.5%; top: 78%;">
+              <button aria-label="Open the journal: Lisbon" class="plain hit" type="button">
+                <span class="dot">
+              <span class="tag" data-label="above">
+                Lisbon
+          <div class="map" data-map="sea" style="aspect-ratio: 400 / 70;">
+            <svg aria-hidden="true" viewBox="0 0 400 70"> [Zeichnung: 13900 Zeichen, d76bdef8]
+          <div class="map" data-map="asia" style="aspect-ratio: 400 / 330;">
+            <svg aria-hidden="true" viewBox="0 0 400 330"> [Zeichnung: 42318 Zeichen, 4831cace]
+            <div class="stop visited" data-state="visited" data-stop="kyoto" data-testid="stop" style="left: 89.5%; top: 21.212121%;">
+              <button aria-label="Open the journal: Kyoto" class="plain hit" type="button">
+                <span class="dot">
+              <span class="tag" data-label="below">
+                Kyoto
+            <div class="stop visited" data-state="visited" data-stop="seoul" data-testid="stop" style="left: 71%; top: 13.636364%;">
+              <button aria-label="Open the journal: Seoul" class="plain hit" type="button">
+                <span class="dot">
+              <span class="tag" data-label="left">
+                Seoul
+            <div class="stop visited" data-state="visited" data-stop="chiang-mai" data-testid="stop" style="left: 14%; top: 53.939394%;">
+              <button aria-label="Open the journal: Chiang Mai" class="plain hit" type="button">
+                <span class="dot">
+              <span class="tag" data-label="below">
+                Chiang Mai
+            <div class="stop visited" data-state="visited" data-stop="angkor" data-testid="stop" style="left: 23%; top: 75.757576%;">
+              <button aria-label="Open the journal: Angkor" class="plain hit" type="button">
+                <span class="dot">
+              <span class="tag" data-label="below">
+                Angkor
+            <div class="stop visited" data-state="visited" data-stop="ha-long" data-testid="stop" style="left: 29%; top: 44.545455%;">
+              <button aria-label="Open the journal: Hạ Long" class="plain hit" type="button">
+                <span class="dot">
+              <span class="tag" data-label="left">
+                Hạ Long
+            <div class="stop here" data-state="here" data-stop="da-nang" data-testid="stop" style="left: 33%; top: 64.848485%;">
+              <button aria-label="Open the journal: Đà Nẵng" class="plain hit" type="button">
+                <span class="aura fx-twinkle">
+                <span class="dot">
+              <span class="tag" data-label="right">
+                Đà Nẵng
+    <div class="trip" data-stop="da-nang" data-testid="bus">
+      <div class="nav">
+        <button aria-label="Scroll the bus right" class="plain nudge right" type="button">
+          ›
+      <div aria-hidden="true" class="fade right">
+      <div class="pan" data-testid="bus-pan">
+        <div class="world" style="--cols: 2; --scols: 4;">
+          <div aria-hidden="true" class="scenery">
+            <svg preserveAspectRatio="xMidYMax slice" viewBox="0 0 1600 440"> [Zeichnung: 79811 Zeichen, 53a734cb]
+          <div class="stage">
+            <div class="room" data-room="bus-roof" style="aspect-ratio: 800 / 80;">
+              <svg aria-label="Roof" role="img" viewBox="0 0 800 80"> [Zeichnung: 25088 Zeichen, d581183c]
+              <button aria-label="Vintage suitcases, Roof" aria-pressed="false" class="plain spot piece" data-spot="bus-roof-rack-1" style="left: 12%; top: 41.25%; width: 8.25%; height: 82.5%;" type="button">
+              <button aria-label="Bikes on the roof, Roof" aria-pressed="false" class="plain spot piece" data-spot="bus-roof-rack-3" style="left: 65%; top: 41.25%; width: 8.25%; height: 82.5%;" type="button">
+            <div class="room" data-room="bus-inside" style="aspect-ratio: 800 / 210;">
+              <svg aria-label="Inside the camper" role="img" viewBox="0 0 800 210"> [Zeichnung: 200861 Zeichen, 2fd09313]
+              <button aria-label="Rattan dinette, Inside the camper" aria-pressed="false" class="plain spot piece" data-spot="bus-inside-seating-1" style="left: 39.5%; top: 53.333333%; width: 15%; height: 57.142857%;" type="button">
+              <button aria-label="Wooden kitchen, Inside the camper" aria-pressed="false" class="plain spot piece" data-spot="bus-inside-kitchen-1" style="left: 58.375%; top: 54.285714%; width: 14.5%; height: 55.238095%;" type="button">
+              <button aria-label="Bedding for the alcove, Inside the camper" aria-pressed="false" class="plain spot piece" data-spot="bus-inside-bunk-1" style="left: 15.5%; top: 12.857143%; width: 8%; height: 30.47619%;" type="button">
+              <button aria-label="Striped curtains, Inside the camper" aria-pressed="false" class="plain spot piece" data-spot="bus-inside-curtain-1" style="left: 39.5%; top: 23.809524%; width: 12%; height: 45.714286%;" type="button">
+              <button aria-label="Petrol-blue curtains with tassels, Inside the camper" aria-pressed="false" class="plain spot piece" data-spot="bus-inside-curtain-2" style="left: 58.375%; top: 23.809524%; width: 12%; height: 45.714286%;" type="button">
+              <button aria-label="Sage linen curtains, Inside the camper" aria-pressed="false" class="plain spot piece" data-spot="bus-inside-curtain-3" style="left: 90.625%; top: 23.809524%; width: 12%; height: 45.714286%;" type="button">
+              <button aria-label="Brass ceiling lamp, Inside the camper" aria-pressed="false" class="plain spot piece" data-spot="bus-inside-ceiling-1" style="left: 39.5%; top: 10.952381%; width: 3.25%; height: 12.380952%;" type="button">
+              <button aria-label="Enamel pendant lamp, Inside the camper" aria-pressed="false" class="plain spot piece" data-spot="bus-inside-ceiling-2" style="left: 58.375%; top: 10.952381%; width: 3.25%; height: 12.380952%;" type="button">
+              <button aria-label="Azulejo tile, Inside the camper" aria-pressed="false" class="plain spot piece" data-spot="bus-inside-wall-1" style="left: 48.5%; top: 42.857143%; width: 3%; height: 11.428571%;" type="button">
+              <button aria-label="Hanging herb basket, Inside the camper" aria-pressed="false" class="plain spot piece" data-spot="bus-inside-wall-2" style="left: 68.375%; top: 45.714286%; width: 5%; height: 19.047619%;" type="button">
+              <button aria-label="Photo string, Inside the camper" aria-pressed="false" class="plain spot piece" data-spot="bus-inside-wall-3" style="left: 80.5%; top: 45.714286%; width: 5%; height: 19.047619%;" type="button">
+              <button aria-label="Patchwork quilt, Inside the camper" aria-pressed="false" class="plain spot piece" data-spot="bus-inside-surface-1" style="left: 8.125%; top: 13.690476%; width: 3.5%; height: 13.333333%;" type="button">
+              <button aria-label="Jar of seashells, Inside the camper" aria-pressed="false" class="plain spot piece" data-spot="bus-inside-surface-2" style="left: 31.25%; top: 22.142857%; width: 4.25%; height: 16.190476%;" type="button">
+              <button aria-label="Wooden junk boat, Inside the camper" aria-pressed="false" class="plain spot piece" data-spot="bus-inside-surface-3" style="left: 68.375%; top: 22.142857%; width: 4.25%; height: 16.190476%;" type="button">
+              <button aria-label="Lighthouse lamp, Inside the camper" aria-pressed="false" class="plain spot piece" data-spot="bus-inside-surface-4" style="left: 80.5%; top: 22.142857%; width: 4.25%; height: 16.190476%;" type="button">
+            <div class="room" data-room="bus-camp" style="aspect-ratio: 800 / 150;">
+              <svg aria-label="Under the awning" role="img" viewBox="0 0 800 150"> [Zeichnung: 102605 Zeichen, 37288ee7]
+              <button aria-label="Bunting, Under the awning" aria-pressed="false" class="plain spot piece" data-spot="bus-camp-awning-1" style="left: 34.75%; top: 80%; width: 6.5%; height: 34.666667%;" type="button">
+              <button aria-label="Macrame plant hangers, Under the awning" aria-pressed="false" class="plain spot piece" data-spot="bus-camp-awning-2" style="left: 42%; top: 80%; width: 6.5%; height: 34.666667%;" type="button">
+              <button aria-label="Moka pot on a camp stove, Under the awning" aria-pressed="false" class="plain spot piece" data-spot="bus-camp-ground-1" style="left: 11%; top: 73.333333%; width: 6.5%; height: 34.666667%;" type="button">
+              <button aria-label="Camp chairs, Under the awning" aria-pressed="false" class="plain spot piece" data-spot="bus-camp-ground-2" style="left: 53.25%; top: 66.666667%; width: 6.5%; height: 34.666667%;" type="button">
+              <button aria-label="Painted paper umbrella, Under the awning" aria-pressed="false" class="plain spot piece" data-spot="bus-camp-ground-3" style="left: 62.25%; top: 78.666667%; width: 6.5%; height: 34.666667%;" type="button">
+              <button aria-label="Folding table with picnic blanket, Under the awning" aria-pressed="false" class="plain spot piece" data-spot="bus-camp-ground-4" style="left: 72.25%; top: 65.333333%; width: 6.5%; height: 34.666667%;" type="button">
+              <button aria-label="Olive tree in a terracotta pot, Under the awning" aria-pressed="false" class="plain spot piece" data-spot="bus-camp-ground-5" style="left: 88%; top: 74.666667%; width: 6.5%; height: 34.666667%;" type="button">
+        <div aria-hidden="true" class="guards">
+          <div class="guard left">
+          <div class="guard right">
