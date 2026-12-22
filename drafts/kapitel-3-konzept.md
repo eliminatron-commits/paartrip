@@ -2,7 +2,7 @@
 
 Stand 2026-12-22, **Vorschlag, noch nicht freigegeben**. Route und Abfahrt hat der Nutzer am 2026-12-22 bestätigt. Zusammengeführt aus vier Entwürfen und drei Gutachten; die letzte Kritikrunde hat der Nutzer abgebrochen („kein schwarm mehr“). Nachgezählt sind Aufgaben (45 = 24/12/9), Fragenfolgen (höchstens 2), Szenen (72 bis 90 Wörter) und Filmtexte. Planung auf Deutsch, alles in Szenen, Filmtexten und Aufgaben ist englischer App-Text. Gutachten und Entwürfe muss niemand mehr lesen; dieses Dokument reicht zum Bauen.
 
-**Eine Entscheidung braucht der Nutzer, bevor gebaut wird:** Die Geschichte behauptet, dass das Haus aus Kapitel 1 Vorbesitzer hatte. An Kapitel 1 und 2 ändert sich dadurch nichts, aber es ist neu in ihrer Welt. Ausweichfassung in Abschnitt 9.
+**Entschieden (Nutzer, 2026-12-22): Nachbarn statt Vorbesitzer.** Das Haus aus Kapitel 1 hat nie jemand anderem gehört. H. und O. wohnten nebenan. Beim Auszug stellten sie ihren alten Küchenschrank an die Straße („Free. One drawer sticks.“), und unser Paar hat ihn in der ersten Woche mitgenommen. An Kapitel 1 und 2 ändert sich nichts; sie passen schon: Am ersten Abend spielt dort „a neighbour's radio“ (Szene 5), der Garten hat einen Zaun und Nachbardächer.
 
 ## 0. Der Probefilm (`drafts/kapitel-3-film/`)
 
@@ -21,13 +21,13 @@ Weil Film 1 schon türkises Meeresleuchten und die Milchstraße zeigt, bleibt Fi
 
 **Der Faden.** Am Morgen der Abfahrt ruft die Frau mit dem Strohhut, die ihnen das Boot verkauft hat, noch etwas hinterher. Der Wind nimmt die erste Hälfte, übrig bleibt: „… all the way out!“ Sie halten es für einen Segelrat. **Das wollen wir 45 Tage lang wissen: Was hat sie gerufen?** Unterwegs lesen sie das Logbuch der letzten Crew. Es hat zwei Handschriften, H. (ordentlich) und O. (weniger), die sich am Rand widersprechen. Weil unser Paar andersherum fährt, liest es von hinten: Tag 412, 411, 352 … 3, 1. Der Zähler läuft nach Hause.
 
-**Die Wende (Halt 5, Kapstadt).** H. und O. haben ein Paket „to the new people in the house“ geschickt, ohne Namen, denn: „Each of them will think it was the other.“ Es ist das Paket aus Kapitel 1. „I thought that was you.“ – „I thought it was you.“ Die neuen Leute sind sie selbst. Ab hier fragt das Kapitel nicht mehr „Wer waren die?“, sondern „Was haben wir in unserem eigenen Haus nie gefunden?“
+**Die Wende (Halt 5, Kapstadt).** H. und O. haben ein Paket „to the new people next door“ geschickt, ohne Namen, denn: „Each of them will think it was the other.“ Es ist das Paket aus Kapitel 1. „I thought that was you.“ – „I thought it was you.“ Die neuen Leute nebenan sind sie selbst, und die Adresse auf den Papieren lag genau eine Hausnummer neben der alten der Verkäuferin. Ab hier fragt das Kapitel nicht mehr „Wer waren die?“, sondern „Was haben wir in unserem eigenen Haus nie gefunden?“
 
-**Die Zuspitzung (Halt 7 und 8).** An der Hafenmauer von Horta hängt zwischen Hunderten gemalter Schiffe ihr eigenes Dach, und hinter dem Zaun steht das Boot. „Take her back“ hieß nie Hamburg, sondern Garten. Auf Helgoland steht, O. habe den Neuen eine Notiz dagelassen, „where nobody can miss it“. Danach fehlt Seite eins.
+**Die Zuspitzung (Halt 7 und 8).** An der Hafenmauer von Horta hängen zwischen Hunderten gemalter Schiffe zwei Häuser. Das rechte ist ihres, und im Garten nebenan steht das Boot. „Take her back“ hieß nie Hafen, sondern Garten. Auf Helgoland steht, der Küchenschrank sei weg gewesen, bevor sie um die Ecke waren, und O. habe den Neuen nebenan eine Notiz dagelassen, „where nobody can miss it“. Danach fehlt Seite eins.
 
-**Die Auflösung (Halt 9).** „Pull the *drawer* all the way out!“ Hinter der Küchenschublade, die seit Kapitel 1 niemand zubekommt, steht hochkant Seite eins. Darauf zwei Bitten an die neuen Leute: Lasst ein Licht an. Und gießt den kleinen Baum an der Hintertür EINMAL die Woche, er übertreibt. Die erste Bitte haben sie erfüllt, ohne sie zu kennen (Auftakt Kapitel 2). Gegen die zweite haben beide verstoßen, jeder heimlich, seit der ersten Woche. An der Hintertür stehen zwei Gießkannen, und der kleine Baum reicht bis zur Dachrinne. „Since when?“ – „Since the first week.“ – „Same.“
+**Die Auflösung (Halt 9).** „Pull the *drawer* all the way out!“ Hinter der Küchenschublade, die seit Kapitel 1 niemand zubekommt, steht hochkant Seite eins: Der Schrank kam von nebenan. Darauf zwei Bitten an die neuen Nachbarn: Lasst ein Licht an. Und gießt den kleinen Baum am Zaun EINMAL die Woche, er übertreibt. Die erste Bitte haben sie erfüllt, ohne sie zu kennen (Auftakt Kapitel 2). Gegen die zweite haben beide verstoßen, jeder heimlich, über den Zaun, seit der ersten Woche. Am Zaun stehen zwei Gießkannen, und der kleine Baum reicht bis zur Dachrinne. „Since when?“ – „Since the first week.“ – „Same.“
 
-So gehört das Ende den beiden und nicht H. und O.: In Kapstadt dachte jeder, es sei der andere gewesen. Zu Hause dachte jeder, er sei der Einzige.
+So gehört das Ende den beiden und nicht H. und O.: In Kapstadt dachte jeder, es sei der andere gewesen. Zu Hause dachte jeder, er sei der Einzige. Und das Boot steht am Ende in beiden Gärten, weil der Zaun fehlt.
 
 ### Zwei Nebenfäden, mehr nicht
 
@@ -43,7 +43,7 @@ Kein Nebenfaden, sondern ein Bild, das immer da ist: eine kleine Lampe. Sie wird
 | **Bleibt** | Titel, ganze Route, 45 Aufgaben, 9 Halte zu 5, 24/9/12, Bauzug jede dritte, Geschenke, Plätze, Boot mit zwei Flicken, Kurswahl samt Regel und Kapitän (b, a, b), Nachtwache zuerst, unerklärtes Licht je Landschaft, „One for next time“, „Dear house“, Flaschenpost, Horn, Seebeine, „The last round“ | unverändert |
 | **Neu: Handlung** | Reise mit Stationen | eine Frage vom ersten bis zum letzten Tag, Logbuchseite je Halt |
 | **Neu: Filme** | keine | 10 Filme, 12 Vorstellungen, rund 8 Minuten |
-| **Neu: Schluss** | „Go inside“ | Schublade, zwei Gießkannen, dann Bus, Haus und Boot nebeneinander, jedes antippbar |
+| **Neu: Schluss** | „Go inside“ | Schublade, zwei Gießkannen, der Zaun kommt weg, dann Bus, Haus und Boot nebeneinander, jedes antippbar |
 | **Neu: Text** | Szenen | dazu Schlusstext (Gegenstück zum Auftakt) und Logbuchseiten im Tagebuch |
 | **Geändert** | jeder wirbt vor *jeder* Wahl | nur noch einmal (Tag 13), sonst wiederholt es sich |
 | **Geändert (Nutzer)** | Katze als blinde Passagierin | keine Haustiere; nachts eine Ente, die nie bleibt |
@@ -70,11 +70,11 @@ Kein Nebenfaden, sondern ein Bild, das immer da ist: eine kleine Lampe. Sie wird
 | **2** Borneo *oder* Cocos | Orang-Utan bzw. Einsiedlerkrebs behält den Bleistift, ab jetzt Tinte. Alte Linie läuft drei Millimeter an Land. Zwei Kekse fehlen, keiner sagt etwas. | Linie an Land · Kekse | erste freie Seite gefüllt | – | **2 The Turn I** |
 | **3** Open Ocean | Milchmeer. Die beiden haben hier schriftlich geflüstert. | „Found what?“ | – | – | **3 Brighter Than the Sky** |
 | **4** Seychellen *oder* Madagaskar | Markstück rollt hinter einer Planke hervor. Schildkröte steht darauf bzw. Sifaka beißt hinein. | Regel: „It has only slid behind something.“ | zweite freie Seite; Münze von Tag 214 | nur in Frage 19 | **2 The Turn II** |
-| **5** Cape Town | **Wende:** das Paket ohne Namen. | Was ist in *unserem* Haus? · Tischtuch liegt auf dem Berg · „Dear house“ | Paket (Kap. 1, Szene 15) · Adresse zweimal gelesen · wer „they“ sind | – | **4 Since Tuesday** |
+| **5** Cape Town | **Wende:** das Paket ohne Namen. | Was ist in *unserem* Haus? · Tischtuch liegt auf dem Berg · „Dear house“ | Paket (Kap. 1, Szene 15) · Adresse zweimal gelesen · wer „they“ sind: die Nachbarn (Radio, Kap. 1, Szene 5) | – | **4 Since Tuesday** |
 | **6** Saint Helena *oder* Cape Verde | Postkarte an den Pier: „Found WHAT?“ | die Antwort auf der Fußmatte · „the little tree“ (Logbuch) | dritte freie Seite · Tischtuch | – | **2 The Turn III** |
 | **7** Azores | Zwei Flaschen, eigene Worte. Dann die Mauer. | „never fit through the gate“ | Flaschenpost (Kap. 2) · Regel von Halt 4 · „Take her back“ · Bleistiftlinie | – | **5 Two Bottles**, **6 The Wall** |
-| **8** Heligoland | „Where nobody can miss it.“ Danach nur noch der saubere Rand. | die Notiz | „Found what?“ halb | hebt vom Spiegelmeer ab, in genau eine Richtung | **7 Somewhere in This Picture** |
-| **9** Home | Letzte Nacht, Horn, Bus am Kai, Pforte, Schublade. | – | Ruf · Seite eins · „the gate“ · Haken · Horn (Kap. 2) · Karte · Schublade und Lampe (Kap. 1) | als Schattenspiel auf dem Segel | **8 The Last Night**, **9 The Drawer** |
+| **8** Heligoland | „Where nobody can miss it.“ Danach nur noch der saubere Rand. | die Notiz · der Küchenschrank an der Straße | „Found what?“ halb | hebt vom Spiegelmeer ab, in genau eine Richtung | **7 Somewhere in This Picture** |
+| **9** Home | Letzte Nacht, Horn, Bus am Kai, Pforte, Schublade, Zaun. | – | Ruf · Seite eins · „the gate“ · Haken · Horn (Kap. 2) · Karte · Schublade und Lampe (Kap. 1) | als Schattenspiel auf dem Segel | **8 The Last Night**, **9 The Drawer** |
 | **Schluss** | Zwei Gießkannen. Drei Zuhause in einem Bild. | – | Kekse · „the little tree“ · „You water the plants“ (Auftakt Kap. 2) | landet auf dem Boot im Garten, fliegt weiter | **10 Just to Be Sure** |
 
 **Beide Fassungen einer Wahl tragen dieselbe Handlung.** Wer Cocos statt Borneo sieht, verpasst keinen Hinweis. Verschieden sind Landschaft, Postkarte, Szene und die markierten Aufgabentexte.
@@ -98,16 +98,16 @@ Steht im Reisetagebuch oben auf jeder Seite von Kapitel 3, darunter wie gewohnt 
 | 2 · **Day 352** | H. I was for Borneo, O. was for the Cocos Islands. Sailed exactly between the two. Saw neither. / O. Nobody is talking. Good wind. / H. Page left free for whoever decides better. |
 | 3 · **Day 290** | H. 01:20. The sea is brighter than the sky. Checked twice that we are the right way up. / O. Do you think they have found it by now? / H. Found what. / O. You know what. / H. Then don't write it in the log. |
 | 4 · **Day 214** | H. Could not agree. Tossed a coin. Coin went overboard. Sailed between the two again. / O. It did not go overboard. It went somewhere. / H. Page left free. |
-| 5 · **Day 151** | H. Posted the parcel to the new people in the house. No name on it. / O. That's rude. / H. That's the point. Each of them will think it was the other. |
+| 5 · **Day 151** | H. Posted the parcel to the new people next door. No name on it. / O. That's rude. / H. That's the point. Each of them will think it was the other. |
 | 6 · **Day 97** | H. Agreed at once, for the first time. Then the wind disagreed. Saw neither. / O. Dreamt of the little tree. It looked thirsty. / H. It always looks thirsty. / H. Page left free. |
-| 7 · **Day 44** | H. Painted the wall. Everybody else paints a ship. / O. Ours is in there. Look behind the fence. / H. The window came out crooked. / O. The window is crooked. |
-| 8 · **Day 3** | H. O. has left the new people a note, so that they know. / O. Where nobody can miss it. / H. Where? / O. Where nobody can miss it. |
-| 9 · **Day 1** | H. She is forty centimetres wider than the garden gate. Nobody measured the gate. / O. I measured the boat. / O. To the new people: she'll be back one day. Leave a light on. / H. And water the tree ONCE a week. It exaggerates. / H. Don't put this in that drawer. It sticks. / O. It's fine. |
+| 7 · **Day 44** | H. Painted the wall. Everybody else paints a ship. / O. Ours is in there. Look behind the fence. / H. The neighbours' window came out crooked. / O. Their window is crooked. |
+| 8 · **Day 3** | H. The kitchen cupboard was gone before we had turned the corner. / O. Told you. / H. O. has left the new people next door a note. / O. Where nobody can miss it. / H. Where? / O. Where nobody can miss it. |
+| 9 · **Day 1** | H. She is forty centimetres wider than the garden gate. Nobody measured the gate. / O. I measured the boat. / O. To the new people next door: she'll be back one day. Leave a light on. If she doesn't fit, take the fence. / H. And water the tree ONCE a week. It exaggerates. / H. Don't put this in that drawer. It sticks. / O. It's fine. |
 | nach dem Schluss · **Day 0** | (in der eigenen Tinte) Position: home. / Water: given. Twice, as usual. / Crew: two. / Remarks: staying. |
 
 Auf den drei freien Seiten steht darunter die eigene Kurswahl in Tinte. Auf Seite 9 stehen zusätzlich „What you both heard“ (Tag 1) und „Where you both looked“ (Tag 43).
 
-**Nie sagen:** wann H. und O. ausgezogen sind, ob sie ein Paar sind, was im Paket war, dass sie „wie wir“ seien.
+**Nie sagen:** wann und warum H. und O. ausgezogen sind, ob sie wiederkommen, ob sie ein Paar sind, was im Paket war, dass sie „wie wir“ seien.
 
 ---
 
@@ -135,10 +135,10 @@ Auf den drei freien Seiten steht darunter die eigene Kurswahl in Tinte. Auf Seit
 | 3 | `film-brighter-than-the-sky` | Brighter Than the Sky | Ankunft an Halt 3 (Tag 11) | 60 | Ein weißes Meer, in das ein Boot eine dunkle Linie schreibt | Bootsname → leeres Heck | – | muss |
 | 4 | `film-since-tuesday` | Since Tuesday | Ankunft an Halt 5 (Tag 21) | 32 | Im Windschatten eines Albatros über die Wellenkämme | – | – | kann |
 | 5 | `film-two-bottles` | Two Bottles | Ankunft an Halt 7 (Tag 31) | 34 | Das eigene Segel, durch grünes Flaschenglas gesehen | `note-message-bottle` → „The ink has run …“ | – | soll |
-| 6 | `film-the-wall` | The Wall | Meilenstein 35, vor der Szene | 38 | Hunderte gemalte Schiffe schaukeln, ein Haus steht still | Foto von Tag 34 → Bootsname und Vornamen, vom Code gemalt | – | muss |
+| 6 | `film-the-wall` | The Wall | Meilenstein 35, vor der Szene | 38 | Hunderte gemalte Schiffe schaukeln, zwei Häuser stehen still | Foto von Tag 34 → Bootsname und Vornamen, vom Code gemalt | – | muss |
 | 7 | `film-somewhere` | Somewhere in This Picture | Ankunft an Halt 8 (Tag 36) | 46 | Zehntausend Sterne, dann ein warmer Punkt | Name des Partners (gibt es immer) | Tap the lamp | soll |
 | 8 | `film-last-night` | The Last Night | Ankunft an Halt 9 (Tag 41) | 48 | Acht Meter Ente als Schattenspiel auf dem Segel | Bootsname → leeres Heck | – | soll |
-| 9 | `film-the-drawer` | The Drawer | Meilenstein 45, vor der Szene | 60 | Hinten in der dunklen Öffnung steht hochkant ein Blatt | „Dear house“ (Tag 23) → nur Tafelberg · Gehörtes (Tag 1) → „You had both heard something else.“ | Hold to pull | muss |
+| 9 | `film-the-drawer` | The Drawer | Meilenstein 45, vor der Szene | 64 | Hinten in der dunklen Öffnung steht hochkant ein Blatt | „Dear house“ (Tag 23) → nur Tafelberg · Gehörtes (Tag 1) → „You had both heard something else.“ | Hold to pull | muss |
 | 10 | `film-just-to-be-sure` | Just to Be Sure | Knopf „Switch off the lamp“ nach Szene und Geschenk 45 | 40 | Die Ente fliegt weiter; Bus, Haus und Boot bleiben | Bootsname → leeres Heck | Tap the lamp | muss |
 
 **Streichfolge bei Zeitnot:** 4, dann 5 (die Notizen stehen ohnehin im Tagebuch), dann 7, dann 8. Mit 1, 2, 3, 6, 9 und 10 ist die Geschichte vollständig. Die längste Strecke ohne Film dauert sechs Tage, ohne Film 4 zehn.
@@ -238,11 +238,11 @@ Danach stehen beide Notizen aus Kapitel 2 ungekürzt da, ohne Zeitdruck, mit „
 | --- | --- | --- | --- | --- | --- |
 | 0–6 | Ganz nah auf Beton: das eigene gemeinsame Bild von Tag 34, als nasse Farbe getönt. Ein Tropfen läuft. | eine Laterne von links, Farbe glänzt | nur der Tropfen | Pinsel wird ausgeklopft | [1–4.5] Small, a little crooked, and yours. |
 | 6–15 | Rückwärts von der Wand weg, zehn Meter. Hunderte Bilder, alle Schiffe: große, kleine, ein sehr schlechtes. | Bootslack in allen Farben, die Ränder im Dunkel | Eines nach dem anderen fängt an, in seinem Rahmen zu schaukeln. | Schritte; dann leises Knarren von hundert Booten | [7–11] Every crew that stops here paints the wall. |
-| 15–23 | Seitlich am eigenen Bild vorbei. Zwischen lauter Schaukelndem steht ein Bild still. Noch erkennt man es nicht: Die Laterne reicht erst bis zur Hälfte. | Lichtkante wandert | ringsum Bewegung, in der Mitte keine | das Knarren wird leiser | [16.5–20] Everybody else painted a ship. |
-| 23–30 | Die Laterne ist da: petrolfarbenes Dach, kleines gelbes Fenster, Schornstein, Zaun, Pforte. **Bleibendes Bild.** Kamera steht. | Petrol und Gelb auf grauem Putz | nichts | Stille | [25.5–28.5] That is your roof. |
-| 30–38 | Die Laterne sinkt zum gemalten Garten. Hinter dem Zaun, deutlich breiter als die Pforte: ein kleines Boot, honigfarben. | | nichts | eine einzelne Welle gegen die Mole | auf der Wand gemalt, ab 32: No name yet. Hamburg. Day 44. |
+| 15–23 | Seitlich am eigenen Bild vorbei. Zwischen lauter Schaukelndem stehen zwei Häuser still. Noch erkennt man es nicht: Die Laterne reicht erst bis zur Hälfte. | Lichtkante wandert | ringsum Bewegung, in der Mitte keine | das Knarren wird leiser | [16.5–20] Everybody else painted a ship. |
+| 23–30 | Die Laterne ist da: zwei Häuser, dazwischen ein Zaun. Links ein fremdes, rechts petrolfarbenes Dach, kleines gelbes Fenster, Schornstein. **Bleibendes Bild.** Kamera steht. | Petrol und Gelb auf grauem Putz | nichts | Stille | [25.5–28.5] The one on the right is yours. |
+| 30–38 | Die Laterne wandert über den Zaun in den Garten nebenan. Dort, deutlich breiter als die Pforte: ein kleines Boot, honigfarben. | | nichts | eine einzelne Welle gegen die Mole | auf der Wand gemalt, ab 32: No name yet. Hamburg. Day 44. |
 
-*Das gemalte Haus muss dem Haus aus Kapitel 1 auf den ersten Blick gleichen: Dachfarbe, Ziegel, Lage von Fenster und Schornstein aus `roof.svg` übernehmen.*
+*Das rechte Haus muss dem Haus aus Kapitel 1 auf den ersten Blick gleichen: Dachfarbe, Ziegel, Lage von Fenster und Schornstein aus `roof.svg` übernehmen.*
 
 ### Film 7 – Somewhere in This Picture (46 s)
 
@@ -270,16 +270,16 @@ Helgoland blitzt wirklich einmal alle fünf Sekunden; das ist der Schnittrhythmu
 | 34–41 | gleiche Einstellung, noch steiler | | Horn. Ringe zittern über das Wasser, die zwei Flicken flattern. | **ein langer, tiefer Ton** mit Nachhall | [35–39] This time it really is meant for you. |
 | 41–48 | Der Nebel gibt einen Kai frei. Dort steht der Bus, zwei runde Scheinwerfer an, dahinter ein leerer Anhänger. | erstes warmes Licht | Die Scheinwerfer blinzeln einmal. | ein Motor räuspert sich | [42–47] The bus got home first. It is not making a thing of it. |
 
-### Film 9 – The Drawer (60 s)
+### Film 9 – The Drawer (64 s)
 
 | s | Bild und Kamera | Licht, Farbe | Bewegung | Ton | Text |
 | --- | --- | --- | --- | --- | --- |
-| 0–7 | Seitliche Fahrt auf Höhe der Räder: Bus, Kupplung, Anhänger, honigfarbener Rumpf, Heck mit Namen. Dann bremst alles. | Abendsonne auf Kopfsteinpflaster, lange Schatten | Der Rumpf stößt sacht an den Pfosten der Gartenpforte. Die Pforte schwingt einmal auf und zu. | Diesel, Stille, „Tock“ | [1–4] The bus takes the last eleven kilometres.<br>[4.3–7] The garden gate has other ideas. |
+| 0–7 | Seitliche Fahrt auf Höhe der Räder: Bus, Kupplung, Anhänger, honigfarbener Rumpf, Heck mit Namen. Dann bremst alles. | Abendsonne auf Kopfsteinpflaster, lange Schatten | Der Rumpf stößt sacht an den Pfosten der Gartenpforte nebenan. Die Pforte schwingt einmal auf und zu. | Diesel, Stille, „Tock“ | [1–4] The bus takes the last eleven kilometres.<br>[4.3–7] The garden gate has other ideas. |
 | 7–13 | Dunkler Flur von innen, Kamera am Boden. Die Tür geht auf, ein Keil aus Licht fällt herein, darin zwei Schatten, ein größerer, ein kleinerer. | Schwarz, dann Abendgold | Das Bild schwankt um anderthalb Grad. Die zwei Schatten halten sich am Türrahmen fest, bis es wieder gerade steht. | Schlüssel, **zweimal** gedreht | [8.5–12.5] The hallway sways a little. The house does not. |
 | 13–27 | Hinunter auf die Fußmatte. Oben die eigene Karte aus Kapstadt: „Dear house“ und die ersten Worte. Sie gleitet beiseite. Darunter eine Karte vom Pier in Đà Nẵng; sie dreht sich um. | Lampenlicht, Briefmarke in Terrakotta | Zwei Handschriften, eine nach der anderen. | zwei Töne aus `day` | auf der Karte: [15–18.6] THE DRAWER. Pull the drawer all the way out. Henny<br>[18.7–21.2] She did shout. Ole<br>darunter die App, zweizeilig: [21.4–27] You had heard '{x}'. / {Name} had heard '{y}'. |
 | 27–36 | Schwarz. Eine Lampe geht an. Nur eine petrolfarbene Schublade, die wie immer einen Spalt offen steht; nie die ganze Küche. **Geste.** Sie kommt, hakt, kommt weiter, ist draußen. Die Kamera taucht in die dunkle Öffnung. **Bleibendes Bild:** ganz hinten, hochkant, ein gefaltetes Blatt. | ein Lichtkreis, sonst Dunkel | Staub tanzt im Licht. | Holz auf Holz, ein Löffel klirrt; beim letzten Stück hört die Musik auf | Hinweis: Hold to pull<br>[33–35.8] All the way out. |
-| 36–56 | Das Blatt schwebt ins Licht, faltet sich auf und füllt das Bild. Kamera steht. Die Zeilen bleiben stehen, bis die Einstellung endet. | Creme, Bleistift, braune Tinte | Zeile für Zeile | je Zeile ein Strich | [36.3–41.8] H. She is forty centimetres wider than the garden gate. Nobody measured the gate.<br>[41.9–44.4] O. I measured the boat.<br>[44.5–48.8] O. To the new people: she'll be back one day. Leave a light on.<br>[48.9–52.3] H. And water the tree ONCE a week. It exaggerates.<br>[52.4–56] H. Don't put this in that drawer. / O. It's fine. |
-| 56–60 | Seite eins rutscht an den sauberen Rand im Logbuch und passt. Das Buch schlägt hinten auf: „3. Take her back ☐“. | dasselbe Licht | Der Haken wird gezogen. | **ein Bleistiftstrich,** sehr deutlich | – |
+| 36–60 | Das Blatt schwebt ins Licht, faltet sich auf und füllt das Bild. Kamera steht. Die Zeilen bleiben stehen, bis die Einstellung endet. | Creme, Bleistift, braune Tinte | Zeile für Zeile | je Zeile ein Strich | [36.3–41.8] H. She is forty centimetres wider than the garden gate. Nobody measured the gate.<br>[41.9–44.4] O. I measured the boat.<br>[44.5–49.4] O. To the new people next door: she'll be back one day. Leave a light on.<br>[49.5–52.2] If she doesn't fit, take the fence.<br>[52.3–55.7] H. And water the tree ONCE a week. It exaggerates.<br>[55.8–59.6] H. Don't put this in that drawer. / O. It's fine. |
+| 60–64 | Seite eins rutscht an den sauberen Rand im Logbuch und passt. Das Buch schlägt hinten auf: „3. Take her back ☐“. | dasselbe Licht | Der Haken wird gezogen. | **ein Bleistiftstrich,** sehr deutlich | – |
 
 *Für „You had heard“ sind die Antworten auf 24 Zeichen begrenzt; mit sehr langen Vornamen bleibt die Zeile bis zum Schnitt stehen.* *Die Seite steht danach vollständig und ohne Zeitdruck im Logbuch.* Danach: Szene 45, Geschenk, Knopf „Switch off the lamp“.
 
@@ -288,16 +288,16 @@ Helgoland blitzt wirklich einmal alle fünf Sekunden; das ist der Schnittrhythmu
 | s | Bild und Kamera | Licht, Farbe | Bewegung | Ton | Text |
 | --- | --- | --- | --- | --- | --- |
 | 0–8 | Unterm Dach, von innen: das kleine Fenster, davor eine Lampe. In der Scheibe spiegelt sie sich, draußen erkennt man nichts. Langsam näher, noch schwankt das Bild ein wenig. | Bernstein auf rohem Holz | Staub im Licht | das Haus: eine Uhr, sonst nichts | [1.5–5] The lamp has been on the whole time. |
-| 8–19 | **Geste.** Klick, aus. Die Spiegelung verschwindet, und der Garten ist da: Pforte, Straßenlaterne, nasses Pflaster. Mitten darin, viel zu groß, das Boot, und auf der Reling die Ente. Sie hebt den Kopf und schaut genau uns an. Drei Sekunden nichts. | Bernstein wird Dämmerblau | nur der Kopf | Stille | Hinweis: Tap the lamp |
+| 8–19 | **Geste.** Klick, aus. Die Spiegelung verschwindet, und der Garten ist da: Straßenlaterne, nasses Pflaster, kein Zaun mehr. Quer durch beide Gärten, viel zu groß, das Boot, und auf der Reling die Ente. Sie hebt den Kopf und schaut genau uns an. Drei Sekunden nichts. | Bernstein wird Dämmerblau | nur der Kopf | Stille | Hinweis: Tap the lamp |
 | 19–23 | Klick, von selbst wieder an. Einen Augenblick liegt der Schein auf Boot und Ente, dann nimmt die Spiegelung das Bild. | Bernstein | | Klick; `night` setzt ein | [19.5–22.5] Just to be sure. |
-| 23–34 | Rückwärts durch das Fenster hinaus, übers Dach, in den Abend, bis alles im Bild ist: links der Bus, in der Mitte das Haus, rechts im Garten, viel zu groß, das Boot. Die Pforte lehnt ausgehängt am Zaun. An der Hintertür der kleine Baum, der längst bis zur Dachrinne reicht, daneben zwei Gießkannen, eine größere, eine kleinere. **Zum ersten Mal steht die Kamera ganz still.** | viel Himmel, Petrol bis Mauve, warmes Licht in Bus, Haus und Boot | Rauch aus dem Schornstein | `night` trägt | [29–32.5] The drawer still doesn't close. |
+| 23–34 | Rückwärts durch das Fenster hinaus, übers Dach, in den Abend, bis alles im Bild ist: links der Bus, in der Mitte das Haus, rechts, halb im eigenen Garten und halb nebenan, das Boot; seine Laterne scheint auf die Wand des Nachbarhauses. Die Zaunlatten liegen ordentlich gestapelt. Wo der Zaun war, steht der kleine Baum, der längst bis zur Dachrinne reicht, daneben zwei Gießkannen, eine größere, eine kleinere. **Zum ersten Mal steht die Kamera ganz still.** | viel Himmel, Petrol bis Mauve, warmes Licht in Bus, Haus und Boot | Rauch aus dem Schornstein | `night` trägt | [29–32.5] The drawer still doesn't close. |
 | 34–40 | Das Bild bleibt stehen und wird zum Schlussbild der App. | | Die Ente hebt vom Boot ab, fliegt übers Dach und aus dem Bild. Alles andere bleibt. | Flügelschlag, letzter Akkord | – |
 
 **Danach, auf demselben Bild:** Schlusstext (Abschnitt 6), dann „Day 0“. **Bus, Haus und Boot sind einzeln antippbar** und öffnen Kapitel 2, 1 und 3. Darunter dieselben drei als beschriftete Knöpfe: „Look in on the bus“, „Go inside“, „Back on board“. Die letzte Tagebuchseite beginnt mit dem eigenen Foto des eigenen Fensters (Tag 42), unbearbeitet. Fehlt es: das gezeichnete Fenster.
 
 ### Die Filmtexte als eine kleine Geschichte
 
-The bus goes home by freighter. The boat is empty, almost. '… all the way out!' You take it as sailing advice. Just passing through. No hurry. – The lantern declines to lean. – Somebody switches on the sea. 'Found what.' 'You know what.' – The orange changes its mind. – Somebody has laid the table. You deny everything. – The sea was never good with dates. – Everybody else painted a ship. That is your roof. – There is nothing in any direction. The duck has picked one anyway. – Last night at sea. Nobody goes below. – The hallway sways a little. The house does not. All the way out. – Just to be sure. The drawer still doesn't close.
+The bus goes home by freighter. The boat is empty, almost. '… all the way out!' You take it as sailing advice. Just passing through. No hurry. – The lantern declines to lean. – Somebody switches on the sea. 'Found what.' 'You know what.' – The orange changes its mind. – Somebody has laid the table. You deny everything. – The sea was never good with dates. – Everybody else painted a ship. The one on the right is yours. – There is nothing in any direction. The duck has picked one anyway. – Last night at sea. Nobody goes below. – The hallway sways a little. The house does not. All the way out. – Just to be sure. The drawer still doesn't close.
 
 ---
 
@@ -321,7 +321,7 @@ The bus goes home by freighter. The boat is empty, almost. '… all the way out!
 
 ### Halt 3 · Open Ocean · „Not in the log“
 
-> There is no land, so for once there is nothing to point at. You try anyway. 'Home is that way,' says one of you. 'That is the cupboard,' says the other. Somewhere near here, on another night, the old log starts to whisper. 'Do you think they have found it by now?' 'Found what.' 'You know what.' 'Then don't write it in the log.' You read it out twice, very quietly, although there is nobody for a thousand miles.
+> There is no land, so for once there is nothing to point at. You try anyway. 'Home is that way,' says one of you. 'That is the kettle,' says the other. Somewhere near here, on another night, the old log starts to whisper. 'Do you think they have found it by now?' 'Found what.' 'You know what.' 'Then don't write it in the log.' You read it out twice, very quietly, although there is nobody for a thousand miles.
 
 ### Halt 4 · Seychelles · „Behind a plank“
 
@@ -333,7 +333,7 @@ The bus goes home by freighter. The boat is empty, almost. '… all the way out!
 
 ### Halt 5 · Cape Town · „No name on it“
 
-> The entry for Cape Town is short. 'Posted the parcel to the new people in the house,' says the neat hand. 'No name on it.' Below that: 'That's rude.' And below that: 'That's the point. Each of them will think it was the other.' Behind you the mountain has its tablecloth on, and nobody brings the food. 'I thought that was you,' one of you says. 'I thought it was you.' So that is why she read the address twice.
+> The entry for Cape Town is short. 'Posted the parcel to the new people next door,' says the neat hand. 'No name on it.' Below that: 'That's rude.' And below that: 'That's the point. Each of them will think it was the other.' Behind you the mountain has its tablecloth on, and nobody brings the food. 'I thought that was you,' one of you says. 'I thought it was you.' So that is why she read the address twice. It is one number away from her old one.
 
 ### Halt 6 · Saint Helena · „Found WHAT?“
 
@@ -345,19 +345,19 @@ The bus goes home by freighter. The boat is empty, almost. '… all the way out!
 
 ### Halt 7 · Azores · „Everybody else painted a ship“
 
-> The harbour wall in Horta is full of ships, one for every crew that ever stopped here. Next to yours, somebody has painted a house: petrol-blue roof, yellow window, a little crooked. You know that window. You have cleaned it. Underneath it says: 'No name yet. Hamburg. Day 44.' Behind the painted fence stands a small wooden boat. 'Take her back,' said the list on the last page, and you had both assumed a harbour. 'She'll never fit through the gate,' one of you says.
+> The harbour wall in Horta is full of ships, one for every crew that stopped here. Next to yours, somebody has painted two houses. The one on the right has a petrol-blue roof and a yellow window, a little crooked. You know that window. You have cleaned it. Underneath: 'No name yet. Hamburg. Day 44.' In the garden next door stands a small wooden boat. 'Take her back,' said the last page, and you had both assumed a harbour. 'She'll never fit through the gate,' one of you says.
 
 ### Halt 8 · Heligoland · „Where nobody can miss it“
 
-> Drizzle, red rock, and every five seconds the lighthouse checks on you. The last page of the logbook is nearly the first. 'O. has left the new people a note,' it says. 'Where nobody can miss it.' You look at each other. You have hung every picture in that house yourselves, and you have missed it. One of you suggests the attic. The other suggests asking for the money back. The lighthouse checks on you again and withholds comment.
+> Drizzle, red rock, and every five seconds the lighthouse checks on you. The last page of the logbook is nearly the first. 'O. has left the new people next door a note,' it says. 'Where nobody can miss it.' You look at each other. You have hung every picture in your house yourselves, and you have missed it. One of you suggests the attic. The other suggests asking for the money back. The lighthouse checks on you again and withholds comment.
 
 ### Halt 9 · Home · „All the way out“ (nach Film 9; allein verständlich)
 
-> So it wasn't sailing advice. You pull the kitchen drawer all the way out, the one nobody can close, and behind it, upright and very dusty, stands page one. They built the boat in your garden and were forty centimetres too optimistic about the gate. Leave a light on, it says, and water the little tree once a week. You have managed one of the two. Outside, bus and boat are blocking the whole street. You take the gate off its hinges, and the boat is home.
+> So it wasn't sailing advice. You pull the kitchen drawer, the one nobody can close, all the way out, and behind it, upright and dusty, stands page one. You found that cupboard on the pavement in your first week: Free, one drawer sticks. They built the boat next door and measured everything except the gate. Leave a light on, it says, and water the little tree once a week. You have managed one of the two. You take down the fence, and the boat is home, in both gardens.
 
 ### Schluss · „Two watering cans“ (`ending.json`, über dem Schlussbild)
 
-> Two watering cans stand by the back door, a bigger petrol-blue one and a smaller pink one. You look at page one again, and then at each other. 'Since when?' 'Since the first week.' 'Same.' All this time, each of you thought you were the only one. That explains the little tree, which has reached the gutter. The boat fills the rest of the garden. A duck lands on its railing, looks at the bus, the house and the two of you, and has somewhere else to be. You don't.
+> Two watering cans stand where the fence used to be, a bigger petrol-blue one and a smaller pink one. You look at page one again, and then at each other. 'Since when?' 'Since the first week.' 'Same.' All this time, each of you thought you were the only one reaching over. That explains the height of the little tree. The boat fills both gardens. A duck lands on its railing, looks at the bus, the house and the two of you, and has somewhere else to be. You don't.
 
 ---
 
@@ -418,11 +418,11 @@ F = Frage (24, davon 3 Kurswahlen) · E = echtes Leben (9) · N = Notiz, Foto (1
 | **9 Home** | | | |
 | 41 G | N Notiz, beide | Without mentioning it | Last night at sea. There is nothing left to read, so you write. Confess one small thing you have been doing for your partner without ever mentioning it. |
 | 42 G | N Foto, beide | From the outside | Leave one lamp on and go outside together. Photograph your own window. You see it every day, just never from here. |
-| 43 G | F getippt | Where nobody can miss it | The last crew left us a note in our own house, where nobody can miss it. Where is it? *(keine Auswahl, sonst verrät sie das Ende)* |
-| 44 G | E beide | A page for the next people | You could have been home yesterday. Neither of you has mentioned it. Write one page together for whoever lives here after you: one warning, one tip, one thing you never got round to fixing. Then put it where nobody can miss it. |
+| 43 G | F getippt | Where nobody can miss it | The people next door left us a note, where nobody can miss it. We have missed it. Where is it? *(keine Auswahl, sonst verrät sie das Ende)* |
+| 44 G | E beide | A page for next door | You could have been home yesterday. Neither of you has mentioned it. Write one page together for whoever moves in next door one day: one warning, one tip, one thing that sticks. Then put it where nobody can miss it. |
 | 45 G | E beide | The last round | Walk through your own home, room by room; in each one, tell something that happened there. Then switch everything off, except one small light. |
 
-**Was die Aufgaben im echten Leben auslösen, bevor die Geschichte es zeigt:** Tag 28 schicken sie selbst ein Paket ohne Namen (nach der Kapstadt-Szene). Tag 41 beichten sie eine heimliche Freundlichkeit (vor den zwei Gießkannen). Tag 44 liegt in ihrer echten Wohnung eine echte Seite für die nächsten Leute.
+**Was die Aufgaben im echten Leben auslösen, bevor die Geschichte es zeigt:** Tag 28 schicken sie selbst ein Paket ohne Namen (nach der Kapstadt-Szene). Tag 41 beichten sie eine heimliche Freundlichkeit (vor den zwei Gießkannen). Tag 44 liegt in ihrer echten Wohnung eine echte Seite für die nächsten Nachbarn.
 
 Entfallen aus dem Grundkonzept: „Make and mend“, „Round the corner“, „Draw by radio“. Gut als Ersatz, falls dem Nutzer eine Aufgabe nicht gefällt. Eine Ersatzaufgabe nennt nie die Küchenschublade.
 
@@ -444,7 +444,8 @@ Entfallen aus dem Grundkonzept: „Make and mend“, „Round the corner“, „
 **Zusammenhalt**
 - Keine Szene und keine Aufgabe nennt oder setzt voraus, welches Geschenk am Meilenstein liegt. Szene 5 spricht nur vom alten Paket aus Kapitel 1 und sagt nie, was darin war.
 - Mitteilungen, Home und Tagebuch verraten nie etwas aus einem Film oder einer Logbuchseite, die der andere noch nicht gesehen hat.
-- Vor Tag 45 kommt das Wort „drawer“ genau einmal vor, beiläufig an Tag 23. Sonst nirgends, auch nicht in Gutscheinen, Stücken oder Vorlesetexten. Tag 44 („never got round to fixing“) darf daran erinnern, ohne es zu nennen.
+- Vor Tag 45 kommt das Wort „drawer“ genau einmal vor, beiläufig an Tag 23. Sonst nirgends, auch nicht in Gutscheinen, Stücken oder Vorlesetexten. Tag 44 („one thing that sticks“) darf daran erinnern, ohne es zu nennen.
+- **Das Haus hatte nie Vorbesitzer** (Entscheidung des Nutzers). H. und O. sind „the people next door“. Kein Text nennt frühere Bewohner oder spricht davon, dass das Paar auszieht. Dass der Küchenschrank von der Straße kam, sagt erst Szene 9; die Logbuchseite von Halt 8 („The kitchen cupboard was gone …“) ist der einzige Hinweis davor.
 - „The little tree“ kommt vor Tag 45 genau einmal vor, auf der Logbuchseite von Halt 6. In den Bildern von Kapitel 1 und 2 wird dafür nichts ergänzt; der Baum steht nur im Schlussbild.
 - Im Angebot der Bauzüge ist kein Bleistift, keine Gießkanne, kein Logbuch, keine Schublade und keine Flaschenpost.
 - Reihenfolge der Antworten und ids der Kurswahlen sind nach dem Start eingefroren.
@@ -456,10 +457,10 @@ Entfallen aus dem Grundkonzept: „Make and mend“, „Round the corner“, „
 
 ## 9. Offen
 
-1. **Vorbesitzer (Entscheidung des Nutzers).** *Ausweichfassung „Nebenan“, falls nein:* H. und O. wohnten nebenan und haben den beiden vor dem Einzug ihren alten Küchenschrank überlassen; das Boot entstand im Nachbargarten. Ruf, Logbuch, Paket („to the new people next door“), Karte, Schublade und Gießkannen bleiben Wort für Wort. Zu ändern sind Film 6 (zwei Dächer: „The one on the right is yours.“), Seite 1, 3, 5 und 7, die Szenen 5, 7, 8 und 9 in je ein bis zwei Sätzen, Frage 27 und 43. Das Boot steht am Ende in beiden Gärten zugleich, weil der Zaun fehlt. Schwächer, weil das eigene Dach nicht mehr allein an der Mauer hängt.
+1. **Film 6 mit zwei Dächern:** Das eigene Dach hängt nicht mehr allein an der Mauer. Das fremde Haus bleibt deshalb blass und ohne Licht, das eigene hat das einzige gelbe Fenster.
 2. **Am iPhone zu beweisen, bevor mehr entsteht:** Film 1 als Ganzes, vor allem das durchleuchtete Segel (20–35 s) und die Ente (39–45 s).
 3. **Farbbänder** auf dem weißen Meer (Film 3) und im Dämmerhimmel (Film 10): Dithering einplanen, dunkle Schrift auf Weiß.
-4. **Film 6** steht und fällt damit, dass das gemalte Haus sofort als ihres erkannt wird. Mit einer Person testen, die nur Kapitel 1 kennt.
+4. **Film 6** steht und fällt damit, dass das rechte Haus sofort als ihres erkannt wird. Mit einer Person testen, die nur Kapitel 1 kennt.
 5. **Bewusste Freiheiten:** Ein Leuchtturmstrahl wirft auf diese Entfernung keine Schatten aufs Segel; die Flaschen aus Lissabon bleiben zusammen; in Film 1 liegen Drachenbrücke und offenes Meer näher beieinander als in Wirklichkeit; eine Stockente so weit draußen ist ein Scherz.
 6. **Belege** aus den Entwürfen (Suchauszüge, nicht erneut geprüft): Milchmeer 2019 mit dunkler Bugwelle, Mauer in Horta, 699 Stufen, Post unten in Jamestown, Helgoland ein Blitz je fünf Sekunden, Tischtuch löst sich auf halber Höhe auf. Vor dem Zeichnen je Halt Fotos ansehen.
 7. **Idee, nicht zugesagt:** Abends (nach der Uhr des Geräts) landet die Ente auch auf dem eigenen Boot auf Home, selten und für wenige Sekunden. Als kleine SVG-Bewegung zu prüfen, „Bewegung reduzieren“ beachten.
