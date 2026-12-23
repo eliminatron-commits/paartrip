@@ -21,7 +21,7 @@ Wiedereinstieg: diese Datei, `tests.json`, `git log`. Regeln und Architektur: `C
 - **Phase 11 – Inhalte Kapitel 2:** abgeschlossen am 2026-12-12, P11-01 bis P11-13 erfüllt (Gutscheintexte und Bus im Endstand am 2026-12-12 vom Nutzer freigegeben), Commit `3fc5882`, live seit 2026-12-13 (siehe Phase 12).
 - **Phase 12 – Abnahme Kapitel 2 | Opus 5.5 (mittel):** geprüft am 2026-12-12, P12-01 bis P12-08 erfüllt. **Live seit Commit `67b522f`** (mit Zustimmung des Nutzers am 2026-12-13 hochgeladen). Der erste Versuch am 2026-12-12 (`7751123`) brach an drei Browser-Tests ab und veröffentlichte nichts; korrigiert wurde nur der Testaufbau. Was nur der Nutzer sehen konnte, hat er am 2026-12-15 bestätigt: Beide iPhones haben aktualisiert (Rest von P12-08); Start, Wischen im Bus, Karte, Tagebuch und Start ohne Netz laufen flüssig (P12-05). Einzelheiten im Abschnitt „Phase 12“.
 - **Auftakt von Kapitel 2 | Opus 5.5 (hoch):** vom Nutzer am 2026-12-14 beauftragt („ja bauen“), gebaut am selben Tag, PA-01 bis PA-07 erfüllt. **Live seit Commit `8364653`** (2026-12-14, 23:09 Uhr, mit Zustimmung des Nutzers). Laut Nutzer am 2026-12-15 auf beiden iPhones angekommen: Die Szene erschien, der Bus fuhr flüssig los. Einzelheiten im Abschnitt „Auftakt von Kapitel 2“.
-- **Kapitel 3, Phase A – Bestand sichern | Opus 5.6:** vom Nutzer am 2026-12-22 beauftragt („ja, fang mit dem ersten bauschritt an“), gebaut am selben Tag, K3A-01 bis K3A-08 erfüllt. **Live seit Commit `0afd455`** (2026-12-23, 00:24 Uhr, mit Zustimmung des Nutzers). Offen: Bestätigung von beiden iPhones (K3A-09). Einzelheiten im nächsten Abschnitt.
+- **Kapitel 3, Phase A – Bestand sichern | Opus 5.6:** vom Nutzer am 2026-12-22 beauftragt („ja, fang mit dem ersten bauschritt an“), gebaut am selben Tag, K3A-01 bis K3A-09 erfüllt. **Live seit Commit `0afd455`** (2026-12-23, 00:24 Uhr, mit Zustimmung des Nutzers). Laut Nutzer am 2026-12-23 auf beiden iPhones angekommen, Haus und Camper wie vorher. Einzelheiten im nächsten Abschnitt.
 
 ## Kapitel 3, Phase A – Bestand sichern: gebaut am 2026-12-22
 
@@ -39,11 +39,11 @@ Wiedereinstieg: diese Datei, `tests.json`, `git log`. Regeln und Architektur: `C
 - Die geänderte App ist auf allen eingefrorenen Bildschirmen Zeichen für Zeichen gleich mit `8364653`, unter Windows auch im Bild.
 - Gegenprobe: Ein um 4 Einheiten verschobenes Stück, eine etwas andere Wandfarbe, 3 px Versatz, eine kleinere Überschrift und ein fehlendes Herz fielen auf; ohne Änderung schlug nichts an.
 - Nach dem Hochladen: Workflow 51191931491 grün (Tests und Build 27 Minuten), die Live-Adresse nennt `0afd455`, das Haus des Paars ist in allen Zahlen unverändert (lesende Abfrage vorher und nachher).
-- Nicht geprüft: echte iPhones.
+- Auf beiden iPhones vom Nutzer am 2026-12-23 bestätigt: „Ja, alles wie vorher“.
 
 **Beobachtet, nicht geändert:** Auf der Karte von Kapitel 2 stehen die Schilder von Chiang Mai, Hạ Long und Đà Nẵng je nach Moment in einer von zwei Lagen, beide lesbar. Das war schon in der veröffentlichten Version so.
 
-**Offen:** auf beiden iPhones „Update“ und ein Blick auf Haus und Bus. Die geschlossene Lücke wirkt nur, wenn diese Version vor Kapitel 3 auf beiden Geräten ist.
+**Abgeschlossen.** Die geschlossene Lücke wirkt, denn diese Version ist vor Kapitel 3 auf beiden Geräten. Als Nächstes: Phase B, ein Film auf dem iPhone (`drafts/kapitel-3-technik.md`, Abschnitt 8).
 
 ## Auftakt von Kapitel 2: gebaut am 2026-12-14
 

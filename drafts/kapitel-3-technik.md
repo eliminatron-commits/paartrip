@@ -132,7 +132,7 @@ Wunsch des Nutzers, hat Vorrang vor allem anderen in diesem Plan. Gilt, während
 
 | Stelle | Heute | Anpassung |
 | --- | --- | --- |
-| `App.svelte`, Zweig ohne bekanntes Kapitel | **Behoben in Phase A, live seit `0afd455`; beide iPhones müssen vor Kapitel 3 aktualisiert sein.** Vorher: Hat Kapitel 3 begonnen und die App ist noch nicht aktualisiert, zeigt jeder Reiter nur „further along“. Haus, Bus, Tagebuch und Gutscheine sind dann unerreichbar | Hinweis behalten, darunter die früheren Kapitel und Gifts öffnen. **Muss vor Kapitel 3 auf den iPhones sein**, sonst wirkt es nicht |
+| `App.svelte`, Zweig ohne bekanntes Kapitel | **Behoben in Phase A, seit `0afd455` auf beiden iPhones (vom Nutzer bestätigt am 2026-12-23).** Vorher: Hat Kapitel 3 begonnen und die App ist noch nicht aktualisiert, zeigt jeder Reiter nur „further along“. Haus, Bus, Tagebuch und Gutscheine sind dann unerreichbar | Hinweis behalten, darunter die früheren Kapitel und Gifts öffnen. **Muss vor Kapitel 3 auf den iPhones sein**, sonst wirkt es nicht |
 | `HomeScreen`, Liste `past` | jede Reise heißt „Our trip together“ | Text je Fahrzeug; Layout mit zwei und drei Einträgen prüfen |
 | `placeNoun` (`MoveCard`, `MilestoneScene`, `TodayScreen`, dort Vergleich mit `'bus'`) | jede Reise ist „bus“ | neues Feld `vehicle` im Kapitel, **Vorgabe `bus`**; Kapitel 2 wird nicht angefasst |
 | `House.svelte` | Vorlesetexte „Scroll the bus“, Farbe neben dem Fahrzeug | aus `vehicle` |
