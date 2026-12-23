@@ -4,6 +4,7 @@
 //   node aufnahme.mjs <name> strip <von> <bis> [--n 12]        dichte Bildfolge eines Abschnitts als ein Blatt
 //   node aufnahme.mjs <name> sheet [--n 16]                     Überblick über den ganzen Film als ein Blatt
 //   node aufnahme.mjs <name> video [--fps 30 --dpr 1.5]         mp4
+//   node aufnahme.mjs <name> spruenge [--w 440 --h 956]          sucht Stellen, an denen etwas von einem Bild aufs andere springt
 //   node aufnahme.mjs <name> perf                               GPU-Zeit je Einstellung in ms
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
@@ -70,6 +71,26 @@ try {
     const file = path.join(out, `${name}.mp4`);
     ff(['-framerate', String(fps), '-i', path.join(tmp, '%05d.jpg'), '-vf', 'scale=trunc(iw/2)*2:trunc(ih/2)*2', '-c:v', 'libx264', '-crf', '19', '-preset', 'medium', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', file]);
     fs.rmSync(tmp, { recursive: true }); console.log(file, total, 'Bilder');
+  } else if (mode === 'spruenge') {
+    // 240 Bilder je Filmsekunde; was dabei auffällt, wird eingegrenzt: Bewegung verschwindet dann, ein Sprung bleibt ein Sprung.
+    const probe = await open(), d = await probe.evaluate(() => window.film.duration); await probe.close();
+    const pages = +opt('pages', 6), rate = 240, total = Math.floor(d * rate);
+    const found = await Promise.all(Array.from({ length: pages }, async (_, k) => {
+      const page = await open(), a = Math.floor((total * k) / pages), b = Math.floor((total * (k + 1)) / pages);
+      const hits = await page.evaluate(async ([a, b, rate]) => {
+        const { picture, gl } = window.film; picture.resize(innerWidth, innerHeight, 0.4);
+        const w = gl.drawingBufferWidth, h = gl.drawingBufferHeight, cell = 16, cols = Math.ceil(w / cell), rows = Math.ceil(h / cell); let now = new Uint8Array(w * h * 4), old = new Uint8Array(w * h * 4); const hits = [];
+        const shot = (t, into) => { picture.renderAt(t); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, into); };
+        const worst = (p, q) => { const sum = new Uint32Array(cols * rows); for (let i = 0, n = 0; n < w * h; n++, i += 4) sum[((n / w / cell) | 0) * cols + (((n % w) / cell) | 0)] += Math.abs(p[i] - q[i]) + Math.abs(p[i + 1] - q[i + 1]) + Math.abs(p[i + 2] - q[i + 2]); let m = 0, at = 0, many = 0; sum.forEach((v, c) => { const x = v / (cell * cell * 3); if (x > 1) many++; if (x > m) { m = x; at = c; } }); return { m, many, x: ((at % cols) + 0.5) / cols, y: 1 - (((at / cols) | 0) + 0.5) / rows }; };
+        shot(a / rate, old);
+        for (let n = a + 1; n <= b; n++) { shot(n / rate, now); if (worst(old, now).m > 4) { // eingrenzen: Bleibt der Unterschied, wenn die Zeitspanne schrumpft? Unter 3 sind es nur harte Kanten.
+          let lo = (n - 1) / rate, hi = n / rate; const p = new Uint8Array(w * h * 4), q = new Uint8Array(w * h * 4), mid = new Uint8Array(w * h * 4); shot(lo, p); shot(hi, q);
+          for (let i = 0; i < 7; i++) { const c = (lo + hi) / 2; shot(c, mid); if (worst(p, mid).m > worst(mid, q).m) { hi = c; q.set(mid); } else { lo = c; p.set(mid); } }
+          const r = worst(p, q); if (r.m > 3) hits.push({ t: +hi.toFixed(4), staerke: +r.m.toFixed(1), felder: r.many, x: +r.x.toFixed(2), y: +r.y.toFixed(2) }); }
+          [old, now] = [now, old]; if (n % 50 === 0) await new Promise((r) => setTimeout(r)); }
+        return hits; }, [a, b, rate]);
+      await page.close(); return hits; }));
+    console.log(total, 'Bilder,', found.flat().length, 'Sprünge'); for (const hit of found.flat()) console.log(JSON.stringify(hit));
   } else if (mode === 'perf') {
     const page = await open();
     const r = await page.evaluate(async () => {

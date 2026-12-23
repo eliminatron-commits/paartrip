@@ -49,7 +49,7 @@ async function start() {
     };
     requestAnimationFrame(loop);
   }
-  return { gl: film.gl, renderAt };
+  return { gl: film.gl, renderAt, picture: film };
 }
 
 const ready = start();

@@ -17,18 +17,22 @@
   let canvas = $state<HTMLCanvasElement | null>(null);
   let shade = $state<HTMLElement | null>(null);
   let heading = $state<HTMLElement | null>(null);
-  const texts = $state<(HTMLElement | null)[]>([]);
+  /** Die Texte, die gerade im Dokument stehen, nach ihrem Index im Drehbuch. */
+  const texts = new Map<number, HTMLElement>();
+  /** Filmzeit des letzten Bilds. */
+  let shown = 0;
+
+  function look(index: number, element: HTMLElement): void {
+    const { opacity, rise } = captionLook(script.captions[index]!, shown);
+    element.style.opacity = opacity.toFixed(3);
+    element.style.transform = `translateY(${rise.toFixed(2)}px)`;
+  }
 
   /** Nach jedem Bild: Deckkraft und Versatz der Texte gehen am Zustand vorbei direkt an ihre Elemente. */
   function paint(time: number): void {
+    shown = time;
     if (shade) shade.style.opacity = darknessAt(time).toFixed(3);
-    for (const [index, element] of texts.entries()) {
-      const caption = script.captions[index];
-      if (!element || !caption) continue;
-      const { opacity, rise } = captionLook(caption, time);
-      element.style.opacity = opacity.toFixed(3);
-      element.style.transform = `translateY(${rise.toFixed(2)}px)`;
-    }
+    for (const [index, element] of texts) look(index, element);
   }
 
   const player = createPlayer({
@@ -44,6 +48,20 @@
   onDestroy(() => player.close());
 
   $effect(() => heading?.focus());
+
+  /**
+   * Svelte setzt einen neuen Text erst nach dem Bild ins Dokument. Seine Deckkraft muss er dabei schon mitbringen, sonst blitzt er
+   * ein Bild lang voll auf. In der ruhigen Fassung steht jeder Text ganz da.
+   */
+  const placed = (index: number) => (element: HTMLElement) => {
+    if (view.stage === 'pages') {
+      element.style.opacity = element.style.transform = '';
+      return;
+    }
+    texts.set(index, element);
+    look(index, element);
+    return () => texts.delete(index);
+  };
 
   const showsPicture = $derived(view.stage === 'film' || view.stage === 'paused' || (view.stage === 'pages' && view.pictures));
   /** Der Schluss: Titel und Untertitel stehen zusammen unter dem Horizont, alles andere oben im Himmel. */
@@ -68,7 +86,7 @@
   {#key view.canvasKey}
     <canvas bind:this={canvas} class:hidden={!showsPicture} aria-hidden="true"></canvas>
   {/key}
-  {#if view.stage === 'film' || view.stage === 'loading'}
+  {#if view.stage === 'film' || view.stage === 'loading' || view.stage === 'paused'}
     <div class="shade" bind:this={shade} aria-hidden="true"></div>
   {/if}
 
@@ -96,7 +114,7 @@
     {#if view.stage !== 'card' && view.stage !== 'loading'}
       {#each view.captions as index (index)}
         {@const caption = script.captions[index]!}
-        <p class={caption.kind} lang={caption.kind === 'sub' ? 'vi' : 'en'} bind:this={texts[index]} data-testid="film-text">
+        <p class={caption.kind} lang={caption.kind === 'sub' ? 'vi' : 'en'} {@attach placed(index)} data-testid="film-text">
           {#each caption.lines as line, i (i)}<span>{line}</span>{' '}{/each}
         </p>
       {/each}
@@ -226,10 +244,10 @@
     width: 100%;
     color: var(--cream-deep);
     text-align: center;
-    animation: moment 0.5s ease-out 0.6s backwards;
+    animation: appear 0.5s ease-out 0.6s backwards;
   }
 
-  @keyframes moment {
+  @keyframes appear {
     from {
       opacity: 0;
     }
@@ -275,9 +293,15 @@
   .quiet:not(.closing)::before {
     content: '';
     position: absolute;
-    inset: -240px -100vw -110px;
+    /* Genau so breit wie der Bildschirm: Eine größere Ebene zeichnet iOS in Kacheln nach, und das ist zu sehen. */
+    inset: -240px calc(50% - 50vw) -110px;
     z-index: -1;
     background: linear-gradient(to top, transparent, color-mix(in srgb, var(--night) 20%, transparent) 60px, color-mix(in srgb, var(--night) 34%, transparent) 120px);
+  }
+
+  /* Eigene Ebene von Anfang an, sonst zeichnet der Browser die Schrift beim Auf- und Abblenden immer wieder neu. */
+  .words:not(.quiet) p {
+    will-change: opacity, transform;
   }
 
   /* Im Lauf liegen aufeinanderfolgende Texte an derselben Stelle, in der ruhigen Fassung stehen sie untereinander. */
@@ -329,6 +353,7 @@
     width: 100%;
     min-height: 54px;
     overflow: hidden;
+    animation: appear 0.4s ease-out backwards;
   }
 
   .hold {

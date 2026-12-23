@@ -160,8 +160,10 @@ uniform vec4 uRim;   // Streiflicht rgb, Weite
 uniform vec4 uLamp[3];
 uniform vec4 uRun;   // Lauflicht: Stärke, Frequenz, Phase, Additiv
 void main(){
-  vec4 c=uFx.x>.05?textureLod(uT,vU,uFx.x):texture(uT,vU);
-  if(uFx.x>1.5){ vec2 e=exp2(uFx.x)*.5/vec2(textureSize(uT,0)); c=c*.4+.15*(textureLod(uT,vU+e,uFx.x)+textureLod(uT,vU-e,uFx.x)+textureLod(uT,vU+vec2(e.x,-e.y),uFx.x)+textureLod(uT,vU+vec2(-e.x,e.y),uFx.x)); }
+  // Unschärfe ohne Ruck: Sie beginnt bei der Stufe, die der Browser für diese Größe ohnehin nähme, und die Nachbarn kommen nach und nach dazu.
+  vec2 ts=vec2(textureSize(uT,0)), dx=dFdx(vU)*ts, dy=dFdy(vU)*ts; float own=max(0.,.5*log2(max(max(dot(dx,dx),dot(dy,dy)),1e-8)));
+  vec4 c=texture(uT,vU,max(0.,uFx.x-own));
+  float nb=smoothstep(1.,2.,uFx.x)*.6; if(nb>0.){ vec2 e=exp2(uFx.x)*.5/ts; c=c*(1.-nb)+nb*.25*(textureLod(uT,vU+e,uFx.x)+textureLod(uT,vU-e,uFx.x)+textureLod(uT,vU+vec2(e.x,-e.y),uFx.x)+textureLod(uT,vU+vec2(-e.x,e.y),uFx.x)); }
   vec3 L=uAmb.rgb;
   for(int i=0;i<3;i++){ if(uLamp[i].w>0.){ vec2 e=(vW-uLamp[i].xy)/uLamp[i].z; L+=vec3(1.,.66,.34)*uLamp[i].w/(1.+dot(e,e)*3.2)*smoothstep(1.9,.4,length(e)); } }
   vec3 r=c.rgb*L;

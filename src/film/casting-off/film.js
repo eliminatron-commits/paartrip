@@ -100,22 +100,23 @@ function harbour(t, cam, night, refl) {
   if (!refl) G.sprite(T.bridge, bx + .3, -.2, 183 + back, { a: .35, amb: [.2, .1, .05], blur: 4 });
   G.sprite(T.bridge, bx, 0, 180 + back, { blur, amb: (refl ? [1.12, .72, .40] : [1.03, .95, .84]).map((v) => v * dim), glow: refl ? .04 : .20 + .04 * sin(clk * 1.1), run: .085, runF: 21, runP: clk * 1.5, haze: hz(deep * .25) });
   if (refl) G.sprite(T.bridge, bx, 0, 179.9 + back, { blur: 2, amb: [.34, .15, .03], add: true });
-  const sx = -90 - clk * 2.2; if (t < 27) { G.sprite(T.ship, sx, .02 * sin(t), 232 + back, { blur, amb: amb(1), glow: .10, haze: hz(.05 + deep * .3) }); if (!refl && blur < 1) shipFoam(sx, 232 + back); }
+  const sx = -90 - clk * 2.2; { G.sprite(T.ship, sx, .02 * sin(t), 232 + back, { blur, amb: amb(1), glow: .10, haze: hz(.05 + deep * .3) }); if (!refl) shipFoam(sx, 232 + back, 1 - smooth(.3, 1.2, blur)); }
   // Dunst über dem Wasser
   if (!refl) for (let i = 0; i < 4; i++) G.glow(-90 + i * 75 + 9 * sin(clk * .11 + i * 2), 2, 178 + back - i * 6, 85, 5.5, [.95, .66, .58], .13 * dim, 1.6);
 
   // Steg
   const flick = (p) => 1 + .05 * sin(clk * 7.1 + p) + .04 * sin(clk * 11.3 + p * 2.7);
+  // Was außerhalb liegt, wird nicht gezeichnet. r muss alles umfassen, auch den Lichtschein: Sonst springt er am Bildrand an und aus.
   const vis = (x, z, r) => abs(cam.vp - 220 + 1000 * (x - cam.x) / (z - cam.z)) < 230 * span0 + r * 1000 / max(z - cam.z, .5);
   const lampW = { x: 6.1, y: 3.9 }, pl = lampsArr([[lampW.x, 3.2, 3.2, .85 * flick(1)], [10.4, 3, 3.6, .5], [cam.x + 1, 3.2, 5, .22]]);
   const fog = hz(.02 + deep * .18);
   if (cam.z < -.6) {
     for (let i = 9; i >= 0; i--) { const x = 4.45 + i * 4; if (vis(x + 2, 1, 2.6)) G.sprite(i ? T.pier : T.pier0, x, 0, .55, { amb: AMB.map((v) => v * .92 * dim), lamps: pl, water: true, caus: .28 * dim, haze: fog, rim: [.42, .24, .20, 4] }); }
-    if (vis(lampW.x, .6, 1)) { G.glow(lampW.x, 3.9, .7, 2.6, 2.4, [1, .68, .34], .42 * flick(1) * dim, 2.2); G.sprite(T.lamp, lampW.x, 1.06, .6, { amb: AMB, glow: .12, rim: [.5, .3, .22, 3] }); }
+    if (vis(lampW.x, .6, 2.7)) { G.glow(lampW.x, 3.9, .7, 2.6, 2.4, [1, .68, .34], .42 * flick(1) * dim, 2.2); G.sprite(T.lamp, lampW.x, 1.06, .6, { amb: AMB, glow: .12, rim: [.5, .3, .22, 3] }); }
     for (let i = 1; i < 9; i++) { const x = 6.1 + i * 4; if (vis(x, .6, .4)) G.sprite(T.pole, x, 1.06, .6, { amb: AMB, lamps: lampsArr([[x - .8, 3.3, 1.5, .9], [x + .8, 3.3, 1.5, .9]]) }); }
     for (let s = 0; s < 8; s++) { const [a] = span(s); if (!vis(a[0] + 2, .6, 2.6)) continue; mesh.strings[s] ??= G.mesh(null, false).set(ribbon(catenary(...span(s), .42), .021).a); G.drawMesh(mesh.strings[s], 0, 0, .6, { kind: [1, 60, 0, 0], a: .85, tint: [.34, .22, .24, 1], amb: [1, .9, .9] }); }
-    for (const l of LANTERNS) { const [x, y] = hang(l.s, l.u); if (!vis(x, .6, .7)) continue; const w = .07 * sin(clk * (1.05 + l.w * .4) + l.p) + .03 * sin(clk * 2.3 + l.p * 2), f = flick(l.p * 5); G.glow(x + sin(w) * .35, y - .35, .58, .95, .95, l.k === 1 ? [1, .72, .32] : l.k ? [1, .50, .42] : [1, .46, .24], .34 * f * dim, 2.3); if (!refl) G.sprite(T['lan' + l.k], x, y, .57, { rot: w, amb: [f, f, f], glow: .10 }); }
-    if (vis(17.6, -4, 1.2)) { const b = .03 * sin(clk * 1.3); G.sprite(T.basket, 17.6, b, -4, { rot: .03 * sin(clk * .9), amb: AMB, water: true, lamps: lampsArr([[17.2, .8, 1.2, .9], [18.4, 2.5, 3, .5]]), rim: [.5, .3, .22, 4] }); G.glow(17.25, .72 + b, -4.05, .9, .8, [1, .62, .3], .5 * flick(3), 2.2); G.sprite(T.lan1, 17.25, 1.02 + b, -4.02, { sx: .62, sy: .62, rot: .06 * sin(clk * 1.6), glow: .1 }); }
+    for (const l of LANTERNS) { const [x, y] = hang(l.s, l.u); if (!vis(x, .6, 1.1)) continue; const w = .07 * sin(clk * (1.05 + l.w * .4) + l.p) + .03 * sin(clk * 2.3 + l.p * 2), f = flick(l.p * 5); G.glow(x + sin(w) * .35, y - .35, .58, .95, .95, l.k === 1 ? [1, .72, .32] : l.k ? [1, .50, .42] : [1, .46, .24], .34 * f * dim, 2.3); if (!refl) G.sprite(T['lan' + l.k], x, y, .57, { rot: w, amb: [f, f, f], glow: .10 }); }
+    if (vis(17.6, -4, 1.4)) { const b = .03 * sin(clk * 1.3); G.sprite(T.basket, 17.6, b, -4, { rot: .03 * sin(clk * .9), amb: AMB, water: true, lamps: lampsArr([[17.2, .8, 1.2, .9], [18.4, 2.5, 3, .5]]), rim: [.5, .3, .22, 4] }); G.glow(17.25, .72 + b, -4.05, .9, .8, [1, .62, .3], .5 * flick(3), 2.2); G.sprite(T.lan1, 17.25, 1.02 + b, -4.02, { sx: .62, sy: .62, rot: .06 * sin(clk * 1.6), glow: .1 }); }
     if (vis(5.38, .5, .5)) { // die Frau, die ihnen das Boot verkauft hat, winkt gemütlich
       const wv = smooth(22.3, 23.2, t), br = 1 + .006 * sin(clk * 1.7), ll = lampsArr([[6.1, 3.2, 3, .85]]), wo = { amb: AMB.map((v, i) => lerp(v, [1.05, .95, .88][i], dawn)), lamps: ll, rim: [.6, .38, .26, 3] };
       G.sprite(T.arm, 5.38 + .15, 1.06 + 1.17 * br, .52, { ...wo, rot: lerp(-2.7, -.18 + .26 * sin(clk * 4.1), wv) }); G.sprite(T.woman, 5.38, 1.06, .5, { ...wo, sy: br, rot: .012 * sin(clk * 1.1) }); }
@@ -126,22 +127,23 @@ function harbour(t, cam, night, refl) {
 let span0 = 1, lastT = -1, tick = 0, tl = 0;
 const lampBuf = [0, 1, 2, 3, 4, 5].map(() => new Float32Array(12)); let lampI = 0;
 const lampsArr = (l) => { const b = lampBuf[lampI++ % 6]; b.fill(0); l.forEach((v, i) => b.set(v, i * 4)); return b; };
-function shipFoam(x, z) { G.glow(x + 1, .3, z - .1, 9, .8, [.9, .75, .7], .35, 2); }
+function shipFoam(x, z, a) { G.glow(x + 1, .3, z - .1, 9, .8, [.9, .75, .7], .35 * a, 2); }
 
 /* ---------- Boot von der Seite ---------- */
 function sideBoat(t, cam, night, refl, flick) {
   const go = smooth(24.3, 26.5, t), bx = boatX(t), by = .020 * sin(clk * 1.25) + .012 * sin(clk * 2.1 + 1) + go * .025 * sin(clk * 1.9), heel = .010 * sin(clk * 1.05) - .012 * go + go * .012 * sin(clk * 1.5), lean = 1 - .05 * smooth(24.2, 25.4, t);
   const z = 0, dim = 1 - .45 * night, dawn = dawnT(t), amb = [lerp(lerp(AMB[0], 1.03, dawn), .42, night), lerp(lerp(AMB[1], .92, dawn), .52, night), lerp(lerp(AMB[2], .86, dawn), .66, night)], at = (x, y) => [bx + x * cos(heel) - y * sin(heel), by + x * sin(heel) + y * cos(heel)];
-  if (!(abs(cam.vp - 220 + 1000 * (bx - .7 - cam.x) / (z - cam.z)) < 230 * span0 + 5200 / (z - cam.z))) return;
+  // Außerhalb des Bilds? Nach achtern zählt in Fahrt auch das lange Kielwasser.
+  const sx = (x) => cam.vp - 220 + 1000 * (x - cam.x) / (z - cam.z); if (sx(bx - 6.2) > 230 * span0 || sx(bx + (go > .01 ? 22 : 6.2)) < -230 * span0) return;
   const lx = at(4.12, 1.69), px = at(-.3, 1.31), jl = clamp(1 - (4 - bx) / 14 + .29), lamps = lampsArr([[lx[0], lx[1], 1.9, .58 * flick(2)], [px[0], px[1] - .1, .62, .75], [6.1, 3.2, 5, .55 * jl]]), rim = [.62 * dim, .36 * dim, .28 * dim, 5];
   const ra = refl ? 1 - smooth(28.5, 29.7, t) : 1, base = { rot: heel, amb, lamps, rim, a: ra };
   const r = raise(t), fl = fill(t), J = jibUp(t);
   // Takelage und Segel stehen hinter Kajüte und Rumpf
   G.sprite(T.mast, bx, by, z + .02, { ...base, lamps: undefined, amb: amb.map((v) => v * 1.12), rim: undefined, sy: lean });
-  if (J > .02) sailMesh('jib', jibShape(t, J, fl), bx, by, z, heel, lean, amb, lamps, night, ra);
+  if (J > .02) sailMesh('jib', jibShape(t, J, fl), bx, by, z, heel, lean, amb, lamps, night, ra * smooth(.02, .08, J));
   const [mx, my] = at(-.87, 2.28), sheet = .02 * sin(clk * 1.7) * go;
-  if (r > .03) sailMesh('main', mainShape(t, r, fl), bx, by, z, heel, lean, amb, lamps, night, ra);
-  if (!refl && dawn > .05 && r > .5) { const d = -.02 - cam.z, k = d / 1000, X = cam.x + (232 - cam.vp) * k, Y = cam.h + lerp(-46, 84, dawn) * k; const on = smooth(-.9, .3, X - (bx - .87)) * (1 - smooth(2.9, 3.9, X - bx)) * (1 - night) * smooth(.05, .5, dawn); if (on > .01) { G.glow(X, Y, z - .001, 128 * k, 150 * k, [1, .56, .28], .30 * on, 1.7); G.glow(X, Y, z - .002, 34 * k, 34 * k, [1, .78, .56], .42 * on, 2); } }
+  if (r > .03) sailMesh('main', mainShape(t, r, fl), bx, by, z, heel, lean, amb, lamps, night, ra * smooth(.03, .10, r));
+  if (!refl && dawn > .05 && r > .5) { const d = -.02 - cam.z, k = d / 1000, X = cam.x + (232 - cam.vp) * k, Y = cam.h + lerp(-46, 84, dawn) * k; const on = smooth(-.9, .3, X - (bx - .87)) * (1 - smooth(2.9, 3.9, X - bx)) * (1 - night) * smooth(.05, .5, dawn) * smooth(.5, .7, r); if (on > 0) { G.glow(X, Y, z - .001, 128 * k, 150 * k, [1, .56, .28], .30 * on, 1.7); G.glow(X, Y, z - .002, 34 * k, 34 * k, [1, .78, .56], .42 * on, 2); } }
   { const a = lerp(.045, .62, smooth(.45, 1, r)), y = lerp(2.60, 7.0, r) * lean, g = at(-.87, y); G.sprite(T.gaff, g[0], g[1], z, { ...base, rot: heel + a, rim: [.4, .24, .2, 2] }); }
   G.sprite(T.boom, mx, my, z - .01, { ...base, rot: heel + sheet, rim: [.4, .24, .2, 2] });
   if (r < .97) G.sprite(T.bundle, mx + .05, my + .06, z - .02, { ...base, rot: heel, sy: lerp(1, .22, smooth(0, 1, r)), a: 1 - smooth(.85, .97, r), rim: [.5, .32, .26, 4] });
@@ -167,7 +169,7 @@ const DROP = 17.75, HIT = DROP + .62;
 function mooring(t, at, z, amb, lamps) {
   if (t > 21.8) return; const a = at(3.88, 1.28), b = [4.78, 1.42]; let P;
   if (t < DROP) P = catenary(a, b, .20 + .015 * sin(clk * 1.3));
-  else { const u = t - DROP, up = smooth(0, .2, u), f = max(0, u - .16), end = [lerp(4.78, 4.36, clamp(f / .46)), max(-.02, 1.42 + .16 * up - 6.6 * f * f)], pull = smooth(19.2, 21.6, t); const e = [lerp(end[0], a[0] + .08, pull), lerp(end[1], a[1] - .12, pull)]; P = catenary(a, e, lerp(.20 + .18 * sin(clamp(u / .6) * PI), .02, smooth(.5, 1.2, u)) * (1 - pull)); if (e[1] <= 0) P = P.map(([x, y]) => [x + .06 * sin(y * 5 + clk * 1.6) * (1 - y / a[1]), y]); }
+  else { const u = t - DROP, up = smooth(0, .2, u), f = max(0, u - .16), end = [lerp(4.78, 4.36, clamp(f / .46)), max(-.02, 1.42 + .16 * up - 6.6 * f * f)], pull = smooth(19.2, 21.6, t); const e = [lerp(end[0], a[0] + .08, pull), lerp(end[1], a[1] - .12, pull)]; P = catenary(a, e, lerp(.20 + .18 * sin(clamp(u / .6) * PI), .02, smooth(.5, 1.2, u)) * (1 - pull)); const wet = smooth(HIT, HIT + .4, t) * (1 - smooth(0, .12, pull)); /* im Wasser wiegt sich das Ende */ P = P.map(([x, y]) => [x + .06 * wet * sin(y * 5 + clk * 1.6) * (1 - y / a[1]), y]); }
   mesh.rope.set(ribbon(P, .017).a); G.drawMesh(mesh.rope, 0, 0, z - .08, { kind: [1, 105, 0, 0], tint: [.98, .82, .60, 1], amb, lamps });
   if (t < DROP + .12) { const y = 1.40; mesh.rope.set(ribbon([[4.68, y - .01], [4.72, y - .035], [4.80, y - .045], [4.88, y - .035], [4.92, y - .01]], .017).a); for (const d of [0, .032]) G.drawMesh(mesh.rope, 0, d, z - .05, { kind: [1, 105, 0, 0], tint: [.98, .82, .60, 1], amb, lamps }); }
 }
@@ -217,13 +219,14 @@ const DU = { x: track([32.6, -11], [34.1, -4.2], [35.0, -1.35], [35.55, -.02], [
 const LOOK = [[36.75, 1], [37.35, 0], [37.95, -1], [38.75, 1]]; // ruckartig, wie Enten schauen
 function duck(t, kz, bob, rot, L) {
   if (t < 32.6 || t > 45.2) return; const on = t >= LAND && t < LEAVE, away = t >= LEAVE, bx = (x, y) => [x * cos(rot) - y * sin(rot), bob + x * sin(rot) + y * cos(rot)];
-  const crouch = smooth(39.2, 39.55, t) * (1 - smooth(39.55, LEAVE, t)), foot = bx(...PERCH), dip = .035 * exp(-(t - LAND) * 7) * (on ? 1 : 0), hop = away ? [DU.ax(t), DU.ay(t)] : on ? bx(PERCH[0], PERCH[1] + .16 * DK - .045 * crouch - dip) : [DU.x(t), DU.y(t)];
+  const crouch = smooth(39.2, 39.55, t) * (1 - smooth(39.55, LEAVE, t)), foot = bx(...PERCH), dip = on ? .045 * smooth(LAND, LAND + .08, t) * exp(-(t - LAND) * 7) : 0, hop = away ? [DU.ax(t), DU.ay(t)] : on ? bx(PERCH[0], PERCH[1] + .16 * DK - .045 * crouch - dip) : [DU.x(t), DU.y(t)];
   if (!on) { const w = away ? 1 - smooth(LEAVE, LEAVE + .3, t) : smooth(LAND - .3, LAND, t), p = bx(PERCH[0], PERCH[1] + .16 * DK); hop[0] = lerp(hop[0], p[0], w); hop[1] = lerp(hop[1], p[1], w); }
   let look = 1; for (const [a, v] of LOOK) if (t >= a) { const i = LOOK.findIndex((q) => q[0] === a), from = i ? LOOK[i - 1][1] : 1; look = lerp(from, v, smooth(a, a + .13, t)); }
-  const open = on ? 1 - smooth(LAND + .30, LAND + .72, t) + smooth(39.42, 39.66, t) : 1, beat = sin((t - LAND) * 2 * PI * (away ? 4.6 : 5.2)), brake = pulse(t, 35.2, LAND + .35, .25);
-  const wing = on ? (t < 38 ? lerp(.92, .5, smooth(LAND + .2, LAND + .7, t)) + .22 * beat * (1 - smooth(LAND + .1, LAND + .45, t)) : .95) : clamp(.18 + .22 * brake + .92 * beat, -1, 1.05), fly = away ? smooth(LEAVE, LEAVE + .28, t) : 1 - smooth(35.22, 35.56, t);
-  const wag = on ? .16 * sin((t - 36.95) * 34) * pulse(t, 36.95, 37.5, .12) : 0, nod = on ? 1.6 * pulse(t, 38.2, 38.5, .12) - 1.4 * pulse(t, 38.95, 39.4, .15) + 5 * crouch : 0, far = away ? smooth(41, 43.5, t) : 0;
-  D.draw(G, T.duck, { x: hop[0], y: hop[1], z: kz + (away ? DU.az(t) : on ? -.3 : DU.z(t)), foot: on ? foot[1] : hop[1] - .16 * DK, th: DU.th(t) + (on ? rot : 0), k: DK, wing, open, fly, look, nod, tip: on ? .06 * sin(t * 2.3) : 0, wag, stand: on ? 1 : away ? 1 - smooth(LEAVE + .05, LEAVE + .35, t) : smooth(LAND - .12, LAND, t), reach: away ? 0 : smooth(35.1, 35.4, t) * (1 - smooth(LAND - .05, LAND + .15, t)), a: smooth(32.6, 33, t) * (1 - smooth(44.2, 45.2, t)) },
+  const open = on ? 1 - smooth(LAND + .30, LAND + .72, t) + smooth(39.42, 39.66, t) : 1, beat = away ? cos((t - LEAVE) * 2 * PI * 4.6) : sin((t - LAND) * 2 * PI * 5.2), brake = pulse(t, 35.2, LAND + .35, .25);
+  // Aus dem Schlag in die Ruhe und beim Abheben aus der Ruhe in den ersten Abschlag, ohne dass der Flügel springt
+  const flying = clamp(.18 + .22 * brake + .92 * beat, -1, 1.05), still = t < 38 ? lerp(.92, .5, smooth(LAND + .2, LAND + .7, t)) : .95, wing = away ? lerp(.95, flying, smooth(LEAVE, LEAVE + .06, t)) : lerp(flying, still, smooth(LAND, LAND + .22, t)), fly = away ? smooth(LEAVE, LEAVE + .28, t) : 1 - smooth(35.22, 35.56, t);
+  const perched = smooth(LAND, LAND + .3, t) * (1 - smooth(LEAVE - .2, LEAVE, t)), wag = on ? .16 * sin((t - 36.95) * 34) * pulse(t, 36.95, 37.5, .12) : 0, nod = on ? 1.6 * pulse(t, 38.2, 38.5, .12) - 1.4 * pulse(t, 38.95, 39.4, .15) + 5 * crouch : 0, far = away ? smooth(41, 43.5, t) : 0;
+  D.draw(G, T.duck, { x: hop[0], y: hop[1], z: kz + (away ? DU.az(t) : on ? -.3 : DU.z(t)), foot: on ? foot[1] : hop[1] - .16 * DK, th: DU.th(t) + rot * perched, k: DK, wing, open, fly, look, nod, tip: .06 * sin(t * 2.3) * perched, wag, stand: on ? 1 : away ? 1 - smooth(LEAVE + .05, LEAVE + .35, t) : smooth(LAND - .12, LAND, t), reach: away ? 0 : smooth(35.1, 35.4, t) * (1 - smooth(LAND - .05, LAND + .15, t)), a: smooth(32.6, 33, t) * (1 - smooth(44.2, 45.2, t)) },
     { amb: [.50, .60, .78].map((v) => v * lerp(1, .8, far)), lamps: lampsArr(L), rim: [.26, .42, .54, 2.5] });
 }
 
@@ -249,7 +252,7 @@ function drawWorld(t, second, fb) {
   if (c.hy > top) G.sky(milky, sky); else { gl.disable(gl.BLEND); }
   if (second && c.hy > top) { G.points(mesh.stars, [0, 0, 0, 0]); }
   if (c.hy < bottom - 1) {
-    const go = smooth(24.4, 27, t), a = t + waited - HIT, rg = !second && a > 0 && a < 5 ? [4.36, -.12, a, 1 - smooth(3.4, 5, a), 4.36, -.12, max(a - .38, 0), a > .38 ? .7 * (1 - smooth(3.4, 5, a)) : 0] : [0, 0, 0, 0, 0, 0, 0, 0];
+    const go = smooth(24.4, 27, t), a = t + waited - HIT, rg = !second && a > 0 && a < 5 ? [4.36, -.12, a, 1 - smooth(3.4, 5, a), 4.36, -.12, max(a - .38, 0), .7 * smooth(.38, .62, a) * (1 - smooth(3.4, 5, a))] : [0, 0, 0, 0, 0, 0, 0, 0];
     const bio = second ? 1 : smooth(29.1, 30.5, t), chop = second ? lerp(.62, .25, smooth(33, 38, t)) : lerp(.50, .62, smooth(24, 27, t)) + .22 * pulse(t, 12, 20.5, 1.5);
     G.sea(half.tex, { sea: [chop, bio, 0, 1], boat: second ? [0, c.bz, 0, -1] : [boatX(t), 0, 1, 0], wake: [second ? lerp(.5, 1, smooth(39.8, 44, t)) : go, second ? c.bz : -boatX(t), second ? .30 : lerp(.95, .35, bio), 0], ring: rg, glow: second ? [.7, c.bz - 1.5, 3.4, .55] : [lerp(5.4, boatX(t) + 4.2, go), -1.3, 3.2, .42 * (1 - night)] });
   }

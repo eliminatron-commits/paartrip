@@ -207,6 +207,65 @@ test('im Querformat und auf kleinen iPhones bleibt alles sichtbar', async ({ bro
   }
 });
 
+/**
+ * Schreibt bei jedem Bild mit, was gleich zu sehen ist: Der Rückruf läuft nach dem des Abspielers und nach allem, was dieser am
+ * Dokument geändert hat. Endet bei der Filmzeit `to`.
+ */
+function watchTexts(page: Page, from: number, to: number) {
+  return page.evaluate(
+    ([from, to]) =>
+      new Promise<{ time: number; shade: number; texts: { words: string; opacity: number; top: number }[] }[]>((resolve) => {
+        const { film } = window as unknown as FilmWindow;
+        const frames: { time: number; shade: number; texts: { words: string; opacity: number; top: number }[] }[] = [];
+        film.runFrom(from!);
+        const look = () => {
+          const time = film.time();
+          frames.push({
+            time,
+            shade: Number(getComputedStyle(document.querySelector('.shade')!).opacity),
+            texts: [...document.querySelectorAll('[data-testid="film-text"]')].map((element) => ({
+              words: element.textContent!.trim(),
+              opacity: Number(getComputedStyle(element).opacity),
+              top: element.getBoundingClientRect().top,
+            })),
+          });
+          if (time >= to!) resolve(frames);
+          else requestAnimationFrame(look);
+        };
+        requestAnimationFrame(look);
+      }),
+    [from, to],
+  );
+}
+
+// Zusammen der ganze Film, soweit Texte im Bild stehen.
+for (const [from, to] of [[0.1, 11], [12, 19.4], [22.7, 33], [34.5, 44.5], [50.5, 55], [59.8, 63.5]] as const) {
+  test(`Texte kommen und gehen weich, kein Bild lang blitzt einer auf (${from} bis ${to} s)`, async ({ browser }) => {
+    const { page } = await start(browser);
+    const frames = await watchTexts(page, from, to);
+    const jumps: string[] = [];
+    let last = frames[0]!;
+    for (const frame of frames.slice(1)) {
+      const seconds = frame.time - last.time;
+      // Steiler blendet keine Kurve: 0,7 s Dauer, in der Mitte knapp doppelt so schnell wie im Schnitt.
+      const most = seconds * 2.8 + 0.02;
+      const before = new Map(last.texts.map((text) => [text.words, text]));
+      const now = new Map(frame.texts.map((text) => [text.words, text]));
+      for (const words of new Set([...before.keys(), ...now.keys()])) {
+        const [old, next] = [before.get(words)?.opacity ?? 0, now.get(words)?.opacity ?? 0];
+        if (Math.abs(next - old) > most) jumps.push(`${frame.time.toFixed(2)} s „${words}“: Deckkraft ${old} → ${next}`);
+        const move = Math.abs((now.get(words)?.top ?? 0) - (before.get(words)?.top ?? 0));
+        if (before.has(words) && now.has(words) && move > seconds * 30 + 0.1) jumps.push(`${frame.time.toFixed(2)} s „${words}“: springt um ${move.toFixed(1)} px`);
+      }
+      if (Math.abs(frame.shade - last.shade) > most) jumps.push(`${frame.time.toFixed(2)} s Abblende ${last.shade} → ${frame.shade}`);
+      last = frame;
+    }
+    expect(frames.length).toBeGreaterThan(20);
+    expect(frames.some(({ texts }) => texts.some(({ opacity }) => opacity > 0.99))).toBe(true);
+    expect(jumps).toEqual([]);
+  });
+}
+
 test('an der Geste wartet der Film; halten lässt das Segel steigen, am Ende führt „Done“ zurück', async ({ browser }) => {
   const { page } = await start(browser, { safeArea: SAFE_AREA });
   expect(await savedTries(page)).toEqual(['casting-off']);
@@ -289,10 +348,15 @@ test('nimmt iOS die Grafik weg, geht es an derselben Stelle weiter – beim drit
     expect(time).toBeGreaterThanOrEqual(24);
     expect(time).toBeLessThan(40);
   }
-  await runFrom(page, 24);
+  // Mitten im Aufblenden eines Texts: In der ruhigen Fassung steht er trotzdem ganz da.
+  await seek(page, 22.75);
+  await expect(text(page)).toContainText('Two holes');
+  expect(Number(await text(page).evaluate((element) => getComputedStyle(element).opacity))).toBeLessThan(0.9);
   await page.evaluate(() => (window as unknown as FilmWindow).film.loseContext(false));
   await stage(page, 'pages');
   await expect(text(page)).toContainText('Two holes');
+  await expect(text(page)).toHaveCSS('opacity', '1');
+  await expect(text(page)).toHaveCSS('transform', 'none');
   await button(page, 'Skip').click();
   await backInApp(page);
 });

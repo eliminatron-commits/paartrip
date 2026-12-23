@@ -22,7 +22,7 @@ Wiedereinstieg: diese Datei, `tests.json`, `git log`. Regeln und Architektur: `C
 - **Phase 12 – Abnahme Kapitel 2 | Opus 5.5 (mittel):** geprüft am 2026-12-12, P12-01 bis P12-08 erfüllt. **Live seit Commit `67b522f`** (mit Zustimmung des Nutzers am 2026-12-13 hochgeladen). Der erste Versuch am 2026-12-12 (`7751123`) brach an drei Browser-Tests ab und veröffentlichte nichts; korrigiert wurde nur der Testaufbau. Was nur der Nutzer sehen konnte, hat er am 2026-12-15 bestätigt: Beide iPhones haben aktualisiert (Rest von P12-08); Start, Wischen im Bus, Karte, Tagebuch und Start ohne Netz laufen flüssig (P12-05). Einzelheiten im Abschnitt „Phase 12“.
 - **Auftakt von Kapitel 2 | Opus 5.5 (hoch):** vom Nutzer am 2026-12-14 beauftragt („ja bauen“), gebaut am selben Tag, PA-01 bis PA-07 erfüllt. **Live seit Commit `8364653`** (2026-12-14, 23:09 Uhr, mit Zustimmung des Nutzers). Laut Nutzer am 2026-12-15 auf beiden iPhones angekommen: Die Szene erschien, der Bus fuhr flüssig los. Einzelheiten im Abschnitt „Auftakt von Kapitel 2“.
 - **Kapitel 3, Phase A – Bestand sichern | Opus 5.6:** vom Nutzer am 2026-12-22 beauftragt („ja, fang mit dem ersten bauschritt an“), gebaut am selben Tag, K3A-01 bis K3A-09 erfüllt. **Live seit Commit `0afd455`** (2026-12-23, 00:24 Uhr, mit Zustimmung des Nutzers). Laut Nutzer am 2026-12-23 auf beiden iPhones angekommen, Haus und Camper wie vorher. Einzelheiten im nächsten Abschnitt.
-- **Kapitel 3, Phase B – Film auf dem iPhone | Opus 5.6:** vom Nutzer am 2026-12-23 beauftragt („Ja, anfangen“), gebaut am selben Tag, K3B-01 bis K3B-07 erfüllt. **Live seit Commit `805f310`** (2026-12-23, 16:44 Uhr, mit Zustimmung des Nutzers). Offen: K3B-08 und K3B-09, das Urteil des Nutzers auf den iPhones. Einzelheiten im nächsten Abschnitt.
+- **Kapitel 3, Phase B – Film auf dem iPhone | Opus 5.6:** vom Nutzer am 2026-12-23 beauftragt („Ja, anfangen“), gebaut am selben Tag, K3B-01 bis K3B-07 erfüllt. **Live seit Commit `805f310`** (2026-12-23, 16:44 Uhr, mit Zustimmung des Nutzers). Laut Nutzer läuft er flüssig, aber der Text flackerte; Ursache behoben (Abschnitt unten), **die Korrektur ist noch nicht hochgeladen**. Offen: K3B-08 und K3B-09. Einzelheiten im nächsten Abschnitt.
 
 ## Kapitel 3, Phase B – Film auf dem iPhone: gebaut am 2026-12-23
 
@@ -42,6 +42,12 @@ Wiedereinstieg: diese Datei, `tests.json`, `git log`. Regeln und Architektur: `C
 - Ton nur gerechnet, nicht gehört: Wellen und Wind liegen im Mittel etwa so laut wie das abgesenkte Lied, nichts übersteuert.
 
 **Was der Nutzer auf den iPhones prüft:** Ruckeln, Wärme, Ton (Stummschalter aus – die App achtet ihn), Rückkehr nach einem App-Wechsel, ob das Bild bis an alle Ränder reicht. Dazu die Messwerte.
+
+**Rückmeldung des Nutzers vom iPhone (2026-12-23):** „flüssig aber ein paar fehler. der text flackert manchmal.“ Daraufhin behoben, noch nicht hochgeladen:
+- **Text:** Jeder der zwölf Texte stand ein Bild lang voll da, bevor er aufblendete; er kam ohne Deckkraft ins Dokument. Mit einem Test nachgestellt, der bei jedem Bild mitschreibt, was zu sehen ist: vorher zwölf von zwölf, nachher keiner. Die Abdunklung hinter dem Text ist nur noch so breit wie der Bildschirm (vorher dreimal so breit; iOS zeichnet so große Flächen womöglich in Kacheln nach – vermutet, nicht belegt).
+- **Bild:** Den ganzen Film nach Sprüngen abgesucht (15.552 Bilder je Bildschirmgröße). Behoben: der Schein der Laterne am rechten Rand (18,4 s), die Bugwelle (34,2 s), die Unschärfe des Hintergrunds (11,5 und 22,0 s), das Tauende, der Anfang des Segels, der Sonnenschein dahinter, der zweite Wasserring, Flügel und Aufsetzen der Ente, im Querformat der Frachter (30,8 s). Übrig sind nur gewollte Wechsel: die Leine beim Loslassen, Flügelschlag und Kopfdrehen der Ente.
+- **Dabei gefunden:** Fiel die Grafik mitten im Aufblenden aus, blieb der Text in der ruhigen Fassung halb durchsichtig.
+- **Geprüft:** Typprüfung, 701 Vitest- und 127 Browser-Tests grün, unter Windows und im Linux-Nachbau. Auf Nachfrage, ob ihm noch etwas aufgefallen sei: „passt“.
 
 **Danach:** `src/screens/settings/FilmTest.svelte` samt Aufruf entfernen. Läuft der Film flüssig, folgt Phase C (Drehbuch nach `content/`, Schema, wann ein Film kommt, Tagebuch); ruckelt er, erst vereinfachen und noch einmal messen.
 
