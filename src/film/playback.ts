@@ -44,7 +44,6 @@ export function createPlayback(duration: number, gate: Gate | null, start = 0): 
   let time = start;
   let wait = 0;
   let rate = 1;
-  let idle = 0;
   let passed = false;
   const inGate = () => gate !== null && time >= gate.from && time < gate.to;
   return {
@@ -66,9 +65,7 @@ export function createPlayback(duration: number, gate: Gate | null, start = 0): 
     step(gapMs, holding) {
       const dt = Math.min(gapMs, MAX_GAP_MS) / 1000;
       const waiting = inGate() && !passed && !holding;
-      idle = waiting ? idle + dt : 0;
-      if (gate && idle >= gate.patience) passed = true;
-      const goal = waiting && !passed ? 0 : 1;
+      const goal = waiting ? 0 : 1;
       rate += (goal - rate) * (1 - Math.exp(-dt / EASE));
       if (Math.abs(goal - rate) < 0.004) rate = goal;
       let next = Math.min(duration, time + dt * rate);

@@ -220,6 +220,8 @@ function watchTexts(page: Page, from: number, to: number) {
         film.runFrom(from!);
         const look = () => {
           const time = film.time();
+          // An der Geste ginge es sonst nicht weiter.
+          document.querySelector<HTMLElement>('[data-testid="film-hold"]')?.click();
           frames.push({
             time,
             shade: Number(getComputedStyle(document.querySelector('.shade')!).opacity),
@@ -239,7 +241,7 @@ function watchTexts(page: Page, from: number, to: number) {
 }
 
 // Zusammen der ganze Film, soweit Texte im Bild stehen.
-for (const [from, to] of [[0.1, 11], [12, 19.4], [22.7, 33], [34.5, 44.5], [50.5, 55], [59.8, 63.5]] as const) {
+for (const [from, to] of [[0.1, 11], [12, 19.4], [22.3, 33], [34.5, 44.5], [50.5, 55], [59.8, 63.5]] as const) {
   test(`Texte kommen und gehen weich, kein Bild lang blitzt einer auf (${from} bis ${to} s)`, async ({ browser }) => {
     const { page } = await start(browser);
     const frames = await watchTexts(page, from, to);
@@ -277,7 +279,7 @@ test('an der Geste wartet der Film; halten lässt das Segel steigen, am Ende fü
   await expect(page.getByTestId('film-hold')).toHaveCSS('opacity', '1');
   await page.screenshot({ path: 'screenshots/film-geste.png' });
   expect(await inSafeAreas(page, SAFE_AREA)).toEqual([]);
-  // Halten bringt die Handlung voran, ohne auf die Geduld (4 s) zu warten: Der Knopf ist weg, sobald das Segel fast oben ist.
+  // Nur Halten bringt die Handlung voran.
   const box = (await hold.boundingBox())!;
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   await page.mouse.down();
@@ -292,16 +294,19 @@ test('an der Geste wartet der Film; halten lässt das Segel steigen, am Ende fü
   expect(await savedTries(page)).toEqual([]);
 });
 
-test('die Geste geht auch mit einem einfachen Klick (Vorlesehilfe) und von selbst', async ({ browser }) => {
+test('ohne Halten geht es an der Geste nicht weiter; ein einfacher Klick (Vorlesehilfe) genügt', async ({ browser }) => {
   const { page } = await start(browser);
-  await runFrom(page, 19.45);
+  await runFrom(page, 19.2);
   const hold = page.getByTestId('film-hold');
   await expect(hold).toBeVisible();
+  const time = () => page.evaluate(() => (window as unknown as FilmWindow).film.time());
+  const at = await time();
+  await page.waitForTimeout(8000);
+  expect(await time()).toBe(at);
+  await expect(hold).toBeVisible();
+  await expect(button(page, 'Skip')).toBeVisible();
   await hold.evaluate((element: HTMLElement) => element.click());
   await expect(hold).toHaveCount(0);
-  await runFrom(page, 19.45);
-  await expect(hold).toBeVisible();
-  await expect(hold).toHaveCount(0, { timeout: timeLimit(20_000) });
   await expect(text(page)).toContainText('Two holes', { timeout: timeLimit(20_000) });
 });
 
@@ -351,7 +356,7 @@ test('nimmt iOS die Grafik weg, geht es an derselben Stelle weiter – beim drit
     expect(time).toBeLessThan(40);
   }
   // Mitten im Aufblenden eines Texts: In der ruhigen Fassung steht er trotzdem ganz da.
-  await seek(page, 22.75);
+  await seek(page, 23.35);
   await expect(text(page)).toContainText('Two holes');
   expect(Number(await text(page).evaluate((element) => getComputedStyle(element).opacity))).toBeLessThan(0.9);
   await page.evaluate(() => (window as unknown as FilmWindow).film.loseContext(false));

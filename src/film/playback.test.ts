@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Gate } from './film.ts';
 import { createFrameClock, createPlayback, MAX_GAP_MS } from './playback.ts';
 
-const GATE: Gate = { from: 5, to: 8, label: 'Hold', patience: 4 };
+const GATE: Gate = { from: 5, to: 8, label: 'Hold' };
 
 /** Lässt den Film laufen, bis `until` gilt; liefert die vergangene Zeit in Sekunden. */
 function run(playback: ReturnType<typeof createPlayback>, hz: number, holding: boolean | ((time: number) => boolean), until: () => boolean): number {
@@ -84,11 +84,20 @@ describe('Ablauf eines Films', () => {
     expect(playback.wait).toBeCloseTo(0, 6);
   });
 
-  it('ohne Berührung geht es nach der Geduld von selbst weiter – auch nach kurzem Antippen', () => {
-    const untouched = createPlayback(20, GATE);
-    expect(run(untouched, 60, false, () => untouched.ended)).toBeCloseTo(20 + GATE.patience, 0);
-    const tapped = createPlayback(20, GATE);
-    expect(run(tapped, 60, (time) => time === GATE.from, () => tapped.ended)).toBeLessThan(20 + 2 * GATE.patience);
+  it('ohne Berührung wartet er beliebig lange, auch nach kurzem Antippen – und läuft weiter, sobald gehalten wird', () => {
+    const playback = createPlayback(20, GATE);
+    run(playback, 60, false, () => playback.time >= GATE.from);
+    const idle = (minutes: number) => {
+      for (let i = 0; i < minutes * 60 * 60; i += 1) playback.step(1000 / 60, false);
+    };
+    idle(10);
+    expect(playback.time).toBe(GATE.from);
+    expect(playback.gate.open).toBe(true);
+    for (let i = 0; i < 6; i += 1) playback.step(1000 / 60, true);
+    idle(10);
+    expect(playback.gate.open).toBe(true);
+    expect(playback.gate.fill).toBeLessThan(0.1);
+    expect(run(playback, 60, true, () => playback.ended)).toBeCloseTo(15, 0);
   });
 
   it('eine Vorlesehilfe erledigt die Geste mit einem Klick', () => {

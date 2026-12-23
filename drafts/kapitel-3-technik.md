@@ -68,7 +68,7 @@ Die Trennung gibt es schon: Bei den Rätseln liegt die Art im Code und die Varia
 - **Kamera:** Stützpunkte im Drehbuch, weiche Kurve dazwischen, immer mit An- und Auslaufen.
 - **Text:** HTML über dem Canvas, Tokens und Schriften der App, Safe Area über `--safe-*`, `aria-live="polite"`; weiche Abdunklung dahinter für AA-Kontrast. Der Bootsname am Heck ist die eine Ausnahme: 2D-Canvas als Textur; passt er nicht (leer, zu lang), bleibt das Heck unbeschriftet.
 - **Ton:** neuer Baustein im bestehenden Ton-Player (gefiltertes Rauschen für Wellen, Wind, Regen; kurze Töne für Tau, Holz, Glocke). Ein gemeinsamer AudioContext, kein dritter. `setMusicScreen('film', wunsch)` wählt das Lied und senkt es ab; der Minutentakt in `audio.ts` darf es nicht zurückstellen. Schalter „Sound“ und „Music“ gelten.
-- **Geste:** eine Zahl 0…1. An der Stelle hält die Filmzeit an, das Meer läuft weiter (`wait`). Halten füllt sie, Loslassen lässt sie stehen, nach 4 s geht es von selbst weiter. Es ist ein echter Knopf (44 px, VoiceOver, Tastatur).
+- **Geste:** eine Zahl 0…1. An der Stelle hält die Filmzeit an, das Meer läuft weiter (`wait`). Halten füllt sie, Loslassen lässt sie stehen; von selbst geht es nie weiter (Wunsch des Nutzers, 2026-12-23), „Skip“ bleibt da. Es ist ein echter Knopf (44 px, VoiceOver, Tastatur).
 - **Immer sichtbar:** „Skip“ oben rechts in der Safe Area, ab dem ersten Bild, als gewöhnliches HTML außerhalb des Canvas.
 - **Darunter liegende App:** `inert` und `visibility: hidden`, damit Haus und Boot (SVG mit Bewegung) nicht mitgezeichnet werden.
 - Der laufende Film steht als fester Wert in `ui.film`, **nicht** als `$derived`: Merker und Abgleich ändern die Herleitung mitten im Film, er darf dann nicht verschwinden.

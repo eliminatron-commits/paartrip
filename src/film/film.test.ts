@@ -59,8 +59,8 @@ describe('Drehbuch „Casting off“', () => {
     for (const [index, { from, to }] of SCRIPT.captions.entries()) expect(SCRIPT.pages[pageAt(SCRIPT, (from + Math.min(to, DURATION)) / 2)]!.captions, SCRIPT.captions[index]!.lines.join(' ')).toContain(index);
   });
 
-  it('während der Geste steht kein Satz im Bild, bis das Segel zu steigen beginnt', () => {
-    expect(captionsAt(SCRIPT, SCRIPT.gate!.from)).toEqual([]);
+  it('während der Geste steht kein Satz im Bild: Wer loslässt, sähe ihn sonst beliebig lange halb eingeblendet', () => {
+    for (let time = SCRIPT.gate!.from; time < SCRIPT.gate!.to; time += 0.05) expect(captionsAt(SCRIPT, time)).toEqual([]);
     expect(SCRIPT.gate!.to).toBeGreaterThan(SCRIPT.gate!.from + 2);
   });
 });

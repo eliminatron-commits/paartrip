@@ -189,7 +189,7 @@ Auf den drei freien Seiten steht darunter die eigene Kurswahl in Tinte. Auf Seit
 4. **Das Paar sieht man nur als Schatten,** einen größeren und einen kleineren. Zwei zusammen erst in Film 8 und zu Hause. H. und O. sind zwei ferne Rückenfiguren mit Strohhut und Kaffeekanne, Wira und Noor sieht man nur von hinten.
 5. **Hochkant ist Absicht:** Mast, Milchstraße, Containerwand. Nichts ist ein beschnittenes Querformat.
 6. **Auf See ruht die Kamera nie ganz, zu Hause schwankt sie noch nach.** Im letzten Bild steht sie zum ersten Mal still.
-7. **Höchstens eine Geste je Film,** nie nötig: Nach 4 s geschieht sie von selbst.
+7. **Höchstens eine Geste je Film.** Der Film wartet, bis sie geschieht (Wunsch des Nutzers, 2026-12-23); wer nicht mag, tippt auf „Skip“. Solange er wartet, steht kein Text im Bild.
 8. Texte: höchstens 90 Zeichen, mindestens 2,5 s, höchstens 15 Zeichen je Sekunde. Eigene Texte des Paars erscheinen wörtlich, nie umformuliert. Zeichen mit Akzent nur, wenn sie in `vi-terms.json` stehen (also „pink“, nicht „rosé“).
 9. Nichts springt, leuchtet oder pulsiert, um zu rühren. Die Form des Dachfensters nennt niemand.
 10. Hinweise auf neue Filme nennen nur den Titel und verraten nichts, denn jeder schaut allein.

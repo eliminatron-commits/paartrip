@@ -10,7 +10,7 @@ export const SCRIPT: FilmScript = {
     { kind: 'say', lines: ['It has the window seat.'], from: 7.7, to: 10.6 },
     { kind: 'say', lines: ['The boat is small, second-hand', 'and completely empty.'], from: 12.5, to: 16 },
     { kind: 'say', lines: ['Almost.'], from: 16.5, to: 19 },
-    { kind: 'say', lines: ['Two holes, two patches.', 'She’ll do.'], from: 22.3, to: 25.4 },
+    { kind: 'say', lines: ['Two holes, two patches.', 'She’ll do.'], from: 22.9, to: 25.5 },
     { kind: 'say', lines: ['The woman calls something.', 'The wind takes the first half.'], from: 25.9, to: 29.7 },
     { kind: 'say', lines: ['‘… all the way out!’'], from: 30.1, to: 32.7 },
     { kind: 'say', lines: ['You take it as sailing advice.'], from: 34.9, to: 37.9 },
@@ -31,7 +31,7 @@ export const SCRIPT: FilmScript = {
     { still: 60.4, captions: [10, 11], until: 999 },
   ],
   // Bei 19,45 s steht die Kamera still: Die Leine ist gefallen, das Segel liegt noch auf dem Baum. Bei 22,9 s ist es fast oben.
-  gate: { from: 19.45, to: 22.9, label: 'Hold to raise the sail', patience: 4 },
+  gate: { from: 19.45, to: 22.9, label: 'Hold to raise the sail' },
   music: { track: 'night', level: 0.6 },
   loops: {
     waves: [[0, 0], [2, 0.4], [11, 0.4], [14, 0.6], [22, 0.6], [26, 0.9], [33, 0.8], [40, 0.45], [54, 0.5], [60, 0.3]],

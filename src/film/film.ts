@@ -42,13 +42,14 @@ export interface StillPage {
   until: number;
 }
 
-/** Die eine Stelle, an der die Handlung auf eine Geste wartet: Zwischen `from` und `to` läuft sie nur, solange gehalten wird. */
+/**
+ * Die eine Stelle, an der die Handlung auf eine Geste wartet: Zwischen `from` und `to` läuft sie nur, solange gehalten wird.
+ * Von selbst geht es nie weiter (Wunsch des Nutzers, 2026-12-23); wer nicht mag, hat "Skip".
+ */
 export interface Gate {
   from: number;
   to: number;
   label: string;
-  /** Sekunden ohne Berührung, nach denen es von selbst weitergeht. */
-  patience: number;
 }
 
 export type Loop = 'waves' | 'wind';

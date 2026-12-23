@@ -19,6 +19,8 @@ const RESTORE_MS = 2000;
 const DISSOLVE_MS = 900;
 /** Nach dem Ende bewegt sich das Schlussbild noch so lange, dann ruht es: Es soll keinen Akku kosten. */
 const AFTERGLOW_S = 30;
+/** Hält an der Geste so lange niemand, darf der Bildschirm wieder von selbst ausgehen. */
+const DOZE_S = 60;
 const LOOPS: readonly Loop[] = ['waves', 'wind'];
 
 /**
@@ -82,6 +84,8 @@ export function createPlayer(options: PlayerOptions) {
   let full = false;
   let breaks = 0;
   let lost = 0;
+  /** Sekunden, die der Film schon auf die Geste wartet. */
+  let still = 0;
   /** Sekunden seit dem Ende des Films. */
   let afterglow = 0;
   let size = { width: 0, height: 0 };
@@ -195,7 +199,12 @@ export function createPlayer(options: PlayerOptions) {
         if (afterglow > AFTERGLOW_S) cancelAnimationFrame(request);
         return;
       }
-      meter.add(gap, performance.now() - started, shotAt(module?.SHOTS ?? [], playback.time));
+      const waited = still;
+      still = gateOpen && !view.holding ? still + gap / 1000 : 0;
+      if (waited < DOZE_S && still >= DOZE_S) maySleep();
+      else if (waited >= DOZE_S && still === 0) void stayAwake();
+      // Langes Warten sagt nichts darüber, wie flüssig der Film läuft.
+      if (still < DOZE_S) meter.add(gap, performance.now() - started, shotAt(module?.SHOTS ?? [], playback.time));
       // Eine neue Schärfe leert das Canvas: erst das nächste Bild stellt sie ein, unmittelbar bevor es gezeichnet wird.
       if (gap > 0 && quality.add(gap)) size = { width: 0, height: 0 };
     } catch (error) {
@@ -212,6 +221,7 @@ export function createPlayer(options: PlayerOptions) {
   }
 
   function roll(): void {
+    still = 0;
     clock.pause();
     quality.reset();
     cancelAnimationFrame(request);
