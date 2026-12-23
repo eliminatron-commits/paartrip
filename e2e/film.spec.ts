@@ -273,6 +273,8 @@ test('an der Geste wartet der Film; halten lässt das Segel steigen, am Ende fü
   const hold = page.getByTestId('film-hold');
   await expect(hold).toBeVisible();
   const at = await page.evaluate(() => (window as unknown as FilmWindow).film.time());
+  // Der Knopf blendet ein und steht dann ganz da.
+  await expect(page.getByTestId('film-hold')).toHaveCSS('opacity', '1');
   await page.screenshot({ path: 'screenshots/film-geste.png' });
   expect(await inSafeAreas(page, SAFE_AREA)).toEqual([]);
   // Halten bringt die Handlung voran, ohne auf die Geduld (4 s) zu warten: Der Knopf ist weg, sobald das Segel fast oben ist.
