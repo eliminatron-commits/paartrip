@@ -1,5 +1,5 @@
 // Gemälde des Hafens: Drachenbrücke, Stadt, Berg, Frachter mit Bus, Steg, Laternen, Palme, Dach.
-import { paint, curve, sample, rng, lerp, mix, clamp } from './kit.js';
+import { paint, curve, sample, rng, lerp, mix, clamp } from '../kit.js';
 import { SPINE, HEAD } from './dragon.js';
 
 const spine = () => { let x = 0, y = 0; const p = []; for (const m of SPINE.matchAll(/([Ml])(-?[\d.]+)[ ]?(-?[\d.]+)/g)) { if (m[1] === 'M') { x = +m[2]; y = +m[3]; } else { x += +m[2]; y += +m[3]; } p.push([x, y - 210]); } return p; };

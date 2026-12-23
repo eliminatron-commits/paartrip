@@ -138,6 +138,22 @@ describe('createMusicPlayer', () => {
     expect(old.stopAt).toBeGreaterThan(30);
   });
 
+  it('unter einem Film wird sie leiser, auch das nächste Lied – und danach wieder so laut wie gewohnt', async () => {
+    const { player, ctx } = setup();
+    player.setTrack('day');
+    player.unlock();
+    await flush();
+    const loudness = () => ctx().sources.at(-1)!.gain!.ramps.at(-1)![0];
+
+    player.setLevel(0.5);
+    expect(loudness()).toBe(VOLUME * 0.5);
+    player.setTrack('night');
+    await flush();
+    expect(loudness()).toBe(VOLUME * 0.5);
+    player.setLevel(1);
+    expect(loudness()).toBe(VOLUME);
+  });
+
   it('zurück beim alten Lied geht es an der Stelle weiter, an der es ausgeblendet wurde', async () => {
     const { player, ctx } = setup();
     player.setTrack('day');

@@ -67,6 +67,8 @@ export interface MusicPlayer {
   setTrack(track: Track): void;
   /** Nach dem Umschalten in den Einstellungen: ein- oder ausblenden. */
   refresh(): void;
+  /** Lautstärke im Verhältnis zur gewohnten (1). Gleitet dorthin und gilt auch für das nächste Lied. */
+  setLevel(level: number): void;
 }
 
 interface Playing {
@@ -88,6 +90,7 @@ export function createMusicPlayer(options: {
 }): MusicPlayer {
   let ctx: MusicContext | null = null;
   let wanted: Track | null = null;
+  let level = 1;
   let playing: Playing | null = null;
   // Jeder Abgleich bekommt eine Nummer; ein älterer, der noch auf das Entpacken wartet, gibt dann auf.
   let generation = 0;
@@ -144,7 +147,7 @@ export function createMusicPlayer(options: {
     source.buffer = buffer;
     source.loop = true;
     gain.gain.setValueAtTime(0, now);
-    gain.gain.linearRampToValueAtTime(VOLUME, now + FADE_IN);
+    gain.gain.linearRampToValueAtTime(VOLUME * level, now + FADE_IN);
     source.connect(gain as never);
     gain.connect(c.destination as never);
     const offset = (positions.get(track) ?? 0) % (buffer.duration || 1);
@@ -210,6 +213,21 @@ export function createMusicPlayer(options: {
     refresh() {
       void sync();
     },
+    setLevel(next) {
+      if (level === next) return;
+      level = next;
+      const c = ctx;
+      if (!c || !playing) return;
+      try {
+        const { gain } = playing.gain;
+        const now = c.currentTime;
+        gain.cancelScheduledValues(now);
+        gain.setValueAtTime(gain.value, now);
+        gain.linearRampToValueAtTime(VOLUME * level, now + FADE_IN);
+      } catch {
+        // wie oben: Musik stört nie
+      }
+    },
   };
 }
 
@@ -219,7 +237,7 @@ export function initMusic(options: { enabled: () => boolean; url: (track: Track)
     window.AudioContext ??
     (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
 
-  if (!Ctor) return { unlock() {}, suspend() {}, setTrack() {}, refresh() {} };
+  if (!Ctor) return { unlock() {}, suspend() {}, setTrack() {}, refresh() {}, setLevel() {} };
 
   // "ambient": mischt sich mit anderer Wiedergabe (Podcast, Spotify) statt sie zu beenden und schweigt beim
   // Stummschalter – wie man es von Hintergrundmusik in Spielen kennt.

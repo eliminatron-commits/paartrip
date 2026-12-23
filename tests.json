@@ -240,6 +240,21 @@
         { "id": "K3A-08", "criterion": "Die ganze Testreihe ist grün, unter Windows und im Linux-Nachbau des Workflows", "check": "npm run typecheck, npm test, npm run test:e2e", "status": "passed", "note": "Linux-Nachbau: 662 Vitest- und 107 Browser-Tests grün. Windows: 662 und 106 grün; e2e/sync.spec.ts „ohne Sicherung“ riss neben dem gleichzeitigen Linux-Lauf die Minute, danach allein sechsmal von sechs grün (je 21 s)." },
         { "id": "K3A-09", "criterion": "Nach dem Update sieht das Paar auf beiden iPhones Haus und Bus wie bisher", "check": "Nutzer", "status": "passed", "note": "Live seit 0afd455. Vom Nutzer am 2026-12-23 bestätigt: Update auf beiden iPhones da, Haus und Camper sehen aus wie vorher." }
       ]
+    },
+    {
+      "phase": "Kapitel 3, B",
+      "name": "Machbarkeit: Läuft ein live gerechneter Film auf den iPhones?",
+      "tests": [
+        { "id": "K3B-01", "criterion": "Der Film läuft in der App; jede Einstellung zeigt ein Bild, das nur von der Zeit abhängt, und die Bilder sind die des freigegebenen Probefilms", "check": "e2e/film.spec.ts; Bildvergleich alt gegen neu", "status": "passed", "note": "19 Zeitpunkte verglichen, größter Unterschied 10 von 255 an einzelnen Punkten; bei 18,4 s steht dazu „Almost.“ noch im Bild, weil der Text jetzt länger bleibt. Dabei gefunden und behoben: Die Spiegelfläche wurde nicht geleert, ein Bild hing minimal vom vorigen ab." },
+        { "id": "K3B-02", "criterion": "Der Film ist ein eigener Teil des Bündels unter 0,6 MB, liegt im Precache und läuft ohne Netz; der Griff für Tests fehlt im veröffentlichten Build", "check": "e2e/film.spec.ts, npm run build", "status": "passed", "note": "98 KB; index-*.js 2,14 MB. Texturen zusammen 75 MB." },
+        { "id": "K3B-03", "criterion": "An der Geste wartet die Handlung, das Meer läuft weiter; halten, ein Klick (Vorlesehilfe) oder vier Sekunden Geduld bringen sie voran", "check": "src/film/playback.test.ts, e2e/film.spec.ts", "status": "passed", "note": "Bei 30 und 60 Bildern je Sekunde gleich lang." },
+        { "id": "K3B-04", "criterion": "Niemand bleibt hängen: kein WebGL2, Grafik verloren (im Vordergrund und im Hintergrund), App-Wechsel, App im Film beendet, Speichern unmöglich, „Bewegung reduzieren“ – danach ist die App immer bedienbar", "check": "e2e/film.spec.ts", "status": "passed", "note": "Jeder Fall nachgestellt. Nach einem Abbruch startet der Film nicht wieder genauso." },
+        { "id": "K3B-05", "criterion": "Ein langsames Gerät rechnet das Bild weicher, der Stromsparmodus nicht; beim Wechsel bleibt kein Bild leer", "check": "src/film/quality.test.ts, e2e/film.spec.ts", "status": "passed", "note": "Das leere Bild war ein echter Fehler: Der Test zeigte ihn sechsmal von sechs, nach der Korrektur nicht mehr." },
+        { "id": "K3B-06", "criterion": "Texte und Knöpfe liegen in der Safe Area, sind mindestens 44 px groß und erreichen 4,5:1 vor dem fertigen Bild, auch im Querformat und bei 375 px Breite", "check": "e2e/film.spec.ts, Bilder in screenshots/film-*", "status": "passed", "note": "Schlechtester Kontrast 6,2. Ohne die weiche Abdunklung am oberen Rand waren es 4,3." },
+        { "id": "K3B-07", "criterion": "Die ganze Testreihe ist grün, unter Windows und im Linux-Nachbau des Workflows", "check": "npm run typecheck, npm test, npm run test:e2e", "status": "passed", "note": "Linux-Nachbau: 701 Vitest- und 121 Browser-Tests grün. Windows: 701 und 119 von 120; der eine riss unter Last seine Zeitgrenze (e2e/tasks.spec.ts, offline) und war danach allein sechsmal von sechs grün." },
+        { "id": "K3B-08", "criterion": "Auf beiden iPhones flüssig: mindestens 58 Bilder je Sekunde, im Stromsparmodus rund 30; das Gerät wird nicht unangenehm warm", "check": "Nutzer; Messwerte unter „Film test“ in den Einstellungen", "status": "user", "note": "Nur auf den Geräten zu beurteilen." },
+        { "id": "K3B-09", "criterion": "Auf beiden iPhones: Ton stimmt, dreimal App-Wechsel überstanden, das Bild reicht bis an alle Ränder, der Nutzer sagt „wow“", "check": "Nutzer", "status": "user", "note": "Nur auf den Geräten zu beurteilen." }
+      ]
     }
   ]
 }

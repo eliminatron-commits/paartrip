@@ -6,11 +6,11 @@
 //   node aufnahme.mjs <name> video [--fps 30 --dpr 1.5]         mp4
 //   node aufnahme.mjs <name> perf                               GPU-Zeit je Einstellung in ms
 import { createRequire } from 'node:module';
-import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { createServer } from 'vite';
 const require = createRequire(import.meta.url);
 const { webkit, chromium } = require('@playwright/test');
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -20,15 +20,10 @@ const pos = rest.filter((a, i) => !a.startsWith('--') && !(i > 0 && rest[i - 1].
 const W = +opt('w', 440), H = +opt('h', 956), DPR = +opt('dpr', mode === 'video' ? 1.5 : 2);
 const out = path.resolve(root, opt('out', path.join('screenshots', 'film', name)));
 fs.mkdirSync(out, { recursive: true });
-const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript', mjs: 'text/javascript', css: 'text/css', svg: 'image/svg+xml', json: 'application/json', woff2: 'font/woff2', png: 'image/png' };
-const server = http.createServer((q, r) => {
-  const f = path.join(root, decodeURIComponent(new URL(q.url, 'http://x').pathname));
-  if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { if (!f.endsWith('favicon.ico')) console.log('[404]', f); r.writeHead(f.endsWith('favicon.ico') ? 204 : 404).end(); return; }
-  r.writeHead(200, { 'content-type': TYPES[path.extname(f).slice(1)] ?? 'application/octet-stream', 'cache-control': 'no-store' });
-  fs.createReadStream(f).pipe(r);
-});
-await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
-const url = `http://127.0.0.1:${server.address().port}/drafts/${name}/index.html?capture`;
+// Vite nur als Server: So laufen auch die TypeScript-Dateien aus src/film/ ohne Bau.
+const server = await createServer({ root, configFile: false, appType: 'mpa', logLevel: 'error', cacheDir: path.join(out, '.vite'), optimizeDeps: { noDiscovery: true }, server: { port: 0, host: '127.0.0.1', hmr: false, watch: null } });
+await server.listen();
+const url = `http://127.0.0.1:${server.httpServer.address().port}/drafts/${name}/index.html?capture`;
 const which = opt('browser', 'msedge');
 const browser = which === 'webkit' ? await webkit.launch() : await chromium.launch({ channel: 'msedge', args: ['--use-angle=d3d11', '--ignore-gpu-blocklist', '--enable-gpu'] });
 async function open() {
@@ -88,4 +83,4 @@ try {
     });
     console.log(JSON.stringify(r));
   }
-} finally { await browser.close(); server.close(); }
+} finally { await browser.close(); await server.close(); }

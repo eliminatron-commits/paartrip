@@ -4,6 +4,7 @@
 import type { Action } from '../../shared/actions.ts';
 import type { CouponView, HouseView, PastChapterView, Slot } from '../../shared/model.ts';
 import type { PuzzleKind } from '../../shared/puzzles/kinds.ts';
+import type { FilmReport } from '../film/meter.ts';
 
 /** Was dieses Gerät als Mitspieler ausweist. Das Token ist geheim. */
 export interface DeviceRecord {
@@ -37,9 +38,16 @@ export interface Settings {
   postcardsSeen: string[];
   /** Kapitel, deren Auftakt dieses Gerät schon gezeigt hat (src/lib/opening.ts, openingKey). */
   openingsSeen: string[];
+  /**
+   * Filme, die gerade laufen: gesichert vor dem ersten Bild, gelöscht am Ende und bei jedem Verlassen der App. Steht beim
+   * Start noch einer hier, hat iOS die App mitten im Film beendet – dann bietet sie zuerst die ruhige Fassung an.
+   */
+  filmTries: string[];
+  /** Wie flüssig der letzte Film auf diesem Gerät lief; bleibt hier und geht an niemanden. */
+  filmReport: FilmReport | null;
 }
 
-export const DEFAULT_SETTINGS: Settings = { push: false, sound: true, music: true, introSeen: [], draft: null, postcardsSeen: [], openingsSeen: [] };
+export const DEFAULT_SETTINGS: Settings = { push: false, sound: true, music: true, introSeen: [], draft: null, postcardsSeen: [], openingsSeen: [], filmTries: [], filmReport: null };
 
 /** Die Sicht, wie eine frühere Version der App sie gespeichert hat: ohne Kapitelliste, Gutscheine ohne Kapitel. */
 export type CachedView = Omit<HouseView, 'past' | 'coupons'> & {

@@ -247,18 +247,20 @@ const FSV = `#version 300 es
 void main(){ vec2 v=vec2(gl_VertexID&1,gl_VertexID>>1)*4.-1.; gl_Position=vec4(v,0,1); }`;
 const BLF = FRAG + `uniform sampler2D uT; uniform float uA; void main(){ o=vec4(texture(uT,gl_FragCoord.xy/uRes).rgb,1.)*uA; }`;
 
-export function makeGL(canvas, keep) {
+/** Wirft, wenn es kein WebGL2 gibt oder ein Shader nicht übersetzt; `step` läuft nach jedem Programm. */
+export async function makeGL(canvas, keep, step) {
   const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false, preserveDrawingBuffer: keep, powerPreference: 'high-performance' });
+  if (!gl || gl.isContextLost()) throw new Error('WebGL2 fehlt');
   const aniso = gl.getExtension('EXT_texture_filter_anisotropic');
-  const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(s)); return s; };
+  const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error('Shader: ' + gl.getShaderInfoLog(s)); return s; };
   const prog = (v, f) => {
     const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, v)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, f)); gl.linkProgram(p);
-    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) console.error(gl.getProgramInfoLog(p));
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error('Programm: ' + gl.getProgramInfoLog(p));
     const u = {}; for (let i = 0, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i < n; i++) { const a = gl.getActiveUniform(p, i); u[a.name.replace('[0]', '')] = gl.getUniformLocation(p, a.name); }
     gl.useProgram(p); if (u.uT) gl.uniform1i(u.uT, 0); if (u.uN) gl.uniform1i(u.uN, 1); if (u.uR) gl.uniform1i(u.uR, 0); if (u.uMilky) gl.uniform1i(u.uMilky, 0);
     return { p, u };
   };
-  const P = { sky: prog(FSV, SKY), sea: prog(FSV, SEA), spr: prog(SPV, SPF), glow: prog(SPV, GLF), foam: prog(SPV, FOF), mesh: prog(MSV, MSF), pts: prog(PTV, PTF), blit: prog(FSV, BLF) };
+  const P = {}; for (const [k, v, f] of [['sky', FSV, SKY], ['sea', FSV, SEA], ['spr', SPV, SPF], ['glow', SPV, GLF], ['foam', SPV, FOF], ['mesh', MSV, MSF], ['pts', PTV, PTF], ['blit', FSV, BLF]]) { P[k] = prog(v, f); await step(); }
   const vao = gl.createVertexArray();
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
 
@@ -288,7 +290,7 @@ export function makeGL(canvas, keep) {
   const NO = [0, 0, 0, 0], LAMP0 = new Float32Array(12), ONE = [1, 1, 1, 1];
   const G = {
     gl, texture, target, mesh, noise: null,
-    begin(frame) { F = frame; cur = null; gl.bindFramebuffer(gl.FRAMEBUFFER, frame.fb ?? null); gl.viewport(0, 0, frame.res[0], frame.res[1]); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, G.noise); gl.activeTexture(gl.TEXTURE0); gl.bindVertexArray(vao); },
+    begin(frame) { F = frame; cur = null; gl.bindFramebuffer(gl.FRAMEBUFFER, frame.fb ?? null); gl.viewport(0, 0, frame.res[0], frame.res[1]); if (frame.clear) { gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); } /* sonst schiene das vorige Bild durch, und die Grafik des iPhones müsste es erst laden */ gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, G.noise); gl.activeTexture(gl.TEXTURE0); gl.bindVertexArray(vao); },
     blend(on) { if (on) { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); } else gl.disable(gl.BLEND); },
     /** nur Zeilen über bzw. unter dem Horizont rechnen */
     band(top) { const [w, h] = F.res, y = Math.round(h * (.5 - (F.pan[1] - CY) * F.view[0] / F.view[2])); gl.enable(gl.SCISSOR_TEST); top ? gl.scissor(0, Math.max(0, y - 2), w, Math.max(0, h - Math.max(0, y - 2))) : gl.scissor(0, 0, w, Math.max(0, Math.min(h, y + 2))); },

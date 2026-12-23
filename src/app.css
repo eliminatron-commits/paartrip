@@ -15,6 +15,7 @@
   --dusk: #34416b;
   --mauve: #8c5f87; /* nur Dekor: Übergang zum Abendrot */
   --afterglow: #f0a47a; /* nur Dekor: Abendrot am Horizont */
+  --night: #10232c; /* Dunkel vor dem ersten Bild eines Films und hinter den Texten seiner ruhigen Fassung */
   --lantern: #f2c76b; /* Laternenlicht: Text auf dem Abendhimmel, Fläche für Text in --ink */
 
   --font-title: 'Fraunces Variable', Georgia, serif;

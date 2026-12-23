@@ -48,6 +48,9 @@ const TEXT: [foreground: string, background: string, where: string][] = [
   ['lantern', 'dusk', 'Zweitname auf dem Abendhimmel'],
   ['lantern', 'petrol', 'Zweitname auf dem Abendhimmel, oberes Ende des Verlaufs'],
   ['ink', 'lantern', 'Zahl in einer leuchtenden Laterne'],
+  ['cream', 'night', 'Texte und Knöpfe über einem Film'],
+  ['cream-deep', 'night', 'Hinweis auf der Titelkarte eines Films'],
+  ['lantern', 'night', 'Zweitname im Schlussbild eines Films'],
 ];
 
 // Zeichen und Teile von Bedienelementen, die ohne Schrift erkennbar sein müssen.

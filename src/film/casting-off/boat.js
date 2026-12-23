@@ -1,5 +1,5 @@
 // Das Boot: Einheiten in cm, Wasserlinie y=0, Bug links bei x=-400, Heck rechts bei x=400.
-import { paint, curve, rng, lerp, mix, clamp } from './kit.js';
+import { paint, curve, rng, lerp, mix, clamp } from '../kit.js';
 
 const sheer = (x) => { const u = (x + 400) / 800; return -(84 + (u < .62 ? 46 * Math.pow(1 - u / .62, 2) : 17 * Math.pow((u - .62) / .38, 2))); };
 const stem = (v) => -400 + 62 * Math.pow(v, 1.7), stern = (v) => 400 - 34 * v; // v: 0 Deck … 1 Kiel

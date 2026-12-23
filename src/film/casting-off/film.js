@@ -1,31 +1,32 @@
-// Probefilm „The Long Way Home“: gemalte Ebenen in echter Perspektive, Wasser und Licht im Shader. Das Bild hängt nur von t ab.
-import { makeGL, noiseTex } from './gl.js';
-import { rng, clamp, lerp, smooth, track, sample } from './kit.js';
+// „Casting off“: gemalte Ebenen in echter Perspektive, Wasser und Licht im Shader. Ein Bild hängt nur von der Zeit, der Wartezeit
+// an der Geste und der Bildgröße ab. Was wann zu lesen und zu hören ist, steht in script.ts; hier entsteht nur das Bild.
+import { makeGL, noiseTex } from '../gl.js';
+import { rng, clamp, lerp, smooth, track, sample } from '../kit.js';
 import * as H from './harbour.js';
 import * as B from './boat.js';
 import * as D from './duck.js';
 
-const RENDER_SCALE = 1.5, HOLD = 4.4, NIGHT = 7.4, LATE = HOLD + NIGHT, DURATION = 53 + LATE;
-const shots = [{ id: 'harbour', start: 0, end: 11 }, { id: 'boat', start: 11, end: 20 }, { id: 'sail', start: 20, end: 30.4 + HOLD }, { id: 'duck', start: 30.4 + HOLD, end: 40.6 + HOLD }, { id: 'skies', start: 40.6 + HOLD, end: 43 + LATE }, { id: 'map', start: 43 + LATE, end: DURATION }];
-const STILLS = [[0, 5.2], [7.3, 9.6], [11.7, 14.2], [16, 16.5], [20.5, 25.7], [30.2 + HOLD, 38.0], [40.4 + HOLD, 38.5 + NIGHT], [44 + LATE, 53 + NIGHT]]; // ruhige Fassung: [ab Sekunde, gezeigtes Bild]
-const capture = new URLSearchParams(location.search).has('capture'), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const canvas = document.getElementById('c'), G = makeGL(canvas, capture), gl = G.gl, { PI, sin, cos, min, max, exp, abs } = Math;
+const HOLD = 4.4, NIGHT = 7.4, LATE = HOLD + NIGHT, { PI, sin, cos, min, max, exp, abs } = Math;
+export const DURATION = 53 + LATE;
+export const SHOTS = [{ id: 'harbour', start: 0, end: 11 }, { id: 'boat', start: 11, end: 20 }, { id: 'sail', start: 20, end: 30.4 + HOLD }, { id: 'duck', start: 30.4 + HOLD, end: 40.6 + HOLD }, { id: 'skies', start: 40.6 + HOLD, end: 43 + LATE }, { id: 'map', start: 43 + LATE, end: DURATION }];
 
-/* ---------- Texte ---------- */
-const TEXT = [
-  ['say', 'The bus goes home by freighter.', 3.1, 6.7], ['say', 'It has the window seat.', 7.7, 10.6],
-  ['say', '<span>The boat is small, second-hand</span><br>and completely empty.', 12.7, 15.9], ['say', 'Almost.', 16.6, 18.7],
-  ['say', '<span>Two holes, two patches.</span><br>She’ll do.', 22.3, 25.4], ['say', '<span>The woman calls something.</span><br>The wind takes the first half.', 25.9, 29.7], ['say', '‘… all the way out!’', 30.1, 32.7], ['say', 'You take it as sailing advice.', 34.9, 37.9], ['say', 'Just passing through.', 36.9 + HOLD, 39.7 + HOLD], ['say', 'Fourteen thousand miles.<br>No hurry.', 38.9 + LATE, 42.7 + LATE],
-  ['title', 'The Long<br>Way Home', 48.3 + LATE, 99], ['sub', 'Về nhà mình', 49.5 + LATE, 99],
-].map(([k, html, a, b]) => { const el = document.createElement('div'); el.className = 't ' + k; el.innerHTML = html; el.lang = k === 'sub' ? 'vi' : 'en'; document.body.append(el); return { el, a, b }; });
+/**
+ * Baut den Film auf einem Canvas auf. Wirft, wenn WebGL2 fehlt, ein Shader nicht übersetzt oder der Kontext verloren geht.
+ * `onStep` wird nach jedem Schritt des Ladens gerufen; `keep` hält das Bild für Aufnahmen und Tests lesbar.
+ */
+export async function createFilm(canvas, { onStep = () => {}, keep = false } = {}) {
+let dead = false;
+/** Nach jedem Schritt kurz Luft holen, damit „Skip“ auch beim Laden wirkt. */
+const breathe = async () => { onStep(); await new Promise((r) => setTimeout(r, 0)); onStep(); if (dead) throw new Error('Film geschlossen'); };
+const G = await makeGL(canvas, keep, breathe), gl = G.gl;
 
 /* ---------- Bilder ---------- */
 const T = {}; let mesh = {}, milky;
-const tex = (p, m = .01) => ({ tex: G.texture(p.canvas), rect: p.rect.map((v) => v * m) });
-const breathe = () => new Promise((r) => setTimeout(r, 0));
+// Die Malfläche gleich wieder freigeben: Safari hält ihren Speicher sonst fest.
+const tex = (p, m = .01) => { const t = { tex: G.texture(p.canvas), rect: p.rect.map((v) => v * m) }; p.canvas.width = p.canvas.height = 0; return t; };
 async function load() {
   G.noise = noiseTex(gl, 256, rng(77), 4);
-  milky = G.milky(700, 750);
+  await breathe(); milky = G.milky(700, 750); await breathe();
   const list = { bridge: () => tex(H.bridge(2.4), .19), city: () => tex(H.city(1.7, 3, false), .25), city2: () => tex(H.city(1.3, 12, true), .30), hill: () => tex(H.mountain(1.4), .45), ship: () => tex(H.freighter(1.7), .1), pier0: () => tex(H.pier(2.4, true)), pier: () => tex(H.pier(1.6, false)), bollard: () => tex(H.bollard(3.2)), woman: () => tex(H.woman(1.6)), arm: () => tex(H.womanArm(1.6)), lamp: () => tex(H.lampPost(1.6)), pole: () => tex(H.pole(1.6)),
     lan0: () => tex(H.silkLantern(2.2, '#ff9a5c', '#d8432c', 0), .0115), lan1: () => tex(H.silkLantern(2.2, '#ffd982', '#f0983a', 1), .0115), lan2: () => tex(H.silkLantern(2.2, '#ffb3ae', '#cf5f78', 2), .0115), basket: () => tex(H.basket(1.5)), roof: () => tex(H.roof(3), 1),
     hull: () => tex(B.hull(2.5)), port: () => tex(B.port(3)), mast: () => tex(B.mast(1.2)), boom: () => tex(B.boom(2)), gaff: () => tex(B.gaff(1.4)), bundle: () => tex(B.bundle(2)), sail: () => tex(B.sailCloth(1.8)), jib: () => tex(B.jibCloth(1.2)), stern: () => tex(B.sternBoat(2)),
@@ -34,7 +35,7 @@ async function load() {
   // Netze
   const N = 16, idx = []; for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const a = j * (N + 1) + i; idx.push(a, a + 1, a + N + 1, a + 1, a + N + 2, a + N + 1); }
   mesh = { main: G.mesh(idx), jib: G.mesh(idx), rope: G.mesh(null), line: G.mesh(null, false), stars: G.mesh(null, false), sparks: G.mesh(null, false), coast: G.mesh(null, false), route: G.mesh(null, false), strings: [], N };
-  skyMeshes(); await document.fonts.load("500 30px 'Fraunces Variable'").catch(() => {});
+  skyMeshes();
 }
 const sailBuf = new Float32Array(17 * 17 * 7);
 
@@ -82,7 +83,7 @@ const N = NIGHT, C2 = { // offene See: erst dicht hinter dem Heck (Ente), dann w
 };
 const raise = track([20.7, .02], [21.4, .16], [22.1, .42], [22.9, .80], [23.7, 1]), jibUp = track([23.3, 0], [24.6, 1]), fill = track([24.0, 0], [24.7, 1.12], [25.3, .94], [26, 1.0]), nightT = track([29.0, 0], [30.6, 1]), dawnT = track([20.0, 0], [27.6, 1]);
 /** Uhr der Wellen: läuft gleichmäßig weiter, während die Handlung beim Ruf langsamer geht. */
-let clk = 0; const held = (T) => { const u = T - 24.2, r = (x) => x <= 0 ? 0 : x < 1 ? x * x / 2 : x - .5; return .62 * (r(u) - r(u - HOLD / .62)); };
+let clk = 0, waited = 0; const held = (T) => { const u = T - 24.2, r = (x) => x <= 0 ? 0 : x < 1 ? x * x / 2 : x - .5; return .62 * (r(u) - r(u - HOLD / .62)); };
 const pulse = (t, a, b, s = .4) => smooth(a, a + s, t) * (1 - smooth(b - s, b, t));
 
 /* ---------- Hafenwelt ---------- */
@@ -228,8 +229,9 @@ function duck(t, kz, bob, rot, L) {
 
 /* ---------- Bild ---------- */
 let W = 0, HH = 0, RW = 0, RH = 0, S = 1, S1 = 1, S5 = 1, half = null;
-function resize() {
-  const w = innerWidth, h = innerHeight; if (w === W && h === HH) return; W = w; HH = h; const k = min(2, RENDER_SCALE); RW = canvas.width = Math.round(w * k); RH = canvas.height = Math.round(h * k);
+/** Bildgröße in CSS-Pixeln und Schärfe in Bildpunkten je CSS-Pixel. Leert das Canvas – danach gleich zeichnen. */
+function resize(w, h, k) {
+  if (w === W && h === HH && Math.round(w * k) === RW) return; W = w; HH = h; RW = canvas.width = Math.round(w * k); RH = canvas.height = Math.round(h * k);
   S1 = max(h / 956, min(w / 440, h / 700)); S5 = min(S1, h / 905); /* die Karte passt immer ganz ins Bild */ half?.free(); half = G.target(Math.ceil(RW * .42), Math.ceil(RH * .42), true);
 }
 function world(t, second) {
@@ -239,7 +241,7 @@ function world(t, second) {
 function drawWorld(t, second, fb) {
   lastT = ++tick; tl = t; S = second ? lerp(S1, S5, smooth(43.2 + N, 47.2 + N, t)) : S1; span0 = W / S / 440;
   const c = world(t, second), night = second ? 1 : nightT(t), deep = second ? 0 : dawnT(t);
-  const mk = (r, f, b) => ({ fb: b, res: r, view: [S, W, HH, clk], cam: [c.x, c.h, c.z, 1000], pan: [c.vp, c.hy, night, deep], flip: f });
+  const mk = (r, f, b) => ({ clear: true, fb: b, res: r, view: [S, W, HH, clk], cam: [c.x, c.h, c.z, 1000], pan: [c.vp, c.hy, night, deep], flip: f });
   const milk = second ? lerp(.8 + .42 * smooth(34, 38 + N, t), .46, smooth(43.6 + N, 47.5 + N, t)) : .8, sky = [milk, 1 - .3 * deep, .92, 0];
   const bottom = 478 + HH / S / 2, top = 478 - HH / S / 2, scene = (r) => second ? openSea(t, c, r) : harbour(t, c, night, r);
   if (c.hy < bottom - 1) { G.begin(mk([half.w, half.h], -1, half.fb)); G.sky(milky, [sky[0] * 1.7, sky[1], sky[2], 1]); scene(true); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, half.tex); gl.generateMipmap(gl.TEXTURE_2D); }
@@ -247,7 +249,7 @@ function drawWorld(t, second, fb) {
   if (c.hy > top) G.sky(milky, sky); else { gl.disable(gl.BLEND); }
   if (second && c.hy > top) { G.points(mesh.stars, [0, 0, 0, 0]); }
   if (c.hy < bottom - 1) {
-    const go = smooth(24.4, 27, t), a = t - HIT, rg = !second && a > 0 && a < 5 ? [4.36, -.12, a, 1 - smooth(3.4, 5, a), 4.36, -.12, max(a - .38, 0), a > .38 ? .7 * (1 - smooth(3.4, 5, a)) : 0] : [0, 0, 0, 0, 0, 0, 0, 0];
+    const go = smooth(24.4, 27, t), a = t + waited - HIT, rg = !second && a > 0 && a < 5 ? [4.36, -.12, a, 1 - smooth(3.4, 5, a), 4.36, -.12, max(a - .38, 0), a > .38 ? .7 * (1 - smooth(3.4, 5, a)) : 0] : [0, 0, 0, 0, 0, 0, 0, 0];
     const bio = second ? 1 : smooth(29.1, 30.5, t), chop = second ? lerp(.62, .25, smooth(33, 38, t)) : lerp(.50, .62, smooth(24, 27, t)) + .22 * pulse(t, 12, 20.5, 1.5);
     G.sea(half.tex, { sea: [chop, bio, 0, 1], boat: second ? [0, c.bz, 0, -1] : [boatX(t), 0, 1, 0], wake: [second ? lerp(.5, 1, smooth(39.8, 44, t)) : go, second ? c.bz : -boatX(t), second ? .30 : lerp(.95, .35, bio), 0], ring: rg, glow: second ? [.7, c.bz - 1.5, 3.4, .55] : [lerp(5.4, boatX(t) + 4.2, go), -1.3, 3.2, .42 * (1 - night)] });
   }
@@ -257,29 +259,24 @@ function drawWorld(t, second, fb) {
 }
 let spare = null;
 function frame(t) {
-  resize(); const X0 = 30.3, X1 = 31.5; // Überblendung im dunklen, leuchtenden Wasser
+  const X0 = 30.3, X1 = 31.5; // Überblendung im dunklen, leuchtenden Wasser
   drawWorld(t, t >= X1); if (t > X0 && t < X1) over(t, smooth(X0, X1, t), true);
-  const f = max(1 - smooth(-.1, 1.5, t), 0); fade.style.opacity = f.toFixed(3);
 }
 /** ein zweites Bild mit Deckkraft a darüberlegen */
 function over(t, a, second = t > 31) {
   if (!spare || spare.w !== RW || spare.h !== RH) { spare?.free(); spare = G.target(RW, RH, false); } drawWorld(t, second, spare.fb); gl.bindFramebuffer(gl.FRAMEBUFFER, null); G.begin({ fb: null, res: [RW, RH], view: [S, W, HH, t], cam: [0, 0, 0, 1], pan: [0, 0, 0, 0], flip: 1 }); G.blit(spare.tex, a);
 }
-const fade = document.createElement('div'); fade.style.cssText = 'position:fixed;inset:0;background:#10232c;opacity:0;pointer-events:none'; canvas.after(fade);
-function texts(t) { for (const x of TEXT) { const { el, a, b } = x, out = t <= a || t >= b; if (out && x.out) continue; x.out = out; const o = smooth(a, a + .9, t) * (1 - smooth(b - .7, b, t)); el.style.opacity = o.toFixed(3); el.style.transform = `translateY(${((1 - smooth(a, a + 1.1, t)) * 10).toFixed(2)}px)`; } }
-function renderAt(t) {
-  const T = clamp(t, 0, DURATION); clk = T; t = T - held(T);
-  if (calm) { // ruhige Fassung: je Einstellung ein Standbild, dazwischen eine weiche Überblendung
-    let k = 0; while (k < STILLS.length - 1 && T >= STILLS[k + 1][0]) k++; const [a, x] = STILLS[k], u = smooth(a, a + 1.2, T); clk = x;
-    if (k && u < 1) { frame(STILLS[k - 1][1]); over(x, u); } else { frame(x); if (!k) fade.style.opacity = (1 - u).toFixed(3); } texts(T); return;
-  }
-  frame(t); texts(T);
-}
+/** Das Bild zur Filmzeit T; `wait` sind die Sekunden, die das Meer an der Geste weiterlief, während die Handlung stand. */
+function renderAt(T, wait = 0) { T = clamp(T, 0, DURATION); clk = T + wait; waited = wait; frame(T - held(T)); }
+/** Ein Standbild der ruhigen Fassung; mit `from` und u < 1 die weiche Überblendung aus dem vorigen. */
+function renderStill(at, from = null, u = 1) { waited = 0; if (from !== null && u < 1) { clk = from; frame(from); clk = at; over(at, u); } else { clk = at; frame(at); } }
 
-const title = TEXT.slice(-2).map((x) => x.el), place = () => { resize(); const s = S5, y = (v) => innerHeight / 2 + (v - 478) * s; title[0].style.fontSize = 46 * s + 'px'; title[1].style.fontSize = max(12, 21 * s) + 'px'; title[0].style.top = y(572) + 'px'; title[1].style.top = y(572) + title[0].offsetHeight + 10 * s + 'px'; };
-const ready = load().then(() => { place(); addEventListener('resize', place); });
-window.film = { gl, duration: DURATION, shots, ready, renderAt };
-ready.then(() => {
-  if (capture) return; let t0 = performance.now(); addEventListener('pointerdown', () => { t0 = performance.now(); });
-  const loop = (n) => { renderAt((n - t0) / 1000); requestAnimationFrame(loop); }; requestAnimationFrame(loop);
-});
+await load();
+return {
+  gl, resize, renderAt, renderStill,
+  /** Größe der Titelschrift im Verhältnis zum 440 × 956 großen Entwurf */
+  titleScale: () => S5,
+  /** Gibt alles frei. Danach ist auch das Canvas verbraucht. */
+  dispose() { dead = true; gl.getExtension('WEBGL_lose_context')?.loseContext(); canvas.width = canvas.height = 0; },
+};
+}

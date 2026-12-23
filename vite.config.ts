@@ -108,6 +108,8 @@ export default defineConfig(({ command, mode }) => {
       __APP_VERSION__: JSON.stringify(pkg.version),
       __BUILD_TIME__: JSON.stringify(new Date().toISOString()),
       __COMMIT__: JSON.stringify(commit()),
+      // Griff an den Film für die Browser-Tests (src/film/player.svelte.ts); dieselbe Sperre auf localhost wie das Testkapitel.
+      __TEST_HOOKS__: JSON.stringify(nextContent),
     },
     plugins: [
       ...(nextContent ? [testContent()] : []),

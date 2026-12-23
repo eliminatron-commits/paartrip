@@ -1,6 +1,6 @@
 // Die Ente: landet nachts auf der Reling, sieht sich um und fliegt weiter. Einzelteile in cm, Blick nach rechts,
 // Ursprung im Hüftgelenk; zusammengesetzt wird sie je Bild aus einer Pose.
-import { rng, lerp, paint } from './kit.js';
+import { rng, lerp, paint } from '../kit.js';
 
 const TORSO = 'M8 -12.5C13 -12 17.500 -8 17.500 -1.500C17.500 5 12 9 4 10C-5 11 -13 9 -19 4.500C-23 2 -27 0 -32 -1.500C-33 -2.600 -32.600 -4 -31 -4.400C-25 -6 -21 -8 -15 -10.500C-8 -13 1 -14 8 -12.500Z';
 function torso(s) {

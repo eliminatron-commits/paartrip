@@ -180,11 +180,13 @@ Wunsch des Nutzers, hat Vorrang vor allem anderen in diesem Plan. Gilt, während
 | Phase | Inhalt | Fertig, wenn |
 | --- | --- | --- |
 | **A Bestand sichern** | 6.4 Punkte 1–6; Lücke „nicht aktualisierte App“ schließen; veröffentlichen | Tests grün gegen unveränderte Oberfläche; Nutzer sieht auf beiden iPhones Haus und Bus wie bisher |
-| **B Machbarkeit am Gerät** | ein Film („Casting off“) in der Engine, Spieler, ruhige Fassung, Ton, Geste. Zum Ausprobieren über einen Knopf in Settings, ohne Hinweis auf Kapitel 3; danach entfernt | auf beiden iPhones flüssig (Median ≤ 17 ms, im Stromsparmodus ≤ 34), dreimal App-Wechsel überstanden, Nutzer sagt „wow“ |
+| **B Machbarkeit am Gerät** (gebaut am 2026-12-23, Abweichungen siehe unten; das Urteil auf den iPhones steht aus) | ein Film („Casting off“) in der Engine, Spieler, ruhige Fassung, Ton, Geste. Zum Ausprobieren über einen Knopf in Settings, ohne Hinweis auf Kapitel 3; danach entfernt | auf beiden iPhones flüssig (Median ≤ 17 ms, im Stromsparmodus ≤ 34), dreimal App-Wechsel überstanden, Nutzer sagt „wow“ |
 | **C Einbau** | Schema, `checkFilms`, eigener Teil, `due.ts`, Merker, Tagebuch, Ausfälle | Abschnitte 4 und 7 grün auf Windows und im Linux-Nachbau |
 | **D Reise zur See** | `vehicle`, Seekarte, Kurswahl, Postkartenmarke | 6.4 Punkt 3 weiter Zeichen für Zeichen gleich |
 | **E Filme und Inhalte** | je Film: Drehbuch → Kontaktbogen → strenge Gutachter → Freigabe. Liegt bis zum Schluss außerhalb von `content/` | jedes Motiv auf den ersten Blick erkannt, Größen eingehalten |
 | **F Abnahme** | Durchlauf 1 → 2 → 3 mit zwei Geräten, 6.4 Punkte 7–9, Update auf den iPhones **vor** dem letzten Tag von Kapitel 2 | alles grün, beide iPhones aktuell |
+
+**Phase B weicht an diesen Stellen vom Plan ab:** Drehbuch in `src/film/casting-off/script.ts` statt in `content/` (dorthin gehört es erst mit dem fertigen Kapitel). Das Bild ist weiter der Probefilm in JavaScript, nicht in allgemeine Bausteine zerlegt; das lohnt erst, wenn er auf dem iPhone läuft. Die ruhige Fassung ohne WebGL zeigt die Texte im Abendhimmel statt einer Zeichnung, weil es zu Kapitel 3 noch keine gibt. Drei Texturen sind größer als 1024² (die größte 1820×2028); zusammen sind es 75 MB, unter der Grenze von 150. Neu gegenüber dem Plan: Wake Lock gegen die Bildschirmsperre, und nach einem Absturz läuft zuerst die Fassung ganz ohne Grafik.
 
 Jeder Push auf `main` erreicht echte Geräte und braucht die Zustimmung des Nutzers. Reicht die Zeit nicht, zuerst Filme streichen: Auftakt, Meeresleuchten und Heimkehr tragen das Kapitel; die übrigen Szenen funktionieren ohne Film.
 

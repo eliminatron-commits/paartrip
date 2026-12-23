@@ -16,6 +16,7 @@
   import { arrive } from './lib/motion.ts';
   import { setMusicScreen } from './lib/audio.ts';
   import { ui } from './lib/ui.svelte.ts';
+  import FilmScene from './screens/film/FilmScene.svelte';
   import GiftsScreen from './screens/gifts/GiftsScreen.svelte';
   import HomeScreen from './screens/home/HomeScreen.svelte';
   import PastChapterScreen from './screens/home/PastChapterScreen.svelte';
@@ -89,7 +90,8 @@
   });
 </script>
 
-<div class="app">
+<!-- Unter einem Film ruht die App: nicht zu sehen, nicht zu bedienen, und ihre Zeichnungen werden nicht mitgerechnet. -->
+<div class="app" class:resting={ui.film !== null} inert={ui.film !== null}>
   <TopBar />
   <SyncNotice />
 
@@ -146,12 +148,19 @@
     <OpeningScene {view} {chapter} {opening} />
   {/if}
 </div>
+{#if ui.film}
+  {#key ui.film}<FilmScene id={ui.film} />{/key}
+{/if}
 
 <style>
   .app {
     height: 100dvh;
     display: flex;
     flex-direction: column;
+  }
+
+  .resting {
+    visibility: hidden;
   }
 
   main {

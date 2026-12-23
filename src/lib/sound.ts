@@ -72,6 +72,8 @@ export interface SoundPlayer {
   suspend(): void;
   /** Spielt den Klang, wenn Ton eingeschaltet ist und der Kontext läuft; sonst geschieht nichts. Wirft nie. */
   play(name: SoundName): void;
+  /** Der laufende Kontext für die Geräusche eines Films (ambience.ts); null, wenn Ton aus ist oder der Kontext nicht läuft. */
+  context(): SoundContext | null;
 }
 
 /** Plant alle Töne eines Klangs mit sanfter Hüllkurve auf dem Kontext ein. */
@@ -131,6 +133,9 @@ export function createSoundPlayer(options: {
         // Kontext ist schon weg
       }
     },
+    context() {
+      return options.enabled() && ctx?.state === 'running' ? ctx : null;
+    },
     play(name) {
       try {
         if (!options.enabled() || !ctx) return;
@@ -164,7 +169,7 @@ export function initSound(enabled: () => boolean): SoundPlayer {
     (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
 
   if (!Ctor) {
-    return { unlock() {}, suspend() {}, play() {} };
+    return { unlock() {}, suspend() {}, play() {}, context: () => null };
   }
 
   const player = createSoundPlayer({ createContext: () => new Ctor(), enabled });
