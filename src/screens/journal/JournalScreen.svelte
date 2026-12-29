@@ -2,9 +2,11 @@
   // Reisetagebuch (seit Phase 10): die Doppelseite eines erreichten Halts. Links die Postkarte, rechts, was das Paar
   // dort erlebt hat – Fotos als Abzüge, Notizen als Zettel, aufgedeckte Fragen kurz mit Herz, am Ende die Szene.
   // Alles kommt aus `journalPage` (src/lib/trip.ts): nur erledigte Aufgaben, nichts Verborgenes, keine Rätsel, keine
-  // Aufgaben im echten Leben, keine Geschenke. Nur erreichte Halte lassen sich aufschlagen und umblättern.
+  // Aufgaben im echten Leben, keine Geschenke. Unter der Postkarte liegen die Filme des Halts zum Wiederansehen. Nur erreichte Halte lassen sich aufschlagen und umblättern.
   import type { TripChapter } from '../../../shared/content-schema.ts';
   import type { HouseView } from '../../../shared/model.ts';
+  import FilmIcon from '../../components/FilmIcon.svelte';
+  import { filmsAt } from '../../film/due.ts';
   import { namesOf } from '../../lib/house.ts';
   import { session, updateSettings } from '../../lib/session.svelte.ts';
   import { holdDots } from '../../lib/tasks.ts';
@@ -26,6 +28,7 @@
   const leg = $derived(arrived > 0 ? (legs[index] ?? null) : null);
   const names = $derived(namesOf(view.players));
   const page = $derived(leg ? journalPage(record, chapter, leg, names, view.you) : null);
+  const films = $derived(leg ? filmsAt(record, chapter, leg) : []);
   const days = $derived(page?.days ? spanLabel(page.days.from, page.days.to) : null);
   const before = $derived(index > 0 ? (legs[index - 1] ?? null) : null);
   const after = $derived(index + 1 < arrived ? (legs[index + 1] ?? null) : null);
@@ -70,6 +73,19 @@
       <div class="spread">
         <section class="leaf left" aria-label="Postcard from {nameInText(leg.stop)}">
           <Postcard stop={leg.stop} to="{names.a} & {names.b}" arrivedAt={page.days?.from ?? null} />
+          {#if films.length > 0}
+            <ul class="films" aria-label="Films from {nameInText(leg.stop)}">
+              {#each films as film (film.id)}
+                <li>
+                  <button type="button" class="plain" data-testid="journal-film" data-film={film.id} aria-label="Watch the film: {film.title}" onclick={() => (ui.film = film.id)}>
+                    <FilmIcon />
+                    <span class="title">{film.title}</span>
+                    <span class="hint">Watch</span>
+                  </button>
+                </li>
+              {/each}
+            </ul>
+          {/if}
         </section>
 
         <section class="leaf right" aria-label="Memories from {nameInText(leg.stop)}">
@@ -322,6 +338,47 @@
       border-top: 0;
       border-left: 2px dashed color-mix(in srgb, var(--ink) 30%, transparent);
     }
+  }
+
+  /* Filme: je einer als Streifen Papier unter der Postkarte. */
+  .films {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .films button {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 52px;
+    padding: 8px 16px 8px 14px;
+    border-radius: 10px;
+    background: var(--cream);
+    box-shadow:
+      inset 0 0 0 1px color-mix(in srgb, var(--wood) 16%, transparent),
+      0 8px 14px -12px color-mix(in srgb, var(--ink) 70%, transparent);
+    color: var(--petrol);
+    text-align: left;
+  }
+
+  .films .title {
+    flex: 1;
+    min-width: 0;
+    font-family: var(--font-title);
+    font-size: 1.1rem;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+  }
+
+  .films .hint {
+    color: var(--ink-soft);
+    font-size: 0.9rem;
+    font-weight: 700;
   }
 
   .item {

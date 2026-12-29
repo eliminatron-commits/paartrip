@@ -299,11 +299,11 @@ describe('Testkapitel (nur mit --with-test-chapter): folgen auf die echten Kapit
   it('mit --with-test-chapter stehen die Testkapitel hinter den echten; die Test-Reise hat Bus, Karten und Halte der echten Reise', () => {
     const real = buildReal('real-only-2', false);
     const content = buildReal('with-test', true);
-    // Die echten Kapitel bleiben unverändert, danach kommen Haus, Reise und winziges Haus – gefunden über ihr Präfix.
+    // Die echten Kapitel bleiben unverändert, danach kommen Haus, Reise, winziges Haus, Seereise und noch ein winziges Haus – gefunden über ihr Präfix.
     expect(content.chapters.slice(0, real.chapters.length)).toEqual(real.chapters);
     const tests = content.chapters.slice(real.chapters.length);
     expect(tests.map((c) => c.number)).toEqual(tests.map((_, i) => real.chapters.length + i + 1));
-    expect(tests.map((c) => TEST_PREFIXES.findIndex((prefix) => c.taskOrder.every((id) => id.startsWith(prefix))))).toEqual([0, 1, 2]);
+    expect(tests.map((c) => TEST_PREFIXES.findIndex((prefix) => c.taskOrder.every((id) => id.startsWith(prefix))))).toEqual([0, 1, 2, 3, 4]);
 
     const realTrip = real.chapters.find((c) => c.kind === 'trip')!;
     const testTrip = tests.find((c) => c.kind === 'trip')!;

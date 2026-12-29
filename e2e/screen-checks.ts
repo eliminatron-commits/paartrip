@@ -66,3 +66,43 @@ export async function checkScreen(page: Page, name: string, area: SafeArea = SAF
   expect(await inSafeAreas(page, area), `${name}: in den Rändern`).toEqual([]);
   expect(await smallTargets(page), `${name}: zu kleine Tap-Ziele`).toEqual([]);
 }
+
+/**
+ * Kontrast der Schrift zu dem, was hinter ihr zu sehen ist (Mittel je Zeile); der schlechteste zählt. Gemessen wird am fertigen
+ * Bild mit durchsichtiger Schrift ohne ihren Schatten – der hilft beim Lesen, zählt hier aber nicht mit.
+ */
+export async function textContrast(page: Page): Promise<number> {
+  const lines = await page.evaluate(() =>
+    [...document.querySelectorAll('[data-testid="film-text"] span')].flatMap((line) => {
+      const range = document.createRange();
+      range.selectNodeContents(line);
+      return [...range.getClientRects()].map(({ x, y, width, height }) => ({ x, y, width, height, color: getComputedStyle(line).color.match(/[\d.]+/g)!.map(Number) }));
+    }),
+  );
+  const hidden = await page.addStyleTag({ content: '[data-testid="film-text"]{color:transparent!important;text-shadow:none!important}' });
+  const picture = (await page.screenshot()).toString('base64');
+  await hidden.evaluate((element) => (element as unknown as HTMLElement).remove());
+  return page.evaluate(
+    async ({ picture, lines }) => {
+      const image = new Image();
+      image.src = `data:image/png;base64,${picture}`;
+      await image.decode();
+      const canvas = document.createElement('canvas');
+      canvas.width = image.width;
+      canvas.height = image.height;
+      const pen = canvas.getContext('2d')!;
+      pen.drawImage(image, 0, 0);
+      const scale = image.width / innerWidth;
+      const linear = (value: number) => (value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
+      const light = (r: number, g: number, b: number) => 0.2126 * linear(r / 255) + 0.7152 * linear(g / 255) + 0.0722 * linear(b / 255);
+      const ratios = lines.map(({ x, y, width, height, color }) => {
+        const { data } = pen.getImageData(x * scale, y * scale, width * scale, height * scale);
+        let sum = 0;
+        for (let i = 0; i < data.length; i += 4) sum += light(data[i]!, data[i + 1]!, data[i + 2]!);
+        return (light(color[0]!, color[1]!, color[2]!) + 0.05) / (sum / (data.length / 4) + 0.05);
+      });
+      return Number(Math.min(...ratios).toFixed(2));
+    },
+    { picture, lines },
+  );
+}

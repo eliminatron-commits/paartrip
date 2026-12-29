@@ -12,6 +12,7 @@ import {
   checkContent,
   type Content,
   couponsFileSchema,
+  filmFileSchema,
   mapFileSchema,
   type Opening,
   openingFileSchema,
@@ -167,6 +168,7 @@ async function readChapter(dir: string): Promise<Chapter | null> {
   const coupons = (await readJson(couponsFileSchema, join(dir, 'coupons.json'))) ?? [];
   const roof = await optionalArt(join(dir, 'roof.svg'));
   const opening = await readOpening(dir);
+  const films = await readItems(filmFileSchema, join(dir, 'films'));
   if (!file) return null;
   if (basename(dir) !== `chapter-${file.number}`) problems.push(`${dir}: number ${file.number} passt nicht zum Ordnernamen`);
   return {
@@ -178,8 +180,9 @@ async function readChapter(dir: string): Promise<Chapter | null> {
     coupons,
     ...(roof ? { roof } : {}),
     ...(opening ? { opening } : {}),
-    // Nur ausgeben, was es gibt: Kapitel ohne Route bleiben im Bündel unverändert.
+    // Nur ausgeben, was es gibt: Kapitel ohne Route und Filme bleiben im Bündel unverändert.
     ...(route ? { route } : {}),
+    ...(films.length > 0 ? { films } : {}),
   };
 }
 

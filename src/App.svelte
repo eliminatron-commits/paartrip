@@ -13,6 +13,8 @@
   import { openingFor } from './lib/opening.ts';
   import { session } from './lib/session.svelte.ts';
   import { todayWaits } from './lib/tasks.ts';
+  import { filmDue, findFilm } from './film/due.ts';
+  import { noted } from './film/seen.ts';
   import { arrive } from './lib/motion.ts';
   import { setMusicScreen } from './lib/audio.ts';
   import { ui } from './lib/ui.svelte.ts';
@@ -35,6 +37,21 @@
   const move = $derived(nextMove(moves));
   const milestone = $derived(view ? unseenMilestone(view, session.queued) : null);
   const opening = $derived(view && chapter ? openingFor(view, chapter, [...session.settings.openingsSeen, ...ui.openingsLeft]) : null);
+  /**
+   * Ein Film kommt von selbst. Der vor der Szene eines Meilensteins gehört zu ihr und kommt immer; jeder andere wartet, bis nichts
+   * ansteht, und nur einer je Öffnen der App – der nächste liegt als stiller Knopf auf Home.
+   */
+  const due = $derived(view && chapter && view.players.b && ui.film === null ? filmDue(view, chapter, noted('filmsShown'), session.queued) : null);
+  const beforeScene = $derived(due?.when.at === 'milestone');
+  const free = $derived(!opening && !ui.departing && !ui.settings && ui.placing === null && !ui.filmOffered);
+  // Vor dem Zeichnen: Sonst stünde die Szene, vor die er gehört, einen Augenblick lang da.
+  $effect.pre(() => {
+    if (!due || (!beforeScene && !free)) return;
+    ui.filmOffered = true;
+    ui.film = due.id;
+  });
+  const film = $derived(ui.film ? findFilm(content, ui.film) : null);
+
   const waiting = $derived({
     home: myTurn(moves),
     today: view && chapter ? todayWaits(view, chapter, session.queued, content) : false,
@@ -90,8 +107,15 @@
   });
 </script>
 
+<!-- Wer die App wieder öffnet (iOS holt sie nur aus dem Hintergrund zurück), darf wieder einen Film angeboten bekommen. -->
+<svelte:document
+  onvisibilitychange={() => {
+    if (document.visibilityState === 'visible' && ui.film === null) ui.filmOffered = false;
+  }}
+/>
+
 <!-- Unter einem Film ruht die App: nicht zu sehen, nicht zu bedienen, und ihre Zeichnungen werden nicht mitgerechnet. -->
-<div class="app" class:resting={ui.film !== null} inert={ui.film !== null}>
+<div class="app" class:resting={film !== null} inert={film !== null}>
   <TopBar />
   <SyncNotice />
 
@@ -140,7 +164,9 @@
   <!-- Über der unteren Leiste – und über dem Knopf des Auftakts, der auch aus den Einstellungen heraus erscheinen kann. -->
   <UpdateBanner raised={view !== null && (!ui.settings || opening !== null)} />
 
-  {#if view && chapter && milestone && view.players.b}
+  {#if film || beforeScene}
+    <!-- Szene und Auftakt warten, bis der Film vorbei ist. -->
+  {:else if view && chapter && milestone && view.players.b}
     {#key milestone.at}
       <MilestoneScene {view} {chapter} {milestone} />
     {/key}
@@ -148,8 +174,8 @@
     <OpeningScene {view} {chapter} {opening} />
   {/if}
 </div>
-{#if ui.film}
-  {#key ui.film}<FilmScene id={ui.film} />{/key}
+{#if film}
+  {#key film.film.id}<FilmScene {...film} />{/key}
 {/if}
 
 <style>
@@ -159,8 +185,10 @@
     flex-direction: column;
   }
 
+  /* Erst, wenn der Film ganz aufgeblendet ist (FilmScene, .cover). */
   .resting {
     visibility: hidden;
+    transition: visibility 0s 0.4s;
   }
 
   main {

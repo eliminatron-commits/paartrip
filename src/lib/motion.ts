@@ -82,6 +82,15 @@ export function depart(_node: Element): TransitionConfig {
   };
 }
 
+/** So lange ist die Abfahrt zu sehen. Ein Film, der danach kommt, blendet schon über ihr Ende – die App dahinter blitzt nicht auf. */
+export const departing = (): number => (calm() ? 0 : DEPART_MS - 300);
+
+/** Ein Film ist vorbei: Er gibt weich den Blick auf das frei, was unter ihm liegt. */
+export function lift(_node: Element): TransitionConfig {
+  if (calm()) return { duration: 0 };
+  return { duration: 400, css: (t) => `opacity: ${t}` };
+}
+
 /** Die Szene bleibt stehen, bis der Bus aus dem Bild ist, und gibt erst dann den Blick auf die App frei. */
 export function curtain(_node: Element): TransitionConfig {
   if (calm()) return { duration: 0 };

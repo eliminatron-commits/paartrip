@@ -1,5 +1,6 @@
-// Ein live gerechneter Film: was der Abspieler vom Bild erwartet und wie ein Drehbuch aussieht. Reine Funktionen ohne Browser,
-// damit Vitest sie prüfen kann. Zeiten sind Filmsekunden ab dem ersten Bild.
+// Ein live gerechneter Film: was der Abspieler vom Bild erwartet und wie er das Drehbuch liest (seine Form: shared/film-script.ts).
+// Reine Funktionen ohne Browser, damit Vitest sie prüfen kann. Zeiten sind Filmsekunden ab dem ersten Bild.
+import type { FilmScript } from '../../shared/film-script.ts';
 
 /** Ein aufgebauter Film auf seinem Canvas. Ein Bild hängt nur von den Argumenten und der Bildgröße ab. */
 export interface Film {
@@ -26,49 +27,12 @@ export interface FilmModule {
   createFilm(canvas: HTMLCanvasElement, options?: { onStep?: () => void; keep?: boolean }): Promise<Film>;
 }
 
-/** Text über dem Bild. `lines` bricht nur an diesen Stellen um, solange der Bildschirm breit genug ist. */
-export interface Caption {
-  kind: 'say' | 'title' | 'sub';
-  lines: readonly string[];
-  from: number;
-  to: number;
-}
-
-/** Eine Seite der ruhigen Fassung: ein Standbild (Zeit für renderStill) und die Texte (Index), die dazu gehören. */
-export interface StillPage {
-  still: number;
-  captions: readonly number[];
-  /** Bis zu dieser Filmzeit gehört das Geschehen zu dieser Seite – falls der Film mittendrin auf Standbilder wechselt. */
-  until: number;
-}
-
-/**
- * Die eine Stelle, an der die Handlung auf eine Geste wartet: Zwischen `from` und `to` läuft sie nur, solange gehalten wird.
- * Von selbst geht es nie weiter (Wunsch des Nutzers, 2026-12-23); wer nicht mag, hat "Skip".
- */
-export interface Gate {
-  from: number;
-  to: number;
-  label: string;
-}
-
-export type Loop = 'waves' | 'wind';
-export type Cue = 'rope' | 'splash' | 'wood' | 'sail' | 'wings' | 'bell';
-
-/** Lautstärke 0…1 an einzelnen Zeitpunkten, dazwischen geradlinig. */
+export type { FilmScript };
+export type Caption = FilmScript['captions'][number];
+export type Gate = NonNullable<FilmScript['gate']>;
+export type Loop = keyof FilmScript['loops'];
+export type Cue = FilmScript['cues'][number]['cue'];
 export type Level = readonly (readonly [time: number, value: number])[];
-
-export interface FilmScript {
-  title: string;
-  seconds: number;
-  captions: readonly Caption[];
-  pages: readonly StillPage[];
-  gate: Gate | null;
-  /** Das Lied unter dem Film und seine Lautstärke im Verhältnis zur gewohnten. */
-  music: { track: 'day' | 'night' | 'pulse'; level: number };
-  loops: Record<Loop, Level>;
-  cues: readonly { at: number; cue: Cue }[];
-}
 
 /** Dieselbe weiche Kurve wie im Bild (kit.js). */
 export function smooth(from: number, to: number, x: number): number {
@@ -82,13 +46,13 @@ const RISE_PX = 10;
 
 /** Welche Texte zur Zeit t im Bild stehen (Index in `captions`). */
 export function captionsAt(script: Pick<FilmScript, 'captions'>, time: number): number[] {
-  return script.captions.flatMap((caption, index) => (time > caption.from && time < caption.to ? [index] : []));
+  return script.captions.flatMap((caption, index) => (time > caption.from && time < (caption.to ?? Infinity) ? [index] : []));
 }
 
-/** Deckkraft und Versatz eines Texts: blendet auf und steigt dabei ein wenig, blendet aus. */
+/** Deckkraft und Versatz eines Texts: blendet auf und steigt dabei ein wenig, blendet aus (ohne `to` nie). */
 export function captionLook(caption: Pick<Caption, 'from' | 'to'>, time: number): { opacity: number; rise: number } {
   return {
-    opacity: smooth(caption.from, caption.from + APPEAR, time) * (1 - smooth(caption.to - LEAVE, caption.to, time)),
+    opacity: smooth(caption.from, caption.from + APPEAR, time) * (caption.to === undefined ? 1 : 1 - smooth(caption.to - LEAVE, caption.to, time)),
     rise: (1 - smooth(caption.from, caption.from + APPEAR + 0.2, time)) * RISE_PX,
   };
 }
@@ -96,7 +60,7 @@ export function captionLook(caption: Pick<Caption, 'from' | 'to'>, time: number)
 /** Am Anfang hellt sich das Bild aus der Nacht auf: 1 = dunkel, 0 = frei. */
 export const darknessAt = (time: number): number => 1 - smooth(-0.1, 1.5, time);
 
-export function levelAt(level: Level, time: number): number {
+export function levelAt(level: Level = [], time: number): number {
   const next = level.findIndex(([at]) => at >= time);
   if (next === 0) return level[0]![1];
   if (next < 0) return level.at(-1)?.[1] ?? 0;
@@ -112,7 +76,7 @@ export function cuesBetween(script: Pick<FilmScript, 'cues'>, after: number, unt
 
 /** Die Seite der ruhigen Fassung, zu der eine Filmzeit gehört. */
 export function pageAt(script: Pick<FilmScript, 'pages'>, time: number): number {
-  const page = script.pages.findIndex(({ until }) => time < until);
+  const page = script.pages.findIndex(({ until }) => until === undefined || time < until);
   return page < 0 ? script.pages.length - 1 : page;
 }
 

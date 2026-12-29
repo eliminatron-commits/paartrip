@@ -4,7 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import production from '../generated/content-rules.json';
 import withNext from '../generated-next/content-rules.json';
-import { EPILOGUE_PREFIX, TEST_PREFIX, TRIP_PREFIX } from '../scripts/test-chapter.ts';
+import { EPILOGUE_PREFIX, HARBOUR_PREFIX, TEST_PREFIX, TRIP_PREFIX, VOYAGE_PREFIX } from '../scripts/test-chapter.ts';
 import type { Action, ActionBody } from './actions.ts';
 import { finishingSteps } from './autoplay.ts';
 import type { RulesContent } from './content-schema.ts';
@@ -122,11 +122,15 @@ describe('Testkapitel', () => {
       [real + 1, 'house'],
       [real + 2, 'trip'],
       [real + 3, 'house'],
+      [real + 4, 'trip'],
+      [real + 5, 'house'],
     ]);
-    const [house, trip, epilogue] = tests;
+    const [house, trip, epilogue, voyage, harbour] = tests;
     expect(chapterWith(WITH_TEST, TEST_PREFIX)).toBe(house);
     expect(chapterWith(WITH_TEST, TRIP_PREFIX)).toBe(trip);
     expect(chapterWith(WITH_TEST, EPILOGUE_PREFIX)).toBe(epilogue);
+    expect(chapterWith(WITH_TEST, VOYAGE_PREFIX)).toBe(voyage);
+    expect(chapterWith(WITH_TEST, HARBOUR_PREFIX)).toBe(harbour);
     const one = REAL.chapters[0]!;
     expect(house!.milestones).toEqual([5, 10]);
     expect(house!.milestones.every((m) => one.milestones.includes(m))).toBe(true);

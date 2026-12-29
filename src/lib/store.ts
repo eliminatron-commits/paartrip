@@ -38,6 +38,10 @@ export interface Settings {
   postcardsSeen: string[];
   /** Kapitel, deren Auftakt dieses Gerät schon gezeigt hat (src/lib/opening.ts, openingKey). */
   openingsSeen: string[];
+  /** Filme, deren Titelkarte dieses Gerät beantwortet hat ("Watch" oder "Later"): Sie kommen nicht mehr von selbst (src/film/due.ts, filmKey). */
+  filmsShown: string[];
+  /** Filme, die auf diesem Gerät zu Ende gesehen oder übersprungen wurden: Home bietet sie nicht mehr an. */
+  filmsSeen: string[];
   /**
    * Filme, die gerade laufen: gesichert vor dem ersten Bild, gelöscht am Ende und bei jedem Verlassen der App. Steht beim
    * Start noch einer hier, hat iOS die App mitten im Film beendet – dann bietet sie zuerst die ruhige Fassung an.
@@ -47,7 +51,7 @@ export interface Settings {
   filmReport: FilmReport | null;
 }
 
-export const DEFAULT_SETTINGS: Settings = { push: false, sound: true, music: true, introSeen: [], draft: null, postcardsSeen: [], openingsSeen: [], filmTries: [], filmReport: null };
+export const DEFAULT_SETTINGS: Settings = { push: false, sound: true, music: true, introSeen: [], draft: null, postcardsSeen: [], openingsSeen: [], filmsShown: [], filmsSeen: [], filmTries: [], filmReport: null };
 
 /** Die Sicht, wie eine frühere Version der App sie gespeichert hat: ohne Kapitelliste, Gutscheine ohne Kapitel. */
 export type CachedView = Omit<HouseView, 'past' | 'coupons'> & {

@@ -37,7 +37,10 @@ export interface PlayerOptions {
   canvas: () => HTMLCanvasElement | null;
   /** Nach jedem Bild: Texte und Abblende folgen der Filmzeit. */
   paint: (time: number) => void;
-  onClose: () => void;
+  /** Aus dem Tipp auf "Watch", noch bevor etwas geladen ist: Ab hier kommt der Film nicht mehr von selbst. */
+  onStart: () => void;
+  /** `later`: noch auf der Titelkarte verschoben; sonst gilt der Film als gesehen, auch wenn er übersprungen wurde. */
+  onClose: (how: 'later' | 'seen') => void;
 }
 
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -74,7 +77,7 @@ export function createPlayer(options: PlayerOptions) {
   const clock = createFrameClock();
   const quality = createQuality();
   const meter = createMeter();
-  let playback = createPlayback(script.seconds, script.gate);
+  let playback = createPlayback(script.seconds, script.gate ?? null);
   let module: FilmModule | null = null;
   let film: Film | null = null;
   let audio: ReturnType<typeof startFilmAudio> | null = null;
@@ -344,6 +347,7 @@ export function createPlayer(options: PlayerOptions) {
     /** Aus dem Tipp auf der Titelkarte. `still`: ruhige Fassung ohne Bilder, nach einem Absturz der sichere Weg. */
     async watch(still = false): Promise<void> {
       if (view.stage !== 'card') return;
+      options.onStart();
       view.stage = 'loading';
       audio = startFilmAudio(script.music);
       if (still) return showPages(false, 0);
@@ -391,6 +395,7 @@ export function createPlayer(options: PlayerOptions) {
     close(): void {
       if (closed) return;
       closed = true;
+      const how = view.stage === 'card' ? 'later' : 'seen';
       dropFilm();
       document.removeEventListener('visibilitychange', onVisibility);
       window.removeEventListener('resize', onResize);
@@ -398,7 +403,7 @@ export function createPlayer(options: PlayerOptions) {
       maySleep();
       if (!view.ended && full) void setTry(false).then(() => saveReport(false));
       else void setTry(false);
-      options.onClose();
+      options.onClose(how);
     },
   };
 
@@ -412,12 +417,12 @@ export function createPlayer(options: PlayerOptions) {
       /** Hält den Lauf an und zeichnet die Zeit t. */
       seek(time: number) {
         cancelAnimationFrame(request);
-        playback = createPlayback(script.seconds, script.gate, time);
+        playback = createPlayback(script.seconds, script.gate ?? null, time);
         draw();
       },
       /** Lässt den Film ab der Zeit t weiterlaufen. */
       runFrom(time: number) {
-        playback = createPlayback(script.seconds, script.gate, time);
+        playback = createPlayback(script.seconds, script.gate ?? null, time);
         roll();
       },
       /** Nimmt dem Film die Grafik weg; mit `back` bekommt er sie gleich wieder, sonst nie. */
@@ -438,5 +443,5 @@ export function playFilm(id: string): void {
   ui.film = id;
 }
 
-// Nur im Test-Build: Noch zeigt kein Kapitel einen Film, die Browser-Tests öffnen ihn deshalb selbst.
+// Nur im Test-Build: So öffnen die Tests des Abspielers einen Film, ohne erst eine Reise bis zu seiner Stelle zu spielen.
 if (__TEST_HOOKS__) (window as unknown as { playFilm?: unknown }).playFilm = playFilm;

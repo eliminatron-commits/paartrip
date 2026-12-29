@@ -3,7 +3,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, it } from 'vitest';
-import { TEST_PREFIXES } from './test-chapter.ts';
+import { TEST_PREFIXES, TEST_TITLES } from './test-chapter.ts';
 
 function files(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
@@ -19,7 +19,7 @@ it('generated/ enthält genau die Kapitel aus content/ und nichts aus dem Testka
     const content = JSON.parse(text) as { chapters: { number: number }[] };
     expect(content.chapters.map((c) => `chapter-${c.number}`).sort(), file).toEqual(dirs.sort());
     for (const prefix of TEST_PREFIXES) expect(text, file).not.toContain(`"${prefix}`);
-    for (const title of ['Test Chapter', 'Test Trip', 'Test Epilogue']) expect(text, file).not.toContain(title);
+    for (const title of TEST_TITLES) expect(text, file).not.toContain(title);
   }
 });
 
@@ -31,9 +31,9 @@ it('Kapitel 2 steckt mit Route und Zeichnungen im App-Bündel, der Worker bekomm
   const rulesText = readFileSync('generated/content-rules.json', 'utf8');
   const rules = JSON.parse(rulesText) as { chapters: Record<string, unknown>[] };
   expect(rules.chapters.length).toBe(app.chapters.length);
-  // Keine Route, keine Szenen, kein Auftakt, kein Dach und keine Zeichnungen – nur, was die Spielregeln brauchen.
+  // Keine Route, keine Szenen, kein Auftakt, keine Filme, kein Dach und keine Zeichnungen – nur, was die Spielregeln brauchen.
   for (const chapter of rules.chapters) {
-    for (const key of ['route', 'story', 'roof', 'opening']) expect(chapter, key).not.toHaveProperty(key);
+    for (const key of ['route', 'story', 'roof', 'opening', 'films']) expect(chapter, key).not.toHaveProperty(key);
   }
   expect(rulesText).not.toMatch(/"(art|front|ferryArt|postcard|viewBox)"/);
   expect(rulesText).not.toContain('<svg');

@@ -13,13 +13,21 @@
 // Gibt es unter den echten Kapiteln eine Reise (seit Phase 11: Kapitel 2), kommen zwei weitere Kapitel dazu:
 // "Test Trip" (t3-) ist eine Reise mit Bus, Karten und Halten der echten Reise und eigenen, kurzen Halten;
 // t4- ist ein winziges Haus danach – nur damit sich die abgeschlossene Reise ansehen lässt.
-import type { Chapter, Content, KnowMeTask, Piece, Route, ShareTask, SvgArt, Task } from '../shared/content-schema.ts';
+//
+// Dahinter liegt "Test Voyage" (t5-), eine Seereise mit Auftakt und Filmen (Kapitel 3, Phase C): drei Halte zu je zwei
+// Aufgaben, alle Zeichnungen nur einfarbige Flächen. Ihre Filme malen das Bild von „Casting off“ und lesen dessen Drehbuch aus
+// test-film.json – je einer zu jedem Anlass. t6- ist wieder ein winziges Haus danach.
+import { type Chapter, type Content, filmFileSchema, type FilmScript, type KnowMeTask, type Piece, type Route, type ShareTask, type SvgArt, type Task } from '../shared/content-schema.ts';
+import testFilm from './test-film.json' with { type: 'json' };
 
 export const TEST_PREFIX = 't2-';
 export const TRIP_PREFIX = 't3-';
 export const EPILOGUE_PREFIX = 't4-';
-/** Alle Präfixe der Testkapitel; nichts davon darf in generated/ stehen. */
-export const TEST_PREFIXES = [TEST_PREFIX, TRIP_PREFIX, EPILOGUE_PREFIX];
+export const VOYAGE_PREFIX = 't5-';
+export const HARBOUR_PREFIX = 't6-';
+/** Alle Präfixe der Testkapitel in Spielreihenfolge; nichts davon darf in generated/ stehen. */
+export const TEST_PREFIXES = [TEST_PREFIX, TRIP_PREFIX, EPILOGUE_PREFIX, VOYAGE_PREFIX, HARBOUR_PREFIX];
+export const TEST_TITLES = ['Test Chapter', 'Test Trip', 'Test Epilogue', 'Test Voyage', 'Test Harbour'];
 
 const TASKS = 10;
 
@@ -90,7 +98,19 @@ export function withTestChapter(content: Content): Content {
   const withHouse: Content = { ...content, chapters: [...content.chapters, chapter] };
   const real = content.chapters.find((c) => c.kind === 'trip' && c.route);
   if (!real?.route) return withHouse;
-  return { ...withHouse, chapters: [...withHouse.chapters, testTrip(first, real, real.route, number + 1), epilogue(first, number + 2)] };
+  const harbour = epilogue(first, number + 4, HARBOUR_PREFIX, 'Test Harbour');
+  return {
+    // Der Untertitel des Films steht (noch) in keinem echten Kapitel.
+    viTerms: [...withHouse.viTerms, { term: VOYAGE_TERM, meaning: 'on the way back to our own home', where: ['Test Voyage'] }],
+    chapters: [
+      ...withHouse.chapters,
+      testTrip(first, real, real.route, number + 1),
+      epilogue(first, number + 2, EPILOGUE_PREFIX, 'Test Epilogue'),
+      testVoyage(first, number + 3),
+      // Wenige Stücke genügen: Das Test-Bündel liegt nahe an der Grenze des Precache (vite.config.ts).
+      { ...harbour, pieces: harbour.pieces.slice(0, 5) },
+    ],
+  };
 }
 
 // ---------------------------------------------------------------- Test-Reise (t3-)
@@ -180,10 +200,65 @@ function testTrip(first: Chapter, real: Chapter, realRoute: Route, number: numbe
   };
 }
 
-// ---------------------------------------------------------------- ein winziges Haus nach der Reise (t4-)
+// ---------------------------------------------------------------- Test-Seereise mit Filmen (t5-)
 
-function epilogue(first: Chapter, number: number): Chapter {
-  const p = EPILOGUE_PREFIX;
+const VOYAGE_TERM = 'Về nhà mình';
+
+/** Eine einfarbige Zeichnung: Hier geht es nicht ums Aussehen, und das Test-Bündel soll klein bleiben. */
+const flat = (width: number, height: number, ...bands: string[]): SvgArt => ({
+  viewBox: `0 0 ${width} ${height}`,
+  body: bands.map((color, i) => `<rect y="${(i * height) / bands.length}" width="${width}" height="${height / bands.length}" fill="${color}"/>`).join(''),
+});
+
+function testVoyage(first: Chapter, number: number): Chapter {
+  const p = VOYAGE_PREFIX;
+  const script = filmFileSchema.parse(testFilm);
+  const film = (id: string, title: string, when: FilmScript['when']): FilmScript => ({ ...script, id: `${p}${id}`, title, when });
+
+  const own: Task[] = [...FORMAT_QUESTIONS.slice(0, 2), ...SHARE_TASKS].map((task) => ({ ...task, id: `${p}${task.id.slice(TEST_PREFIX.length)}` }));
+  const borrowed = first.tasks.slice(0, 2).map((task) => ({ ...task, id: `${p}${task.id}` }));
+  const tasks = [...own, ...borrowed];
+  const milestones = [2, 4, 6];
+  const stops: Route['stops'] = (['pier', 'island', 'cape'] as const).map((id, i) => ({
+    id: `${p}${id}`,
+    name: ['Test Pier', 'Test Island', 'Test Cape'][i]!,
+    region: 'Test Sea',
+    map: `${p}sea`,
+    x: 100 + 100 * (i % 2),
+    y: 60 + 80 * i,
+    label: 'right',
+    postcard: { crop: { x: 300, y: 0, width: 450, height: 300 }, text: 'Greetings from a stop that only exists for testing. The sea is flat, the sky is flat, and we like it here.' },
+    art: flat(1200, 300, '#1F4E5A', '#C98B7B', ['#2F7C86', '#3E8E7E', '#5B7FA6'][i]!),
+  }));
+  return {
+    number,
+    kind: 'trip',
+    title: 'Test Voyage',
+    titleVi: VOYAGE_TERM,
+    rooms: [{ id: `${p}deck`, name: 'Deck', spots: [1, 2, 3, 4].map((n) => ({ id: `${p}deck-ground-${n}`, kind: 'ground', x: 80 * n, y: 260, size: 60 })), art: flat(400, 300, '#7A4A2E') }],
+    taskOrder: tasks.map((task) => task.id),
+    milestones,
+    build: { ...first.build, every: 3 },
+    tasks,
+    story: milestones.map((milestone, i) => ({ ...first.story[i]!, id: `${p}${first.story[i]!.id}`, milestone })),
+    pieces: ['rope', 'crate', 'bucket', 'anchor', 'barrel'].map((id) => ({ id: `${p}${id}`, name: `Test ${id}`, fits: ['ground'], art: flat(100, 100, '#C9A36B') })),
+    coupons: milestones.map((milestone) => ({ id: `${p}fixed-${milestone}`, milestone, from: 'a' as const, to: 'b' as const, text: 'A small surprise at sea' })),
+    opening: { text: OPENING_TEXT, art: flat(440, 520, '#2F7C86'), front: { viewBox: '0 0 440 520', body: '<rect x="120" y="330" width="200" height="80" fill="#F3E3C8"/>' } },
+    route: { maps: [{ id: `${p}sea`, name: 'Test Sea', art: flat(400, 300, '#2F7C86') }], stops },
+    films: [
+      film('film-opening', 'Casting off', { at: 'opening' }),
+      film('film-island', 'The Turn', { at: 'arrive', stop: `${p}island` }),
+      film('film-room', 'One More Room', { at: 'milestone', milestone: 4 }),
+      film('film-cape', 'Two Bottles', { at: 'arrive', stop: `${p}cape` }),
+    ],
+  };
+}
+
+const OPENING_TEXT = 'A small boat lies at the pier. It only exists for testing, but it does not mind. Somebody has put a rope on board, and somebody else has already lost it. You two take the oars and look at each other. It is time to go.';
+
+// ---------------------------------------------------------------- ein winziges Haus nach einer Reise (t4-, t6-)
+
+function epilogue(first: Chapter, number: number, p: string, title: string): Chapter {
   const room = first.rooms.find((r) => r.outdoor) ?? first.rooms[0];
   const task = first.tasks.find((t) => t.type === 'knowme');
   const scene = first.story[0];
@@ -195,7 +270,7 @@ function epilogue(first: Chapter, number: number): Chapter {
   return {
     number,
     kind: 'house',
-    title: 'Test Epilogue',
+    title,
     titleVi: first.titleVi,
     rooms: [renamedRoom(room, p)],
     taskOrder: [`${p}${task.id}`],

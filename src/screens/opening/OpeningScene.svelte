@@ -4,7 +4,7 @@
   // Liegt über der ganzen App wie die Szene eines Meilensteins.
   import type { Chapter, Opening } from '../../../shared/content-schema.ts';
   import type { HouseView } from '../../../shared/model.ts';
-  import { arrive, curtain, depart } from '../../lib/motion.ts';
+  import { arrive, curtain, depart, departing } from '../../lib/motion.ts';
   import { openingKey } from '../../lib/opening.ts';
   import { session, updateSettings } from '../../lib/session.svelte.ts';
   import { go, ui } from '../../lib/ui.svelte.ts';
@@ -20,6 +20,8 @@
     go('home');
     // Los geht es auch, wenn sich der Merker nicht sichern lässt: Sonst säße der Spieler hinter der Szene fest. Schlimmstenfalls
     // sieht er sie nach einem Neustart noch einmal.
+    ui.departing = true;
+    setTimeout(() => (ui.departing = false), departing());
     ui.openingsLeft.push(key);
     updateSettings({ openingsSeen: [...session.settings.openingsSeen, key] }).catch((error: unknown) => console.error(error));
   }

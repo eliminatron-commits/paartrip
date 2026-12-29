@@ -80,7 +80,7 @@ describe('Einstellungen aus einer früheren Version der App', () => {
 
   it('ohne Merker für Filme (vor Kapitel 3) gilt keiner als abgebrochen, und alles andere bleibt', async () => {
     const store = await openStore('settings-test-film', new IDBFactory());
-    const { filmTries: _tries, filmReport: _report, ...before } = DEFAULT_SETTINGS;
+    const { filmsShown: _shown, filmsSeen: _seen, filmTries: _tries, filmReport: _report, ...before } = DEFAULT_SETTINGS;
     await store.saveSettings({ ...before, music: false, openingsSeen: ['house-1:2'] } as never);
     const { settings } = await store.load();
     expect(settings).toEqual({ ...DEFAULT_SETTINGS, music: false, openingsSeen: ['house-1:2'] });

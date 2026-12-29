@@ -1,11 +1,11 @@
 // Ein live gerechneter Film (src/film/) im echten Browser: Er zeigt Bilder, wartet auf die Geste – und führt bei jedem Ausfall
 // zurück in die App. Läuft gegen den Build mit Testkapitel; nur der hat die Griffe
-// `window.playFilm` und `window.film` (vite.config.ts, __TEST_HOOKS__). Noch zeigt kein Kapitel einen Film; die Tests öffnen ihn selbst.
+// `window.playFilm` und `window.film` (vite.config.ts, __TEST_HOOKS__). Wann ein Film von selbst kommt, prüft film-trip.spec.ts.
 // Bilder werden nie mit gespeicherten verglichen: Windows und Linux rechnen sie verschieden.
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { type Browser, expect, type Page, test } from '@playwright/test';
 import { closePhones, openSettings, type Phone, phone, type PhoneOptions, SAFE_AREA, SAFE_AREA_LANDSCAPE } from './phones.ts';
-import { checkScreen, inSafeAreas, smallTargets } from './screen-checks.ts';
+import { checkScreen, inSafeAreas, smallTargets, textContrast } from './screen-checks.ts';
 import { timeLimit } from './time-limit.ts';
 
 interface FilmHandle {
@@ -19,6 +19,9 @@ interface FilmHandle {
 }
 type FilmWindow = { film: FilmHandle; playFilm(id: string): void };
 
+/** Der Film nach dem Auftakt der Test-Seereise (scripts/test-chapter.ts). */
+const FILM = 't5-film-opening';
+
 // Jeder Test hat sein eigenes Gerät; nichts davon baut aufeinander auf.
 test.describe.configure({ mode: 'parallel' });
 test.afterEach(closePhones);
@@ -26,7 +29,7 @@ test.afterEach(closePhones);
 const scene = (page: Page) => page.getByTestId('film');
 const text = (page: Page) => page.getByTestId('film-text');
 const button = (page: Page, name: string) => scene(page).getByRole('button', { name, exact: true });
-const openFilm = (page: Page) => page.evaluate(() => (window as unknown as FilmWindow).playFilm('casting-off'));
+const openFilm = (page: Page) => page.evaluate((id) => (window as unknown as FilmWindow).playFilm(id), FILM);
 const stage = (page: Page, name: string) => expect(scene(page)).toHaveAttribute('data-stage', name, { timeout: timeLimit(20_000) });
 
 async function openCard(browser: Browser, options: PhoneOptions = {}, prepare?: (page: Page) => Promise<unknown>): Promise<Phone> {
@@ -109,46 +112,6 @@ function measure(page: Page, times: number[]) {
       return { time, hash, spread: Math.sqrt(Math.max(0, squares / count - (sum / count) ** 2)), tones: tones.size, error: gl.getError() };
     });
   }, times);
-}
-
-/**
- * Kontrast der Schrift zu dem, was hinter ihr zu sehen ist (Mittel je Zeile); der schlechteste zählt. Gemessen wird am fertigen
- * Bild mit durchsichtiger Schrift ohne ihren Schatten – der hilft beim Lesen, zählt hier aber nicht mit.
- */
-async function textContrast(page: Page): Promise<number> {
-  const lines = await page.evaluate(() =>
-    [...document.querySelectorAll('[data-testid="film-text"] span')].flatMap((line) => {
-      const range = document.createRange();
-      range.selectNodeContents(line);
-      return [...range.getClientRects()].map(({ x, y, width, height }) => ({ x, y, width, height, color: getComputedStyle(line).color.match(/[\d.]+/g)!.map(Number) }));
-    }),
-  );
-  const hidden = await page.addStyleTag({ content: '[data-testid="film-text"]{color:transparent!important;text-shadow:none!important}' });
-  const picture = (await page.screenshot()).toString('base64');
-  await hidden.evaluate((element) => (element as unknown as HTMLElement).remove());
-  return page.evaluate(
-    async ({ picture, lines }) => {
-      const image = new Image();
-      image.src = `data:image/png;base64,${picture}`;
-      await image.decode();
-      const canvas = document.createElement('canvas');
-      canvas.width = image.width;
-      canvas.height = image.height;
-      const pen = canvas.getContext('2d')!;
-      pen.drawImage(image, 0, 0);
-      const scale = image.width / innerWidth;
-      const linear = (value: number) => (value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
-      const light = (r: number, g: number, b: number) => 0.2126 * linear(r / 255) + 0.7152 * linear(g / 255) + 0.0722 * linear(b / 255);
-      const ratios = lines.map(({ x, y, width, height, color }) => {
-        const { data } = pen.getImageData(x * scale, y * scale, width * scale, height * scale);
-        let sum = 0;
-        for (let i = 0; i < data.length; i += 4) sum += light(data[i]!, data[i + 1]!, data[i + 2]!);
-        return (light(color[0]!, color[1]!, color[2]!) + 0.05) / (sum / (data.length / 4) + 0.05);
-      });
-      return Number(Math.min(...ratios).toFixed(2));
-    },
-    { picture, lines },
-  );
 }
 
 test('jede Einstellung zeigt ein Bild, das nur von der Zeit abhängt', async ({ browser }) => {
@@ -279,7 +242,7 @@ for (const [from, to] of [[0.1, 11], [12, 19.4], [22.3, 33], [34.5, 44.5], [50.5
 
 test('an der Geste wartet der Film; halten lässt das Segel steigen, am Ende führt „Done“ zurück', async ({ browser }) => {
   const { page } = await start(browser, { safeArea: SAFE_AREA });
-  expect(await savedTries(page)).toEqual(['casting-off']);
+  expect(await savedTries(page)).toEqual([FILM]);
   await runFrom(page, 19.2);
   const hold = page.getByTestId('film-hold');
   await expect(hold).toBeVisible();
@@ -448,7 +411,7 @@ test('wer weniger Bewegung wünscht, blättert durch Standbilder', async ({ brow
 
 test('endet die App mitten im Film, startet er nicht noch einmal genauso: Zuerst kommt die ruhige Fassung', async ({ browser }) => {
   const { page } = await start(browser);
-  await expect.poll(() => savedTries(page)).toEqual(['casting-off']);
+  await expect.poll(() => savedTries(page)).toEqual([FILM]);
   await page.reload();
   // Die App selbst ist wie immer da, kein Film startet von selbst.
   await expect(scene(page)).toHaveCount(0);

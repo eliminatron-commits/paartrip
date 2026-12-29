@@ -16,11 +16,31 @@ export const ui = $state<{
   journal: { chapter: number; stop: number } | null;
   /** Auftakte, aus denen es schon losging (openingKey) – gilt sofort, auch wenn das Gerät den Merker nicht sichern kann. */
   openingsLeft: string[];
-  /** Der Film, der gerade über der App liegt (src/film/films.ts). Ein fester Wert: Kein Abgleich nimmt ihn mitten im Lauf weg. */
+  /** Der Bus (oder das Boot) fährt gerade aus dem Auftakt: Was danach kommt, wartet so lange. */
+  departing: boolean;
+  /** id des Films, der gerade über der App liegt. Ein fester Wert: Kein Abgleich nimmt ihn mitten im Lauf weg. */
   film: string | null;
+  /** Seit dem Öffnen der App kam schon ein Film von selbst; der nächste wartet auf Home. */
+  filmOffered: boolean;
+  /** Wie `Settings.filmsShown` und `filmsSeen` – gilt sofort, auch wenn das Gerät nicht sichern kann. */
+  filmsShown: string[];
+  filmsSeen: string[];
   /** Zählt jedes Tippen auf einen Reiter – auch auf den, der schon offen ist: Der Bildschirm beginnt dann wieder oben. */
   visits: number;
-}>({ tab: 'home', settings: false, placing: null, pastChapter: null, journal: null, openingsLeft: [], film: null, visits: 0 });
+}>({
+  tab: 'home',
+  settings: false,
+  placing: null,
+  pastChapter: null,
+  journal: null,
+  openingsLeft: [],
+  departing: false,
+  film: null,
+  filmOffered: false,
+  filmsShown: [],
+  filmsSeen: [],
+  visits: 0,
+});
 
 export function go(tab: Tab): void {
   ui.visits += 1;

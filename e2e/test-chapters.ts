@@ -4,7 +4,7 @@
 import { readFileSync } from 'node:fs';
 import type { Chapter, Content, TripChapter } from '../shared/content-schema.ts';
 import { isTrip } from '../shared/content-schema.ts';
-import { EPILOGUE_PREFIX, TEST_PREFIX, TRIP_PREFIX } from '../scripts/test-chapter.ts';
+import { EPILOGUE_PREFIX, HARBOUR_PREFIX, TEST_PREFIX, TEST_PREFIXES, TRIP_PREFIX, VOYAGE_PREFIX } from '../scripts/test-chapter.ts';
 
 export interface TestChapters {
   /** Die echten Kapitel in Spielreihenfolge. */
@@ -15,6 +15,10 @@ export interface TestChapters {
   trip: TripChapter;
   /** Das winzige Haus nach der Reise (Präfix t4-). */
   epilogue: Chapter;
+  /** Die Seereise "Test Voyage" mit Auftakt und Filmen, drei kurze Halte (Präfix t5-). */
+  voyage: TripChapter;
+  /** Das winzige Haus nach der Seereise (Präfix t6-). */
+  harbour: Chapter;
 }
 
 let cached: TestChapters | null = null;
@@ -26,14 +30,15 @@ const has = (chapter: Chapter, prefix: string): boolean => chapter.taskOrder.len
 export function testChapters(): TestChapters {
   if (cached) return cached;
   const content = JSON.parse(readFileSync('generated-next/content.json', 'utf8')) as Content;
-  const prefixes = [TEST_PREFIX, TRIP_PREFIX, EPILOGUE_PREFIX];
-  const real = content.chapters.filter((chapter) => !prefixes.some((prefix) => has(chapter, prefix)));
+  const real = content.chapters.filter((chapter) => !TEST_PREFIXES.some((prefix) => has(chapter, prefix)));
   const house = content.chapters.find((chapter) => has(chapter, TEST_PREFIX));
   const trip = content.chapters.find((chapter) => has(chapter, TRIP_PREFIX));
   const epilogue = content.chapters.find((chapter) => has(chapter, EPILOGUE_PREFIX));
-  if (!house || !trip || !isTrip(trip) || !epilogue) throw new Error('Der Test-Build hat nicht alle Testkapitel (npm run content:next)');
+  const voyage = content.chapters.find((chapter) => has(chapter, VOYAGE_PREFIX));
+  const harbour = content.chapters.find((chapter) => has(chapter, HARBOUR_PREFIX));
+  if (!house || !trip || !isTrip(trip) || !epilogue || !voyage || !isTrip(voyage) || !harbour) throw new Error('Der Test-Build hat nicht alle Testkapitel (npm run content:next)');
   if (real.length === 0) throw new Error('Der Test-Build hat kein echtes Kapitel');
-  cached = { real, house, trip, epilogue };
+  cached = { real, house, trip, epilogue, voyage, harbour };
   return cached;
 }
 

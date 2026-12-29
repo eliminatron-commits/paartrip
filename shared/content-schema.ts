@@ -4,6 +4,7 @@
 //
 // Diese Datei läuft auch direkt in Node (ohne Bundler): keine relativen Importe ohne .ts-Endung.
 import { z } from 'zod';
+import { filmFileSchema, type FilmScript } from './film-script.ts';
 import { RANK_ITEMS } from './knowme.ts';
 import * as blindMaze from './puzzles/blind-maze.ts';
 import * as describeArrange from './puzzles/describe-arrange.ts';
@@ -13,11 +14,10 @@ import * as sequence from './puzzles/sequence.ts';
 import * as splitCode from './puzzles/split-code.ts';
 import * as spotDifference from './puzzles/spot-difference.ts';
 import { GLYPHS } from './puzzles/tiles.ts';
+import { id, text } from './schema-basics.ts';
 
-export { PUZZLE_KINDS, type PuzzleKind };
+export { filmFileSchema, type FilmScript, PUZZLE_KINDS, type PuzzleKind };
 
-const id = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'nur a-z, 0-9 und Bindestriche');
-const text = z.string().trim().min(1);
 /** a legt das Haus an, b tritt bei. */
 const slot = z.enum(['a', 'b']);
 
@@ -343,6 +343,8 @@ export const chapterSchema = chapterFileSchema.omit({ rooms: true }).extend({
   opening: openingSchema.optional(),
   /** Nur bei einer Reise (route.json, maps/, stops/): Karten und Halte. */
   route: routeSchema.optional(),
+  /** Nur bei einer Reise (films/): kurze Filme, die an einem Halt oder vor einer Szene laufen. */
+  films: z.array(filmFileSchema).min(1).optional(),
 });
 export type Chapter = z.infer<typeof chapterSchema>;
 export type TripChapter = Chapter & { kind: 'trip'; route: Route };
@@ -374,7 +376,7 @@ export type Content = z.infer<typeof contentSchema>;
  * Inhalte ohne Zeichnungen, Story-Texte und Begriffsliste: alles, was die Spielregeln brauchen.
  * Der Worker bündelt nur das (generated/content-rules.json), die App das volle Bündel.
  */
-export type RulesChapter = Omit<Chapter, 'rooms' | 'pieces' | 'story' | 'roof' | 'opening' | 'route'> & {
+export type RulesChapter = Omit<Chapter, 'rooms' | 'pieces' | 'story' | 'roof' | 'opening' | 'route' | 'films'> & {
   rooms: Omit<Room, 'art' | 'front'>[];
   pieces: Omit<Piece, 'art'>[];
 };
@@ -384,7 +386,7 @@ export interface RulesContent {
 
 export function toRulesContent(content: Content): RulesContent {
   return {
-    chapters: content.chapters.map(({ story: _story, roof: _roof, opening: _opening, route: _route, rooms, pieces, ...chapter }) => ({
+    chapters: content.chapters.map(({ story: _story, roof: _roof, opening: _opening, route: _route, films: _films, rooms, pieces, ...chapter }) => ({
       ...chapter,
       rooms: rooms.map(({ art: _art, front: _front, ...room }) => room),
       pieces: pieces.map(({ art: _art, ...piece }) => piece),
@@ -482,6 +484,7 @@ export function checkContent(content: Content): string[] {
   across('Szene', each((c) => c.story.map((x) => x.id)));
   across('Halt', each((c) => c.route?.stops.map((s) => s.id) ?? []));
   across('Karte', each((c) => c.route?.maps.map((m) => m.id) ?? []));
+  across('Film', each((c) => c.films?.map((f) => f.id) ?? []));
 
   for (const chapter of content.chapters) {
     const at = `Kapitel ${chapter.number}`;
@@ -543,7 +546,27 @@ export function checkContent(content: Content): string[] {
       if (!chapter.route) problems.push(`${at}: eine Reise braucht route.json mit Karten und Halten`);
       else problems.push(...checkTrip(chapter, chapter.route, at, needTerm, needWords, needOwnIds));
     }
+    problems.push(...checkFilms(chapter, at, needTerm, needWords));
   }
+  return problems;
+}
+
+/** Filme eines Kapitels: Jeder hat einen eigenen Anlass, den es gibt. Ihre Drehbücher prüft schon das Schema. */
+function checkFilms(chapter: Chapter, at: string, needTerm: (term: string, where: string) => void, needWords: (value: unknown, where: string) => void): string[] {
+  const problems: string[] = [];
+  const films = chapter.films ?? [];
+  // Wiederansehen lassen sie sich im Reisetagebuch, und das gibt es nur auf einer Reise.
+  if (films.length > 0 && !isTrip(chapter)) problems.push(`${at}: Filme gibt es nur auf einer Reise`);
+  for (const { id: film, title, when, captions, gate } of films) {
+    const where = `${at} Film "${film}"`;
+    if (when.at === 'arrive' && !chapter.route?.stops.some((stop) => stop.id === when.stop)) problems.push(`${where}: den Halt "${when.stop}" gibt es nicht`);
+    if (when.at === 'milestone' && !chapter.milestones.includes(when.milestone)) problems.push(`${where} verweist auf unbekannten Meilenstein ${when.milestone}`);
+    for (const { kind, lines } of captions) if (kind === 'sub') needTerm(lines.join(' '), where);
+    needWords([title, captions.map(({ lines }) => lines), gate?.label ?? ''], where);
+  }
+  // Zwei Filme am selben Anlass liefen gleich nacheinander.
+  for (const dup of duplicates(films.map(({ when }) => Object.values(when).join(' ')))) problems.push(`${at}: zwei Filme am selben Anlass (${dup})`);
+  for (const dup of duplicates(films.map((f) => f.id))) problems.push(`${at}: Film "${dup}" doppelt`);
   return problems;
 }
 

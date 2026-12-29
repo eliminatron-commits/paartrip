@@ -2,17 +2,41 @@
   // Ein Film über der ganzen App: Titelkarte, Bild, Texte, Geste und Schluss. Was wann läuft, entscheidet der Abspieler
   // (src/film/player.svelte.ts). "Skip" steht vom ersten Augenblick an oben rechts und führt immer zurück in die App.
   import { onDestroy } from 'svelte';
+  import type { Chapter, FilmScript, SvgArt } from '../../../shared/content-schema.ts';
+  import { filmKey } from '../../film/due.ts';
   import { captionLook, darknessAt } from '../../film/film.ts';
-  import { FILMS } from '../../film/films.ts';
+  import { PICTURES } from '../../film/pictures.ts';
   import { createPlayer } from '../../film/player.svelte.ts';
+  import { noteFilm } from '../../film/seen.ts';
+  import { lift } from '../../lib/motion.ts';
+  import { session } from '../../lib/session.svelte.ts';
+  import { legEndingAt } from '../../lib/trip.ts';
   import { ui } from '../../lib/ui.svelte.ts';
 
-  let { id }: { id: string } = $props();
+  let { film, chapter }: { film: FilmScript; chapter: Chapter } = $props();
 
   // Der Film steht fest, solange die Szene besteht (App.svelte erneuert sie je id).
   // svelte-ignore state_referenced_locally
-  const entry = FILMS[id]!;
-  const { script } = entry;
+  const script = film;
+  // svelte-ignore state_referenced_locally
+  const drawing = drawingFor(chapter);
+
+  /** Fehlt das Bild, steht unter den Texten die Zeichnung, die zu dieser Stelle gehört: der Auftakt oder die Landschaft des Halts. */
+  function drawingFor(chapter: Chapter): SvgArt | null {
+    const { when } = script;
+    if (when.at === 'opening') {
+      const { opening } = chapter;
+      return opening ? { viewBox: opening.art.viewBox, body: opening.art.body + opening.front.body } : null;
+    }
+    const stop = when.at === 'arrive' ? chapter.route?.stops.find((s) => s.id === when.stop) : legEndingAt(chapter, when.milestone)?.stop;
+    if (!stop) return null;
+    const { x, y, width, height } = stop.postcard.crop;
+    return { viewBox: `${x} ${y} ${width} ${height}`, body: stop.art.body };
+  }
+
+  function note(which: 'filmsShown' | 'filmsSeen'): void {
+    if (session.view) noteFilm(which, filmKey(session.view, script.id));
+  }
 
   let canvas = $state<HTMLCanvasElement | null>(null);
   let shade = $state<HTMLElement | null>(null);
@@ -36,13 +60,16 @@
   }
 
   const player = createPlayer({
-    // svelte-ignore state_referenced_locally
-    id,
+    id: script.id,
     script,
-    load: entry.load,
+    load: PICTURES[script.picture] ?? (() => Promise.reject(new Error(`Film ohne Bild: ${script.picture}`))),
     canvas: () => canvas,
     paint,
-    onClose: () => (ui.film = null),
+    onStart: () => note('filmsShown'),
+    onClose(how) {
+      note(how === 'later' ? 'filmsShown' : 'filmsSeen');
+      ui.film = null;
+    },
   });
   const { view } = player;
   onDestroy(() => player.close());
@@ -64,8 +91,8 @@
   };
 
   const showsPicture = $derived(view.stage === 'film' || view.stage === 'paused' || (view.stage === 'pages' && view.pictures));
-  /** Der Schluss: Titel und Untertitel stehen zusammen unter dem Horizont, alles andere oben im Himmel. */
-  const closing = $derived(view.captions.some((index) => script.captions[index]!.kind !== 'say'));
+  /** Der Schluss: Titel und Untertitel stehen zusammen unter dem Horizont des Bilds, alles andere oben im Himmel – ohne Bild auch sie. */
+  const closing = $derived(showsPicture && view.captions.some((index) => script.captions[index]!.kind !== 'say'));
 
   /** Nichts mehr zu überspringen: Dann steht unten "Done". */
   const atEnd = $derived((view.stage === 'film' && view.ended) || (view.stage === 'pages' && view.page === script.pages.length - 1));
@@ -82,10 +109,13 @@
   const release = () => (view.holding = false);
 </script>
 
-<div class="cover" role="dialog" aria-modal="true" aria-label={script.title} data-testid="film" data-stage={view.stage}>
+<div class="cover" role="dialog" aria-modal="true" aria-label={script.title} data-testid="film" data-film={script.id} data-stage={view.stage} out:lift|global>
   {#key view.canvasKey}
     <canvas bind:this={canvas} class:hidden={!showsPicture} aria-hidden="true"></canvas>
   {/key}
+  {#if view.stage === 'pages' && !view.pictures && drawing}
+    <svg class="drawing" viewBox={drawing.viewBox} preserveAspectRatio="xMidYMax slice" aria-hidden="true" data-testid="film-drawing">{@html drawing.body}</svg>
+  {/if}
   {#if view.stage === 'film' || view.stage === 'loading' || view.stage === 'paused'}
     <div class="shade" bind:this={shade} aria-hidden="true"></div>
   {/if}
@@ -122,7 +152,7 @@
   </div>
 
   <!-- Im Schlussbild liegt rechts unten das Boot: Der Knopf rückt nach links. -->
-  <div class="bar" class:aside={closing && showsPicture}>
+  <div class="bar" class:aside={closing}>
     {#if view.stage === 'film' && view.gate.open}
       <!-- Wer nicht halten kann (Vorlesehilfe), löst die Geste mit einem gewöhnlichen Klick aus. -->
       <button
@@ -167,6 +197,7 @@
     user-select: none;
     -webkit-touch-callout: none;
     touch-action: none;
+    animation: appear 0.4s ease-out;
   }
 
   canvas,
@@ -183,6 +214,16 @@
 
   .hidden {
     visibility: hidden;
+  }
+
+  /* Unten im Bild, nach oben in den Abendhimmel auslaufend: Dort stehen die Texte. */
+  .drawing {
+    position: absolute;
+    inset: auto 0 0;
+    width: 100%;
+    height: 48%;
+    -webkit-mask-image: linear-gradient(to bottom, transparent, black 45%);
+    mask-image: linear-gradient(to bottom, transparent, black 45%);
   }
 
   .shade {

@@ -113,19 +113,22 @@ function finish(state: HouseState, ctx: RuleContext, photos: Photo[]): HouseStat
   return state;
 }
 
-/** Lässt, falls die laufende Aufgabe erledigt ist, die nächste erscheinen. */
-async function nextTask(code: string): Promise<boolean> {
+/**
+ * Lässt, falls die laufende Aufgabe erledigt ist, die nächste erscheinen. Wie bei `finishTask` geschieht es mit `now` (ISO-Zeit)
+ * am Tag der gestellten Uhr des Tests – sonst liegt es für dessen Geräte Tage zurück, und die übernächste rückt gleich nach.
+ */
+async function nextTask(code: string, params: URLSearchParams): Promise<boolean> {
   const row = await load(code);
   if (!row) return false;
-  await save(row, nextDay(row.state, rules()));
+  await save(row, nextDay(row.state, rules(params.get('now') ?? undefined)));
   return true;
 }
 
 /** Erledigt die laufende Aufgabe so, wie zwei Spieler es täten (eine schon erledigte gilt als von gestern). */
-async function finishTask(code: string): Promise<boolean> {
+async function finishTask(code: string, params: URLSearchParams): Promise<boolean> {
   const row = await load(code);
   if (!row) return false;
-  const ctx = rules();
+  const ctx = rules(params.get('now') ?? undefined);
   const photos: Photo[] = [];
   const finished = finish(nextDay(row.state, ctx), ctx, photos);
   if (!finished) return false;

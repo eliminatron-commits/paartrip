@@ -5,7 +5,10 @@
   // Tagebuch öffnen sich von hier.
   import { type Chapter, isTrip } from '../../../shared/content-schema.ts';
   import { type HouseView, otherSlot } from '../../../shared/model.ts';
+  import FilmIcon from '../../components/FilmIcon.svelte';
   import InviteCode from '../../components/InviteCode.svelte';
+  import { filmOffer } from '../../film/due.ts';
+  import { noted } from '../../film/seen.ts';
   import { content } from '../../lib/content.ts';
   import { type Move, nextMilestone, pastChapters } from '../../lib/house.ts';
   import { peek } from '../../lib/motion.ts';
@@ -32,6 +35,7 @@
   // Vor der ersten Aufgabe steht der Bus am Start.
   const leg = $derived(trip ? (currentLeg(view, trip) ?? legs[0] ?? null) : null);
   const postcard = $derived(arrival(view, chapter, session.settings.postcardsSeen));
+  const film = $derived(filmOffer(view, chapter, noted('filmsSeen')));
   const openJournal = (stop: number) => (ui.journal = { chapter: view.chapter, stop });
 </script>
 
@@ -67,6 +71,12 @@
                   <path class="lines" d="M10 15h24M10 22h24M10 29h16" />
                 </svg>
                 <span>A postcard from {nameInText(postcard.stop)}</span>
+              </button>
+            {/if}
+            {#if film}
+              <button type="button" class="quiet outline film" data-testid="film-offer" data-film={film.id} onclick={() => (ui.film = film.id)}>
+                <FilmIcon />
+                {film.title}
               </button>
             {/if}
             <button type="button" class="quiet outline" data-testid="journal-button" onclick={() => leg && openJournal(leg.index)} disabled={!leg}>Travel journal</button>
@@ -148,6 +158,13 @@
     background: transparent;
     color: var(--cream);
     box-shadow: inset 0 0 0 2px var(--cream-deep);
+  }
+
+  .film {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding-left: 14px;
   }
 
   /* Eine Postkarte schaut aus dem Hinweis hervor: leicht gedreht, mit Briefmarke und Zeilen. */

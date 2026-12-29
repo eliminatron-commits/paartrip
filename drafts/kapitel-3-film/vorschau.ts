@@ -2,8 +2,10 @@
 // Abspieler, ohne Geste und Ton. Der Film selbst liegt in src/film/.
 import { captionLook, darknessAt, pageAt, smooth } from '../../src/film/film.ts';
 import { createFilm, DURATION, SHOTS } from '../../src/film/casting-off/film.js';
-import { SCRIPT } from '../../src/film/casting-off/script.ts';
+import testFilm from '../../scripts/test-film.json';
+import { filmFileSchema } from '../../shared/film-script.ts';
 
+const SCRIPT = filmFileSchema.parse(testFilm);
 const canvas = document.querySelector('canvas')!;
 const fade = document.getElementById('fade')!;
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
