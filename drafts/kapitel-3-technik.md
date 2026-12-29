@@ -180,7 +180,7 @@ Wunsch des Nutzers, hat Vorrang vor allem anderen in diesem Plan. Gilt, während
 | Phase | Inhalt | Fertig, wenn |
 | --- | --- | --- |
 | **A Bestand sichern** | 6.4 Punkte 1–6; Lücke „nicht aktualisierte App“ schließen; veröffentlichen | Tests grün gegen unveränderte Oberfläche; Nutzer sieht auf beiden iPhones Haus und Bus wie bisher |
-| **B Machbarkeit am Gerät** (gebaut am 2026-12-23, Abweichungen siehe unten; das Urteil auf den iPhones steht aus) | ein Film („Casting off“) in der Engine, Spieler, ruhige Fassung, Ton, Geste. Zum Ausprobieren über einen Knopf in Settings, ohne Hinweis auf Kapitel 3; danach entfernt | auf beiden iPhones flüssig (Median ≤ 17 ms, im Stromsparmodus ≤ 34), dreimal App-Wechsel überstanden, Nutzer sagt „wow“ |
+| **B Machbarkeit am Gerät** (abgeschlossen am 2026-12-29, vom Nutzer bestätigt; Abweichungen siehe unten) | ein Film („Casting off“) in der Engine, Spieler, ruhige Fassung, Ton, Geste. Zum Ausprobieren über einen Knopf in Settings, ohne Hinweis auf Kapitel 3; danach entfernt | auf beiden iPhones flüssig (Median ≤ 17 ms, im Stromsparmodus ≤ 34), dreimal App-Wechsel überstanden, Nutzer sagt „wow“ |
 | **C Einbau** | Schema, `checkFilms`, eigener Teil, `due.ts`, Merker, Tagebuch, Ausfälle | Abschnitte 4 und 7 grün auf Windows und im Linux-Nachbau |
 | **D Reise zur See** | `vehicle`, Seekarte, Kurswahl, Postkartenmarke | 6.4 Punkt 3 weiter Zeichen für Zeichen gleich |
 | **E Filme und Inhalte** | je Film: Drehbuch → Kontaktbogen → strenge Gutachter → Freigabe. Liegt bis zum Schluss außerhalb von `content/` | jedes Motiv auf den ersten Blick erkannt, Größen eingehalten |
