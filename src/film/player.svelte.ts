@@ -437,3 +437,6 @@ export type Player = ReturnType<typeof createPlayer>;
 export function playFilm(id: string): void {
   ui.film = id;
 }
+
+// Nur im Test-Build: Noch zeigt kein Kapitel einen Film, die Browser-Tests öffnen ihn deshalb selbst.
+if (__TEST_HOOKS__) (window as unknown as { playFilm?: unknown }).playFilm = playFilm;

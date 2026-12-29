@@ -4,7 +4,6 @@
   import DeviceSettings from '../../components/DeviceSettings.svelte';
   import { playSound, refreshMusic } from '../../lib/audio.ts';
   import { session, updateSettings } from '../../lib/session.svelte.ts';
-  import FilmTest from './FilmTest.svelte';
 
   async function toggleSound(): Promise<void> {
     const on = !session.settings.sound;
@@ -56,8 +55,6 @@
     <h2 id="about-title">About</h2>
     <AboutUpdates />
   </section>
-
-  <FilmTest />
 </div>
 
 <style>

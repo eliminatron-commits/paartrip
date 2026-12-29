@@ -1,5 +1,6 @@
 // Ein live gerechneter Film (src/film/) im echten Browser: Er zeigt Bilder, wartet auf die Geste – und führt bei jedem Ausfall
-// zurück in die App. Läuft gegen den Build mit Testkapitel; nur der hat den Griff `window.film` (vite.config.ts, __TEST_HOOKS__).
+// zurück in die App. Läuft gegen den Build mit Testkapitel; nur der hat die Griffe
+// `window.playFilm` und `window.film` (vite.config.ts, __TEST_HOOKS__). Noch zeigt kein Kapitel einen Film; die Tests öffnen ihn selbst.
 // Bilder werden nie mit gespeicherten verglichen: Windows und Linux rechnen sie verschieden.
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { type Browser, expect, type Page, test } from '@playwright/test';
@@ -16,7 +17,7 @@ interface FilmHandle {
   runFrom(time: number): void;
   loseContext(back: boolean): void;
 }
-type FilmWindow = { film: FilmHandle };
+type FilmWindow = { film: FilmHandle; playFilm(id: string): void };
 
 // Jeder Test hat sein eigenes Gerät; nichts davon baut aufeinander auf.
 test.describe.configure({ mode: 'parallel' });
@@ -25,6 +26,7 @@ test.afterEach(closePhones);
 const scene = (page: Page) => page.getByTestId('film');
 const text = (page: Page) => page.getByTestId('film-text');
 const button = (page: Page, name: string) => scene(page).getByRole('button', { name, exact: true });
+const openFilm = (page: Page) => page.evaluate(() => (window as unknown as FilmWindow).playFilm('casting-off'));
 const stage = (page: Page, name: string) => expect(scene(page)).toHaveAttribute('data-stage', name, { timeout: timeLimit(20_000) });
 
 async function openCard(browser: Browser, options: PhoneOptions = {}, prepare?: (page: Page) => Promise<unknown>): Promise<Phone> {
@@ -34,7 +36,7 @@ async function openCard(browser: Browser, options: PhoneOptions = {}, prepare?: 
     await solo.page.reload();
   }
   await openSettings(solo.page);
-  await solo.page.getByRole('button', { name: 'Play the test film' }).click();
+  await openFilm(solo.page);
   await stage(solo.page, 'card');
   return solo;
 }
@@ -52,27 +54,34 @@ const runFrom = (page: Page, time: number) => page.evaluate((t) => (window as un
 /** Die App ist wieder da und bedienbar: die Einstellungen, aus denen der Film kam, und die Navigation. */
 async function backInApp(page: Page): Promise<void> {
   await expect(scene(page)).toHaveCount(0);
-  await expect(page.getByRole('heading', { name: 'Film test' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Settings', level: 2 })).toBeVisible();
   await page.getByRole('button', { name: 'Check for updates' }).click();
   await expect(page.getByTestId('update-result')).not.toBeEmpty();
 }
 
-/** Was der Merker auf dem Gerät sagt (IndexedDB), nicht nur der Zustand der Seite. */
-const savedTries = (page: Page) =>
+interface SavedFilm {
+  filmTries?: string[];
+  filmReport?: { fps: number; breaks: number; lost: number; finished: boolean } | null;
+}
+
+/** Was auf dem Gerät gesichert ist (IndexedDB), nicht nur der Zustand der Seite. */
+const saved = (page: Page) =>
   page.evaluate(
     () =>
-      new Promise<string[]>((resolve, reject) => {
+      new Promise<SavedFilm>((resolve, reject) => {
         const open = indexedDB.open('paartrip');
         open.onerror = () => reject(open.error);
         open.onsuccess = () => {
           const get = open.result.transaction('kv').objectStore('kv').get('settings');
           get.onsuccess = () => {
-            resolve((get.result as { filmTries?: string[] } | undefined)?.filmTries ?? []);
+            resolve((get.result as SavedFilm | undefined) ?? {});
             open.result.close();
           };
         };
       }),
   );
+const savedTries = async (page: Page) => (await saved(page)).filmTries ?? [];
+const savedReport = async (page: Page) => (await saved(page)).filmReport ?? null;
 
 /** Prüfsumme und Streuung des Bilds zur Zeit t, dazu der Fehlerstand der Grafik. */
 function measure(page: Page, times: number[]) {
@@ -290,7 +299,8 @@ test('an der Geste wartet der Film; halten lässt das Segel steigen, am Ende fü
   await runFrom(page, 64.5);
   await button(page, 'Done').click();
   await backInApp(page);
-  await expect(page.getByTestId('film-report')).toContainText('pictures per second');
+  await expect.poll(() => savedReport(page)).toMatchObject({ finished: true });
+  expect((await savedReport(page))!.fps).toBeGreaterThan(0);
   expect(await savedTries(page)).toEqual([]);
 });
 
@@ -340,7 +350,7 @@ test('App-Wechsel mitten im Film: Er steht, „Continue“ setzt ihn fort', asyn
   await expect.poll(() => page.evaluate(() => (window as unknown as FilmWindow).film.gl()?.isContextLost())).toBe(false);
   await button(page, 'Skip').click();
   await backInApp(page);
-  await expect(page.getByTestId('film-report')).toContainText('app left 4 times, picture lost once');
+  await expect.poll(() => savedReport(page)).toMatchObject({ breaks: 4, lost: 1, finished: false });
 });
 
 test('nimmt iOS die Grafik weg, geht es an derselben Stelle weiter – beim dritten Mal nur noch mit den Texten', async ({ browser }) => {
@@ -443,7 +453,7 @@ test('endet die App mitten im Film, startet er nicht noch einmal genauso: Zuerst
   // Die App selbst ist wie immer da, kein Film startet von selbst.
   await expect(scene(page)).toHaveCount(0);
   await openSettings(page);
-  await page.getByRole('button', { name: 'Play the test film' }).click();
+  await openFilm(page);
   await expect(button(page, 'Try the film again')).toBeVisible();
   await page.screenshot({ path: 'screenshots/film-nach-absturz.png' });
   await button(page, 'Read it quietly').click();
@@ -464,7 +474,7 @@ test('kann das Gerät nichts sichern, läuft der Film trotzdem und lässt sich s
   await stage(page, 'film');
   await button(page, 'Skip').click();
   await expect(scene(page)).toHaveCount(0);
-  await expect(page.getByRole('heading', { name: 'Film test' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Settings', level: 2 })).toBeVisible();
 });
 
 test('ohne Netz ist der Film da, auch wenn er noch nie lief', async ({ browser }) => {
@@ -475,14 +485,14 @@ test('ohne Netz ist der Film da, auch wenn er noch nie lief', async ({ browser }
   await context.setOffline(true);
   await page.reload();
   await openSettings(page);
-  await page.getByRole('button', { name: 'Play the test film' }).click();
+  await openFilm(page);
   await button(page, 'Watch').click();
   await stage(page, 'film');
   await button(page, 'Skip').click();
   await expect(scene(page)).toHaveCount(0);
 });
 
-test('im veröffentlichten Build ist der Film ein eigener Teil, liegt im Precache – und der Test-Griff fehlt', () => {
+test('im veröffentlichten Build ist der Film ein eigener Teil, liegt im Precache – und die Test-Griffe fehlen', () => {
   const root = 'dist-e2e/current';
   const parts = readdirSync(`${root}/assets`).filter((name) => name.endsWith('.js'));
   const read = (name: string) => readFileSync(`${root}/assets/${name}`, 'utf8');
@@ -492,9 +502,10 @@ test('im veröffentlichten Build ist der Film ein eigener Teil, liegt im Precach
   expect(film[0]).not.toMatch(/^index-/);
   expect(statSync(`${root}/assets/${film[0]}`).size).toBeLessThan(600_000);
   expect(readFileSync(`${root}/sw.js`, 'utf8')).toContain(film[0]!);
-  // Der Griff heißt nirgends sonst so; im Test-Build steht er.
-  const hook = 'runFrom';
-  expect(parts.filter((name) => read(name).includes(hook))).toEqual([]);
+  // Die Griffe heißen nirgends sonst so; im Test-Build stehen sie.
   const test = readdirSync('dist-e2e/next/assets').filter((name) => name.endsWith('.js'));
-  expect(test.some((name) => readFileSync(`dist-e2e/next/assets/${name}`, 'utf8').includes(hook))).toBe(true);
+  for (const hook of ['runFrom', 'playFilm']) {
+    expect(parts.filter((name) => read(name).includes(hook)), hook).toEqual([]);
+    expect(test.some((name) => readFileSync(`dist-e2e/next/assets/${name}`, 'utf8').includes(hook)), hook).toBe(true);
+  }
 });
