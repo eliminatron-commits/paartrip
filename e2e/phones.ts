@@ -60,9 +60,9 @@ const keepsOpening = new WeakSet<Page>();
 /** Der Auftakt eines Kapitels, wenn er gerade über der App liegt. */
 export const openingScene = (page: Page): Locator => page.getByTestId('opening');
 
-/** Tippt im Auftakt auf "Let's go" und wartet, bis der Bus aus dem Bild gefahren ist (gut zwei Sekunden). Danach steht die App auf Home. */
+/** Tippt im Auftakt auf seinen einen Knopf und wartet, bis Bus oder Boot aus dem Bild gefahren ist (gut zwei Sekunden). Danach steht die App auf Home. */
 export async function passOpening(page: Page): Promise<void> {
-  await openingScene(page).getByRole('button', { name: "Let's go" }).click();
+  await openingScene(page).getByRole('button').click();
   await expect(openingScene(page)).toHaveCount(0, { timeout: timeLimit(10_000) });
 }
 
@@ -358,13 +358,19 @@ export async function finishChapters(a: Phone, b: Phone, count: number, afterEac
 }
 
 /**
+ * Dasselbe Ergebnis wie `finishChapters`, aber in einem Schritt auf dem Server, ohne dass die Geräte dazwischen abgleichen:
+ * für Tests, denen es nur um das Kapitel danach geht. Wie ein Gerät den Wechsel erlebt, prüft chapters.spec.ts.
+ */
+const skipChapters = (phone: Phone, count: number): Promise<void> => testRoute(phone, 'finish-chapter', `&count=${count}`);
+
+/**
  * Zwei gekoppelte Geräte (mit Safe Area), alle echten Kapitel auf dem Server zu Ende gespielt, der Tag danach: Beide
  * stehen am Anfang des ersten Testkapitels (Präfix t2-, `testChapters().house`), auf Today. Nur im Projekt mit
  * Testkapitel (playwright.config.ts) sinnvoll.
  */
 export async function houseChapter(browser: Browser): Promise<{ a: Phone; b: Phone }> {
   const { a, b } = await pair(browser, { safeArea: SAFE_AREA });
-  await finishChapters(a, b, realChapterCount());
+  await skipChapters(a, realChapterCount());
   await daysLater([a, b], realChapterCount());
   for (const { page } of [a, b]) {
     await refresh(page);
@@ -389,13 +395,43 @@ export const tripStartDay = (): number => realChapterCount() + 1;
  */
 export async function tripChapter(browser: Browser): Promise<{ a: Phone; b: Phone }> {
   const { a, b } = await pair(browser, { safeArea: SAFE_AREA });
-  await finishChapters(a, b, realChapterCount() + 1);
+  await skipChapters(a, realChapterCount() + 1);
   await daysLater([a, b], tripStartDay());
   for (const { page } of [a, b]) {
     await refresh(page);
     await openTabPastMilestone(page, 'Home');
   }
   return { a, b };
+}
+
+/** Zwei gekoppelte Geräte am Morgen der Test-Seereise (Präfix t5-, `testChapters().voyage`): Mit dem nächsten Abgleich kommt ihr Auftakt. */
+export async function voyageMorning(browser: Browser): Promise<{ a: Phone; b: Phone }> {
+  const { a, b } = await pair(browser, { safeArea: SAFE_AREA });
+  await skipChapters(a, realChapterCount() + 3);
+  await daysLater([a, b], realChapterCount() + 3);
+  return { a, b };
+}
+
+/** Dasselbe, an ihrem Auftakt und den Filmen vorbei. Beide stehen danach auf Home. */
+export async function voyageChapter(browser: Browser): Promise<{ a: Phone; b: Phone }> {
+  const { a, b } = await voyageMorning(browser);
+  for (const { page } of [a, b]) await catchUp(page);
+  return { a, b };
+}
+
+/** Holt den neuen Stand und geht an allem vorbei, was dabei oder schon vorher über der App liegt: Auftakt, Filme, Szenen mit Geschenk. */
+export async function catchUp(page: Page): Promise<void> {
+  const film = page.getByTestId('film');
+  const scene = page.getByTestId('milestone');
+  const pass = () =>
+    expect(async () => {
+      if (await film.isVisible()) await film.getByRole('button', { name: 'Later', exact: true }).click({ timeout: ONE_TRY });
+      await passMilestone(page);
+      await expect(film.or(scene)).toHaveCount(0, { timeout: 500 });
+    }).toPass();
+  await pass();
+  await refresh(page);
+  await pass();
 }
 
 /**

@@ -8,7 +8,9 @@
   import { dayKey } from '../../../shared/time.ts';
   import type { PastEntry } from '../../lib/house.ts';
   import { currentLeg, type TripRecord } from '../../lib/trip.ts';
+  import { hasBoat } from '../../lib/boat.ts';
   import { ui } from '../../lib/ui.svelte.ts';
+  import Boat from './Boat.svelte';
   import House from './House.svelte';
   import Lanterns from './Lanterns.svelte';
   import TripMap from './TripMap.svelte';
@@ -33,7 +35,7 @@
   const openJournal = (stop: number) => (ui.journal = { chapter: record.number, stop });
 </script>
 
-<div class="home">
+<div class="home" class:sea={hasBoat(chapter)}>
   <div class="sky">
     <div class="page">
       <button type="button" class="back" onclick={() => (ui.pastChapter = null)}>Back</button>
@@ -57,13 +59,21 @@
       </div>
     {/if}
   </div>
-  <House built={{ ...record, buildTurns: [] }} {chapter} players={view.players} readonly backdrop={last?.stop.art ?? null} stop={last?.stop.id ?? null} />
+  {#if hasBoat(chapter)}
+    <Boat record={{ ...record, buildTurns: [], ended: true }} {chapter} readonly />
+  {:else}
+    <House built={{ ...record, buildTurns: [] }} {chapter} players={view.players} readonly backdrop={last?.stop.art ?? null} stop={last?.stop.id ?? null} />
+  {/if}
 </div>
 
 <style>
   .home {
     padding-bottom: 20px;
     background: color-mix(in srgb, var(--sage-deep) 30%, var(--ink));
+  }
+
+  .home.sea {
+    background: color-mix(in srgb, var(--petrol) 55%, var(--ink));
   }
 
   .sky {

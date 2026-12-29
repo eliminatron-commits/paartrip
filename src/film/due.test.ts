@@ -1,5 +1,6 @@
 // Wann ein Film kommt und wo er danach liegt – gespielt über die echten Regeln mit der Test-Seereise aus scripts/test-chapter.ts
-// (drei Halte zu je zwei Aufgaben; Filme nach dem Auftakt, vor der Szene des zweiten Meilensteins und bei der Ankunft an Halt 2 und 3).
+// (scripts/test-voyage.ts: fünf Halte; Filme nach dem Auftakt, vor der Szene des zweiten Meilensteins und bei der Ankunft an Halt 2 und 3).
+// Die Kurswahl spielt autoplay: Es geht nach Test Island. Der Film der anderen Insel (film-reef) darf deshalb nirgends auftauchen.
 import { describe, expect, it } from 'vitest';
 import generatedNext from '../../generated-next/content.json';
 import { VOYAGE_PREFIX } from '../../scripts/test-chapter.ts';
@@ -10,7 +11,7 @@ import type { HouseView, Slot } from '../../shared/model.ts';
 import { advance, applyAction, createHouse, joinHouse, type RuleContext } from '../../shared/rules.ts';
 import { nextDay } from '../../shared/time.ts';
 import { deriveView } from '../../shared/view.ts';
-import { legsOf, type TripRecord } from '../lib/trip.ts';
+import { legsOf, routeFor, type TripRecord } from '../lib/trip.ts';
 import { filmDue, filmKey, filmOffer, filmsAt, findFilm } from './due.ts';
 
 const next = generatedNext as unknown as Content;
@@ -19,7 +20,6 @@ if (!found) throw new Error('Die Testinhalte enthalten keine Test-Seereise (npm 
 // Als einziges Kapitel: Das Haus beginnt direkt mit der Reise.
 const voyage: TripChapter = { ...found, number: 1 };
 const rules = toRulesContent({ chapters: [voyage], viTerms: [] });
-const legs = legsOf(voyage);
 const [opening, island, room, cape] = ['film-opening', 'film-island', 'film-room', 'film-cape'].map((id) => `${VOYAGE_PREFIX}${id}`) as [string, string, string, string];
 
 function journey() {
@@ -53,9 +53,12 @@ function journey() {
   return game;
 }
 
-const due = (view: HouseView, shown: string[] = []) => filmDue(view, voyage, shown.map((id) => filmKey(view, id)), [])?.id ?? null;
-const offer = (view: HouseView, seen: string[] = []) => filmOffer(view, voyage, seen.map((id) => filmKey(view, id)))?.id ?? null;
-const shelf = (record: TripRecord) => legs.map((leg) => filmsAt(record, voyage, leg).map((film) => film.id));
+const due = (view: HouseView, shown: string[] = []) => filmDue(view, routeFor(view, voyage), shown.map((id) => filmKey(view, id)), [])?.id ?? null;
+const offer = (view: HouseView, seen: string[] = []) => filmOffer(view, routeFor(view, voyage), seen.map((id) => filmKey(view, id)))?.id ?? null;
+const shelf = (record: TripRecord) => {
+  const chapter = routeFor(record, voyage) as TripChapter;
+  return legsOf(chapter).map((leg) => filmsAt(record, chapter, leg).map((film) => film.id));
+};
 
 describe('von selbst', () => {
   it('nach dem Auftakt kommt der erste Film, genau einmal je Gerät und Haus', () => {
@@ -155,26 +158,26 @@ describe('auf Home', () => {
 describe('im Reisetagebuch', () => {
   it('liegt jeder erreichte Film an seinem Halt; was noch kommt, fehlt', () => {
     const g = journey();
-    expect(shelf(g.view())).toEqual([[opening], [], []]);
+    expect(shelf(g.view())).toEqual([[opening], [], [], [], []]);
     g.openTask(3);
-    expect(shelf(g.view())).toEqual([[opening], [island], []]);
+    expect(shelf(g.view())).toEqual([[opening], [island], [], [], []]);
     g.openTask(4);
     g.finish();
-    expect(shelf(g.view())).toEqual([[opening], [island, room], []]);
+    expect(shelf(g.view())).toEqual([[opening], [island, room], [], [], []]);
     g.nextDay();
-    expect(shelf(g.view())).toEqual([[opening], [island, room], [cape]]);
+    expect(shelf(g.view())).toEqual([[opening], [island, room], [cape], [], []]);
   });
 
   it('nach dem Ende der Reise liegen alle darin', () => {
     const g = journey();
-    g.openTask(6);
+    g.openTask(voyage.taskOrder.length);
     g.finish();
     const { done, milestones } = g.view();
-    expect(shelf({ done, milestones, ended: true })).toEqual([[opening], [island, room], [cape]]);
+    expect(shelf({ done, milestones, ended: true })).toEqual([[opening], [island, room], [cape], [], []]);
   });
 
   it('vor der ersten Aufgabe ist keiner da', () => {
-    expect(shelf({ done: [], milestones: [], task: null })).toEqual([[], [], []]);
+    expect(shelf({ done: [], milestones: [], task: null })).toEqual([[], [], [], [], []]);
   });
 });
 

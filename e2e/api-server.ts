@@ -12,6 +12,7 @@ import type { HouseState, Slot } from '../shared/model.ts';
 import { activeTurn, advance, applyAction, chapterComplete, chapterOf, moveSpotsFor, placeSpotsFor, type RuleContext, unplacedDeco, upcomingTask } from '../shared/rules.ts';
 import { chunks } from '../shared/share.ts';
 import { type StoredHouseState, upgradeState } from '../shared/stored-state.ts';
+import { dayKey, nextDay as dayAfter } from '../shared/time.ts';
 import { NEXT_CONFIG, startLocalApi } from '../worker/test/local-api.ts';
 
 const port = Number(process.argv[2] ?? 8788);
@@ -224,14 +225,22 @@ function finishChapter(state: HouseState, ctx: RuleContext, photos: Photo[]): Ho
 /**
  * Beendet das laufende Kapitel (siehe `finishChapter`). Gibt es nichts mehr zu tun, ändert sich nichts.
  * Mit `now` (ISO-Zeit) gelten die Aufgaben als zu dieser Zeit erledigt – so liegt das Ende eines Kapitels am Tag der
- * gestellten Uhr des Tests, nicht an dem der echten.
+ * gestellten Uhr des Tests, nicht an dem der echten. Mit `count` spielt er so viele Kapitel nacheinander, jedes einen Tag nach
+ * dem vorigen; das nächste beginnt über dieselbe Regel wie beim Abgleich (`advance`).
  */
 async function finishChapterRoute(code: string, params: URLSearchParams): Promise<boolean> {
   const row = await load(code);
   if (!row) return false;
   const photos: Photo[] = [];
-  const finished = finishChapter(row.state, rules(params.get('now') ?? undefined), photos);
-  await save(row, finished, photos);
+  const first = params.get('now') ?? new Date().toISOString();
+  let state = finishChapter(row.state, rules(first), photos);
+  let day = dayKey(first);
+  for (let i = 1; i < Number(params.get('count') ?? 1); i++) {
+    day = dayAfter(day);
+    const ctx = rules(`${day}T12:00:00Z`);
+    state = finishChapter(advance(state, ctx), ctx, photos);
+  }
+  await save(row, state, photos);
   return true;
 }
 

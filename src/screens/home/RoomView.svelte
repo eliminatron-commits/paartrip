@@ -16,8 +16,10 @@
     onpiece: (pieceId: string) => void;
     /** Ein Raum des Busses: Seine Namen ("Inside the camper", "Roof") passen nicht hinter "in the". */
     trip?: boolean;
+    /** Auf dem Boot sind mehrere Rumpfteile ein Raum: zu welchem ein Platz gehört, und wie er dort heißt. */
+    where?: (spotId: string) => { room: string; spot: string } | undefined;
   }
-  let { room, placed, targets, selected, onspot, onpiece, trip = false }: Props = $props();
+  let { room, placed, targets, selected, onspot, onpiece, trip = false, where }: Props = $props();
 
   const box = $derived.by(() => {
     const [, , width = 400, height = 300] = room.art.viewBox.split(/[\s,]+/).map(Number);
@@ -40,7 +42,7 @@
   }
 
   /** "kitchen-counter-2" → "counter 2" (der Raumname steht schon davor). */
-  const spotName = (spotId: string) => spotId.slice(room.id.length + 1).replaceAll('-', ' ');
+  const nameOf = (spotId: string) => where?.(spotId) ?? { room: room.name, spot: spotId.slice(room.id.length + 1).replaceAll('-', ' ') };
 </script>
 
 <div class="room" style="aspect-ratio:{box.width}/{box.height}" data-room={room.id}>
@@ -61,8 +63,9 @@
 
   {#each room.spots as spot (spot.id)}
     {@const piece = placed.get(spot.id)}
+    {@const name = nameOf(spot.id)}
     {#if targets.has(spot.id)}
-      <button type="button" class="plain spot target" style={area(spot)} aria-label="Place it here: {room.name}, {spotName(spot.id)}" data-spot={spot.id} onclick={() => onspot(spot.id)}>
+      <button type="button" class="plain spot target" style={area(spot)} aria-label="Place it here: {name.room}, {name.spot}" data-spot={spot.id} onclick={() => onspot(spot.id)}>
         <span class="glow"></span>
       </button>
     {:else if piece && targets.size === 0}
@@ -71,7 +74,7 @@
         class="plain spot piece"
         class:selected={selected === piece.id}
         style={area(spot)}
-        aria-label={trip ? `${piece.name}, ${room.name}` : `${piece.name} in the ${room.name.toLowerCase()}`}
+        aria-label={trip ? `${piece.name}, ${name.room}` : `${piece.name} in the ${name.room.toLowerCase()}`}
         aria-pressed={selected === piece.id}
         data-spot={spot.id}
         onclick={() => onpiece(piece.id)}

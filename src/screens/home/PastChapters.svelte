@@ -2,9 +2,11 @@
   // Die Türen zu den abgeschlossenen Kapiteln: ein ruhiger Knopf je Kapitel, auf dem Abendhimmel. Für Home und für den
   // Fall, dass die App das laufende Kapitel noch nicht kennt (WaitingHome).
   import type { PastEntry } from '../../lib/house.ts';
+  import { placeNoun } from '../../lib/trip.ts';
   import { ui } from '../../lib/ui.svelte.ts';
 
   let { past }: { past: PastEntry[] } = $props();
+  const WHAT = { house: 'Our old home', bus: 'Our trip together', boat: 'Our voyage together' };
 </script>
 
 {#if past.length > 0}
@@ -14,7 +16,7 @@
       <li>
         <button type="button" class="plain visit" data-testid="past-chapter" onclick={() => (ui.pastChapter = record.number)}>
           <span class="visit-title">{earlier.title}</span>
-          <span class="visit-sub">{earlier.kind === 'house' ? 'Our old home' : 'Our trip together'}</span>
+          <span class="visit-sub">{WHAT[placeNoun(earlier)]}</span>
         </button>
       </li>
     {/each}

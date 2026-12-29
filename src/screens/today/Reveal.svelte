@@ -4,7 +4,8 @@
   import { dispatch } from '../../lib/session.svelte.ts';
   import { holdDots, type Reveal } from '../../lib/tasks.ts';
 
-  let { reveal, partner }: { reveal: Reveal; partner: string } = $props();
+  /** `course`: Hing an dieser Frage der Kurs einer Seereise, steht hier, wer entschieden hat und wohin es geht. */
+  let { reveal, partner, course = null }: { reveal: Reveal; partner: string; course?: string | null } = $props();
 
   const HEART = 'M12 20.5C4.5 15.2 2.5 11.5 4.3 8.3 6 5.4 9.9 5.5 12 8.4c2.1-2.900 6-3 7.700-.1 1.800 3.200-.2 6.900-7.700 12.200z';
 
@@ -52,6 +53,8 @@
     </div>
   </dl>
 
+  {#if course}<p class="course" data-testid="course">{course}</p>{/if}
+
   {#if reveal.myVerdict === 'open'}
     <p>Does {partner}'s guess count?</p>
     <div class="row">
@@ -85,6 +88,14 @@
 
   dd {
     margin: 0;
+  }
+
+  .course {
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: var(--petrol);
+    color: var(--cream);
+    font-weight: 700;
   }
 
   .answer {

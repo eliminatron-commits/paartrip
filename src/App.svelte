@@ -8,11 +8,12 @@
   import UpdateBanner from './components/UpdateBanner.svelte';
   import FurtherAlong from './components/FurtherAlong.svelte';
   import { isTrip } from '../shared/content-schema.ts';
-  import { content } from './lib/content.ts';
+  import { content as everything } from './lib/content.ts';
   import { awaitsMyConfirm, chapterFor, myTurn, nextMove, openMoves, pastChapters, unseenMilestone } from './lib/house.ts';
   import { openingFor } from './lib/opening.ts';
   import { session } from './lib/session.svelte.ts';
   import { todayWaits } from './lib/tasks.ts';
+  import { contentFor } from './lib/trip.ts';
   import { filmDue, findFilm } from './film/due.ts';
   import { noted } from './film/seen.ts';
   import { arrive } from './lib/motion.ts';
@@ -30,9 +31,11 @@
   import TodayScreen from './screens/today/TodayScreen.svelte';
 
   const view = $derived(session.status === 'paired' ? session.view : null);
+  // Auf einer Seereise bestimmt das Paar den Kurs mit: Ab hier gelten überall die Inseln und Texte, die es gewählt hat.
+  const content = $derived(contentFor(view, everything));
   const chapter = $derived(view ? chapterFor(view, content) : null);
   /** Das Dach des ersten Kapitels: Dort beginnt jedes Haus. */
-  const roof = content.chapters[0]?.roof;
+  const roof = everything.chapters[0]?.roof;
   const moves = $derived(view ? openMoves(view, session.queued) : []);
   const move = $derived(nextMove(moves));
   const milestone = $derived(view ? unseenMilestone(view, session.queued) : null);
@@ -140,11 +143,11 @@
           {:else if ui.tab === 'gifts'}
             <GiftsScreen {view} {chapter} />
           {:else if ui.tab === 'home' && chapter}
-            <HomeScreen {view} {chapter} {move} />
+            <HomeScreen {view} {chapter} {content} {move} />
           {:else if ui.tab === 'home'}
-            <WaitingHome {view} />
+            <WaitingHome {view} {content} />
           {:else if chapter}
-            <TodayScreen {view} {chapter} {move} />
+            <TodayScreen {view} {chapter} {content} {move} />
           {:else}
             <div class="page">
               <section class="panel"><FurtherAlong /></section>

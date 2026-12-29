@@ -1,21 +1,20 @@
 // Filme an ihrer Stelle der Reise (Kapitel 3, Phase C), mit zwei Geräten über die Oberfläche: nach dem Auftakt, bei der Ankunft
 // an einem Halt, vor der Szene eines Meilensteins – und zum Wiederansehen auf Home und im Reisetagebuch. Gespielt wird die
-// Test-Seereise "Test Voyage" (Präfix t5-, scripts/test-chapter.ts): drei Halte zu je zwei Aufgaben. Wie ein Film selbst läuft,
-// prüft film.spec.ts.
+// Test-Seereise "Test Voyage" (Präfix t5-, scripts/test-voyage.ts): fünf Halte, Filme an den ersten drei. Wie ein Film selbst läuft,
+// prüft film.spec.ts; Boot, Seekarte und Kurswahl prüft voyage.spec.ts.
 import { type Browser, expect, type Page, test } from '@playwright/test';
 import {
   closePhones,
   daysLater,
   finishChapter,
-  finishChapters,
   openingScene,
   openTab,
-  pair,
   passMilestone,
   type Phone,
   returnToApp,
   SAFE_AREA,
   testRoute,
+  voyageMorning,
 } from './phones.ts';
 import { checkScreen, inSafeAreas, smallTargets, textContrast } from './screen-checks.ts';
 import { realChapterCount, testChapters } from './test-chapters.ts';
@@ -27,8 +26,9 @@ test.setTimeout(timeLimit(120_000));
 test.afterEach(closePhones);
 
 const { voyage } = testChapters();
-const [OPENING, ISLAND, ROOM, CAPE] = voyage.films!.map(({ id, title }) => ({ id, title })) as [Film, Film, Film, Film];
 type Film = { id: string; title: string };
+const filmNamed = (name: string): Film => voyage.films!.find(({ id }) => id.endsWith(name))!;
+const [OPENING, ISLAND, REEF, ROOM, CAPE] = [filmNamed('film-opening'), filmNamed('film-island'), filmNamed('film-reef'), filmNamed('film-room'), filmNamed('film-cape')];
 
 const film = (page: Page) => page.getByTestId('film');
 const button = (page: Page, name: string) => film(page).getByRole('button', { name, exact: true });
@@ -43,9 +43,7 @@ async function sync(page: Page): Promise<void> {
 
 /** Zwei Geräte am ersten Tag der Seereise: Der Auftakt steht über der App. */
 async function setOut(browser: Browser): Promise<{ a: Phone; b: Phone }> {
-  const { a, b } = await pair(browser, { safeArea: SAFE_AREA });
-  await finishChapters(a, b, realChapterCount() + 3);
-  await daysLater([a, b], realChapterCount() + 3);
+  const { a, b } = await voyageMorning(browser);
   for (const { page } of [a, b]) {
     await sync(page);
     await expect(openingScene(page)).toBeVisible();
@@ -54,7 +52,7 @@ async function setOut(browser: Browser): Promise<{ a: Phone; b: Phone }> {
 }
 
 async function depart(page: Page): Promise<void> {
-  await openingScene(page).getByRole('button', { name: "Let's go" }).click();
+  await openingScene(page).getByRole('button', { name: voyage.opening!.button! }).click();
 }
 
 /** Der Film steht als Titelkarte über der App. */
@@ -155,7 +153,7 @@ test('„Later“: Er kommt nicht wieder von selbst, liegt aber still auf Home u
     await expect(page.getByTestId('journal')).toBeVisible();
   }
   // Von den Filmen, die noch kommen, steht nirgends etwas.
-  for (const { title } of [ISLAND, ROOM, CAPE]) await expect(page.getByText(title)).toHaveCount(0);
+  for (const { title } of [ISLAND, REEF, ROOM, CAPE]) await expect(page.getByText(title)).toHaveCount(0);
 });
 
 test('kann das Gerät nichts sichern, kommt er trotzdem nur einmal, solange die App offen ist', async ({ browser }) => {
@@ -334,12 +332,14 @@ test('ist die Reise vorbei, liegen alle Filme im Reisetagebuch; von selbst kommt
   await expect(page.getByTestId('journal')).toBeVisible();
   while (await page.getByTestId('journal-prev').isVisible()) await page.getByTestId('journal-prev').click();
   const pages: (string | null)[][] = [];
-  for (let i = 0; i < 3; i += 1) {
+  for (let i = 0; i < 5; i += 1) {
     pages.push(await journalFilms(page));
-    if (i < 2) await page.getByTestId('journal-next').click();
+    if (i < 4) await page.getByTestId('journal-next').click();
   }
-  expect(pages).toEqual([[OPENING.id], [ISLAND.id, ROOM.id], [CAPE.id]]);
+  // Der Film der Insel, die es nicht wurde, liegt nirgends.
+  expect(pages).toEqual([[OPENING.id], [ISLAND.id, ROOM.id], [CAPE.id], [], []]);
   // Der letzte lässt sich ansehen und führt hierher zurück.
+  for (let i = 0; i < 2; i += 1) await page.getByTestId('journal-prev').click();
   await page.getByTestId('journal-film').click();
   await card(page, CAPE);
   await watchAndSkip(page);

@@ -252,14 +252,26 @@ export function milestoneForDeposit(state: { done: unknown[]; coupons: { milesto
 // ---------------------------------------------------------------- Plätze und Stücke
 // Diese Fragen stellt auch die Oberfläche (aus der Sicht); deshalb nehmen sie nur, was Stand und Sicht gemeinsam haben.
 
-export function spotsOf(chapter: RulesChapter): RulesSpot[] {
-  return chapter.rooms.flatMap((room) => room.spots);
+/**
+ * Nummer der Aufgabe (ab 1), bei der das Paar steht: Eine offene zählt mit, eine erledigte, die bis zum nächsten Tag
+ * stehen bleibt, nicht. Daran hängt, was es an Bord schon gibt (`from` an Raum und Platz).
+ */
+export function positionOf(built: { done: readonly unknown[]; task?: { completedAt: IsoTime | null } | null }): number {
+  return built.done.length + (built.task && built.task.completedAt === null ? 1 : 0);
 }
 
-/** Freie Plätze, auf die das Stück passt. */
-export function freeSpotsFor(piece: Pick<RulesPiece, 'fits'>, placements: Placement[], chapter: RulesChapter): RulesSpot[] {
+/** Alle Plätze eines Kapitels, auch die, die erst später dazukommen. Baut ein Raum erst später an, gilt das für jeden seiner Plätze. */
+export function spotsOf(chapter: RulesChapter): RulesSpot[] {
+  return chapter.rooms.flatMap(({ from, spots }) => (from === undefined ? spots : spots.map((spot) => ({ ...spot, from: Math.max(from, opensAt(spot)) }))));
+}
+
+/** Die Aufgabe, ab der es diesen Platz gibt; ohne Angabe von Anfang an. */
+const opensAt = (spot: Pick<RulesSpot, 'from'>): number => spot.from ?? 1;
+
+/** Freie Plätze, auf die das Stück passt – mit `position` nur die, die es bei dieser Aufgabe schon gibt. */
+export function freeSpotsFor(piece: Pick<RulesPiece, 'fits'>, placements: Placement[], chapter: RulesChapter, position = Infinity): RulesSpot[] {
   const taken = new Set(placements.map((p) => p.spotId));
-  return spotsOf(chapter).filter((spot) => !taken.has(spot.id) && piece.fits.includes(spot.kind));
+  return spotsOf(chapter).filter((spot) => !taken.has(spot.id) && piece.fits.includes(spot.kind) && opensAt(spot) <= position);
 }
 
 /**
@@ -279,62 +291,79 @@ export function unplacedDeco(built: Pick<HouseState, 'placements' | 'milestones'
 // Was noch ins Haus muss, behält seinen Platz. Ein Stück, das nur auf eine Platzart passt, gibt seinen Platz nie
 // wieder für eine andere frei: Wäre die Art einmal voll, bliebe ein Dekostück oder ein Bauzug für immer draußen.
 // Deshalb gilt ein Platz nur als zu haben, wenn danach jeder "Bedarf" noch einen eigenen findet. Ein Bedarf ist
-// eine Liste von Platzarten, von denen eine genügt; Plätze derselben Art sind dabei gleichwertig.
-type Need = RulesSpot['kind'][];
+// eine Liste von Platzarten, von denen eine genügt, und die Aufgabe, bei der er fällig ist: Bis dahin muss es den Platz
+// geben. Plätze derselben Art, die es dann schon gibt, sind gleichwertig.
+interface Need {
+  kinds: RulesSpot['kind'][];
+  by: number;
+}
+type Built = Pick<HouseState, 'placements' | 'milestones' | 'done'> & { task?: { completedAt: IsoTime | null } | null };
 
 /** Der Bedarf des offenen Bauzugs: ein Platz für das gewählte Stück oder, vor der Wahl, für eines aus dem Angebot. */
-function turnNeed(turn: BuildTurn | null, chapter: RulesChapter): Need[] {
+function turnNeed(turn: BuildTurn | null, chapter: RulesChapter, by: number): Need[] {
   if (!turn) return [];
   const ids = turn.chosen !== null ? [turn.chosen] : turn.offer;
-  return [ids.flatMap((id) => chapter.pieces.find((p) => p.id === id)?.fits ?? [])];
+  return [{ kinds: ids.flatMap((id) => chapter.pieces.find((p) => p.id === id)?.fits ?? []), by }];
 }
 
 /**
  * Der Bedarf der Dekostücke: je ein Platz für die aus geöffneten Geschenken, die noch nicht stehen, und für die
  * der Meilensteine, die noch kommen. Ob dort wirklich eines liegt, zeigt sich erst am Meilenstein (ein geheimer
  * Gutschein tritt an seine Stelle) – bis dahin gilt es als ausstehend. `except`: das Stück, das gerade aufgestellt wird.
+ * Eines, das noch kommt, darf mit Plätzen rechnen, die es bis zu seinem Meilenstein geben wird.
  */
-function decoNeeds(built: Pick<HouseState, 'placements' | 'milestones'>, chapter: RulesChapter, except?: string): Need[] {
+function decoNeeds(built: Built, chapter: RulesChapter, except?: string): Need[] {
   const waiting = unplacedDeco(built);
   const reached = new Set(built.milestones.map((m) => m.at));
-  return chapter.pieces.filter((p) => p.milestone !== undefined && p.id !== except && (waiting.includes(p.id) || !reached.has(p.milestone))).map((p) => p.fits);
-}
-
-/** Bekommt jeder Bedarf einen eigenen freien Platz? Es sind wenige Bedarfe mit wenigen Platzarten: Durchprobieren genügt. */
-function roomFor(needs: Need[], free: Map<string, number>): boolean {
-  const [kinds, ...rest] = needs;
-  if (!kinds) return true;
-  return kinds.some((kind) => {
-    const left = free.get(kind) ?? 0;
-    return left > 0 && roomFor(rest, new Map(free).set(kind, left - 1));
+  const now = positionOf(built);
+  return chapter.pieces.flatMap(({ id, fits, milestone }) => {
+    if (milestone === undefined || id === except) return [];
+    if (waiting.includes(id)) return [{ kinds: fits, by: now }];
+    return reached.has(milestone) ? [] : [{ kinds: fits, by: Math.max(now, milestone) }];
   });
 }
 
-/** Freie, passende Plätze für das Stück, die jedem Bedarf in `needs` einen eigenen Platz lassen. `placements`: alle anderen Stücke. */
-function spotsLeaving(needs: Need[], piece: Pick<RulesPiece, 'fits'>, placements: Placement[], chapter: RulesChapter): RulesSpot[] {
+/**
+ * Bekommt jeder Bedarf einen eigenen freien Platz? `free`: je Platzart, ab wann es die freien Plätze gibt, aufsteigend.
+ * Es sind wenige Bedarfe mit wenigen Platzarten: Durchprobieren genügt. Innerhalb einer Art nimmt jeder den Platz, der
+ * als letzter noch rechtzeitig da ist – die früheren passen auch jedem anderen.
+ */
+function roomFor(needs: Need[], free: Map<string, number[]>): boolean {
+  const [need, ...rest] = needs;
+  if (!need) return true;
+  return need.kinds.some((kind) => {
+    const spots = free.get(kind) ?? [];
+    const last = spots.findLastIndex((from) => from <= need.by);
+    return last >= 0 && roomFor(rest, new Map(free).set(kind, spots.toSpliced(last, 1)));
+  });
+}
+
+/** Freie, passende Plätze für das Stück, die es jetzt gibt und die jedem Bedarf in `needs` einen eigenen lassen. `placements`: alle anderen Stücke. */
+function spotsLeaving(needs: Need[], piece: Pick<RulesPiece, 'fits'>, placements: Placement[], chapter: RulesChapter, now: number): RulesSpot[] {
   const taken = new Set(placements.map((p) => p.spotId));
-  const free = new Map<string, number>();
-  for (const spot of spotsOf(chapter)) if (!taken.has(spot.id)) free.set(spot.kind, (free.get(spot.kind) ?? 0) + 1);
+  const free = new Map<string, number[]>();
+  for (const spot of spotsOf(chapter)) if (!taken.has(spot.id)) free.set(spot.kind, [...(free.get(spot.kind) ?? []), opensAt(spot)].sort((x, y) => x - y));
   // Das Stück selbst ist der erste Bedarf: einmal je Platzart, auf die es dürfte.
-  const kinds = piece.fits.filter((kind) => roomFor([[kind], ...needs], free));
-  return freeSpotsFor(piece, placements, chapter).filter((spot) => kinds.includes(spot.kind));
+  const kinds = piece.fits.filter((kind) => roomFor([{ kinds: [kind], by: now }, ...needs], free));
+  return freeSpotsFor(piece, placements, chapter, now).filter((spot) => kinds.includes(spot.kind));
 }
 
 /** Plätze für das Stück eines Bauzugs: frei, passend – und so, dass jedes ausstehende Dekostück danach noch einen Platz findet. */
-export function placeSpotsFor(piece: Pick<RulesPiece, 'fits'>, built: Pick<HouseState, 'placements' | 'milestones'>, chapter: RulesChapter): RulesSpot[] {
-  return spotsLeaving(decoNeeds(built, chapter), piece, built.placements, chapter);
+export function placeSpotsFor(piece: Pick<RulesPiece, 'fits'>, built: Built, chapter: RulesChapter): RulesSpot[] {
+  return spotsLeaving(decoNeeds(built, chapter), piece, built.placements, chapter, positionOf(built));
 }
 
 /**
  * Plätze, auf die ein Stück umziehen darf (auch das Dekostück beim ersten Aufstellen): frei, passend – und so,
  * dass der offene Bauzug und jedes ausstehende Dekostück danach noch einen Platz finden.
  */
-export function moveSpotsFor(piece: Pick<RulesPiece, 'id' | 'fits'>, built: Pick<HouseState, 'placements' | 'buildTurns' | 'milestones'>, chapter: RulesChapter): RulesSpot[] {
-  const needs = [...turnNeed(activeTurn(built), chapter), ...decoNeeds(built, chapter, piece.id)];
+export function moveSpotsFor(piece: Pick<RulesPiece, 'id' | 'fits'>, built: Built & Pick<HouseState, 'buildTurns'>, chapter: RulesChapter): RulesSpot[] {
+  const now = positionOf(built);
+  const needs = [...turnNeed(activeTurn(built), chapter, now), ...decoNeeds(built, chapter, piece.id)];
   const own = built.placements.find((p) => p.pieceId === piece.id)?.spotId;
   // Sein alter Platz wird frei und zählt für die anderen mit; als Ziel kommt er nicht in Frage.
   const others = built.placements.filter((p) => p.pieceId !== piece.id);
-  return spotsLeaving(needs, piece, others, chapter).filter((spot) => spot.id !== own);
+  return spotsLeaving(needs, piece, others, chapter, now).filter((spot) => spot.id !== own);
 }
 
 /** Stellt ein Stück auf einen Platz. Liefert die neuen Platzierungen oder den Grund, warum es nicht geht. */
@@ -369,7 +398,7 @@ function hash(text: string): number {
  * einem ausstehenden Dekostück den Platz zu nehmen. Die Auswahl hängt nur von Haus und Zugnummer ab – so
  * bleibt die Regel eine reine Funktion und jedes Haus bekommt trotzdem seine eigene Reihenfolge.
  */
-function offerFor(state: Pick<HouseState, 'id' | 'placements' | 'milestones'>, chapter: RulesChapter, n: number): string[] {
+function offerFor(state: Built & Pick<HouseState, 'id'>, chapter: RulesChapter, n: number): string[] {
   const placed = new Set(state.placements.map((p) => p.pieceId));
   return chapter.pieces
     .filter((p) => p.milestone === undefined && !placed.has(p.id) && placeSpotsFor(p, state, chapter).length > 0)
@@ -383,7 +412,7 @@ function offerFor(state: Pick<HouseState, 'id' | 'placements' | 'milestones'>, c
  * Gibt dem Bauzug, der jetzt dran ist, sein Angebot. Es entsteht erst in diesem Moment – aus dem, was dann
  * noch zu haben ist und ins Haus passt. Passt nichts mehr, entfällt der Zug und der nächste rückt nach.
  */
-function withActiveOffer(state: Pick<HouseState, 'id' | 'placements' | 'buildTurns' | 'milestones'>, chapter: RulesChapter): BuildTurn[] {
+function withActiveOffer(state: Built & Pick<HouseState, 'id' | 'buildTurns'>, chapter: RulesChapter): BuildTurn[] {
   const turns = [...state.buildTurns];
   for (;;) {
     const index = turns.findIndex((turn) => turn.placedAt === null);
@@ -429,12 +458,13 @@ export function completeTask(state: HouseState, done: DoneTask, ctx: RuleContext
     const turn: BuildTurn = { n, chooser: (n / every) % 2 === 1 ? first : otherSlot(first), offer: [], chosen: null, placedAt: null };
     buildTurns = [...buildTurns, turn];
   }
-  buildTurns = withActiveOffer({ ...state, milestones, buildTurns }, chapter);
+  const finished = [...state.done, done];
+  buildTurns = withActiveOffer({ ...state, task: null, done: finished, milestones, buildTurns }, chapter);
 
   return {
     state: {
       ...state,
-      done: [...state.done, done],
+      done: finished,
       buildTurns,
       coupons,
       milestones,

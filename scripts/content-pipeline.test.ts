@@ -7,11 +7,12 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { stepsToFinish } from '../shared/autoplay.ts';
-import type { Content, RulesContent } from '../shared/content-schema.ts';
+import type { Chapter, Content, RulesContent, SvgArt } from '../shared/content-schema.ts';
 import { PUZZLE_LOGIC, type PuzzleLogic } from '../shared/puzzles/index.ts';
 import { advance, applyAction, createHouse, joinHouse, type RuleContext } from '../shared/rules.ts';
 import { nextDay } from '../shared/time.ts';
 import { TEST_PREFIXES, TRIP_PREFIX } from './test-chapter.ts';
+import { VOYAGE } from './voyage-journey.ts';
 
 let dir: string;
 
@@ -247,6 +248,76 @@ describe('Reise-Kapitel mit route.json, maps/ und stops/', () => {
     const built = buildTree('trip-no-art', { ...tripFiles(), 'chapter-1/stops/bay.svg': null });
     expect(built.ok).toBe(false);
     expect(built.output).toMatch(/bay\.svg: Datei fehlt/);
+  });
+});
+
+describe('Seereise mit boat.json, boat/, yards/, crossing.svg und einer Kurswahl', () => {
+  const svg = ({ viewBox, body }: SvgArt) => `<svg viewBox="${viewBox}">${body}</svg>`;
+  /** Die Test-Seereise als Dateien, so wie sie unter content/ lägen. */
+  function voyageFiles(): Files {
+    const files: Files = { 'vi-terms.json': json([{ term: 'Về nhà mình', meaning: 'going home', where: ['x'] }]) };
+    const put = (path: string, value: unknown) => (files[`chapter-1/${path}`] = typeof value === 'string' ? value : json(value));
+    const { tasks, story, pieces, coupons, rooms, route, opening, films = [], boat, ...chapter } = VOYAGE;
+    put('chapter.json', { ...chapter, rooms: rooms.map((room) => room.id) });
+    put('coupons.json', coupons);
+    for (const task of tasks) put(`tasks/${task.id}.json`, task);
+    for (const scene of story) put(`story/${scene.id}.json`, scene);
+    for (const film of films) put(`films/${film.id}.json`, film);
+    const drawn = (folder: string, { art, front, ...rest }: { id: string; art: SvgArt; front?: SvgArt | undefined }) => {
+      put(`${folder}/${rest.id}.json`, rest);
+      put(`${folder}/${rest.id}.svg`, svg(art));
+      if (front) put(`${folder}/${rest.id}.front.svg`, svg(front));
+    };
+    for (const room of rooms) drawn('rooms', room);
+    for (const piece of pieces) drawn('pieces', piece);
+    for (const map of route.maps) drawn('maps', map);
+    const fork = route.forks![0]!;
+    for (const stop of [...route.stops, fork.other]) drawn('stops', stop);
+    const { art, front, tasks: days } = route.crossing!;
+    put('crossing.svg', svg(art));
+    put('crossing.front.svg', svg(front!));
+    put('route.json', {
+      maps: route.maps.map((map) => map.id),
+      stops: route.stops.map((stop, i) => (i === fork.at ? { fork: fork.question, captain: fork.captain, stops: [stop.id, fork.other.id] } : stop.id)),
+      start: route.start,
+      ways: route.ways,
+      crossing: { tasks: days },
+    });
+    const { art: scene, front: before, ...text } = opening!;
+    put('opening.json', text);
+    put('opening.svg', svg(scene));
+    put('opening.front.svg', svg(before));
+    put('boat.json', { sizes: boat.sizes });
+    put('boat/below.svg', svg(boat.below));
+    for (const rig of boat.rigs) put(`boat/rigs/${rig.id}.svg`, svg(rig.art));
+    for (const part of boat.parts) put(`boat/parts/${part.id}.svg`, svg(part.art));
+    for (const yard of boat.yards) put(`yards/${yard.id}.json`, yard);
+    return files;
+  }
+
+  it('wird aus Dateien genau so gebaut, wie die App sie braucht; der Worker bekommt kein Boot und keine Route', () => {
+    const built = buildTree('voyage', voyageFiles());
+    expect(built.output).toContain('Inhalte geprüft');
+    const content = JSON.parse(readFileSync(join(built.out, 'content.json'), 'utf8')) as Content;
+    const chapter = content.chapters[0]!;
+    // Die Aufgaben, Stücke und Szenen liest der Bau in der Reihenfolge der Dateinamen; auf sie kommt es nicht an.
+    const byId = <T extends { id: string }>(list: readonly T[]) => [...list].sort((x, y) => (x.id < y.id ? -1 : 1));
+    const sorted = (c: Chapter) => ({ ...c, tasks: byId(c.tasks), story: byId(c.story), pieces: byId(c.pieces), films: byId(c.films ?? []), boat: { ...c.boat!, yards: byId(c.boat!.yards), parts: byId(c.boat!.parts), rigs: byId(c.boat!.rigs) } });
+    expect(sorted(chapter)).toEqual(sorted(VOYAGE));
+    const rules = readFileSync(join(built.out, 'content-rules.json'), 'utf8');
+    expect(rules).not.toContain('viewBox');
+    expect(rules).not.toContain('carpenter');
+  });
+
+  it.each<[string, Record<string, string | null>, string]>([
+    ['ohne boat.json, aber mit Werft und Riggs', { 'chapter-1/boat.json': null }, 'boat.json fehlt'],
+    ['ohne die Zeichnung unter Deck', { 'chapter-1/boat/below.svg': null }, 'boat.json braucht boat/below.svg'],
+    ['ohne die Zeichnung der See', { 'chapter-1/crossing.svg': null }, 'crossing braucht crossing.svg'],
+    ['mit einer Insel zur Wahl, die es nicht gibt', { 'chapter-1/stops/t5-reef.json': null, 'chapter-1/stops/t5-reef.svg': null, 'chapter-1/stops/t5-reef.front.svg': null }, 't5-reef'],
+  ])('%s bricht der Bau ab', (name, change, message) => {
+    const built = buildTree(`voyage-${name.replaceAll(/\W+/g, '-')}`, { ...voyageFiles(), ...change });
+    expect(built.ok).toBe(false);
+    expect(built.output).toContain(message);
   });
 });
 

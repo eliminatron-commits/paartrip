@@ -1,5 +1,5 @@
 <script lang="ts">
-  // Die Postkarte eines Halts: vorn ein Ausschnitt der Landschaft hinter dem Bus, hinten "Greetings from …" mit
+  // Die Postkarte eines Halts: vorn ein Ausschnitt der Landschaft des Halts, hinten "Greetings from …" mit
   // Briefmarke und Poststempel. Marke und Stempel zeichnet die App selbst; die Landschaft steht nur hier im DOM
   // (sonst gäbe es doppelte ids). Der Text kommt aus den Inhalten, geschrieben an beide.
   import type { Stop } from '../../../shared/content-schema.ts';
@@ -7,7 +7,8 @@
   import { nameInText } from '../../lib/trip.ts';
   import { dayParts } from './dates.ts';
 
-  let { stop, to, arrivedAt }: { stop: Stop; to: string; arrivedAt: IsoTime | null } = $props();
+  /** `vehicle`: womit das Paar unterwegs ist – es steht auf der Briefmarke. */
+  let { stop, to, arrivedAt, vehicle }: { stop: Stop; to: string; arrivedAt: IsoTime | null; vehicle: 'bus' | 'boat' } = $props();
 
   const crop = $derived(stop.postcard.crop);
   const stamped = $derived(arrivedAt ? dayParts(arrivedAt) : null);
@@ -36,13 +37,21 @@
           <rect class="edge" x="4" y="4" width="48" height="60" />
           <rect class="frame" x="10" y="10" width="36" height="48" />
           <circle class="sun" cx="37" cy="23" r="5" />
-          <path class="hill" d="M10 58V47q9-8 17-3t19-3v17z" />
-          <rect class="bus" x="16" y="36" width="24" height="12" rx="3.500" />
-          <rect class="window" x="19" y="39" width="5" height="4" rx="1" />
-          <rect class="window" x="26" y="39" width="5" height="4" rx="1" />
-          <rect class="window" x="33" y="39" width="4" height="4" rx="1" />
-          <circle class="wheel" cx="22" cy="49" r="2.500" />
-          <circle class="wheel" cx="34" cy="49" r="2.500" />
+          {#if vehicle === 'boat'}
+            <path class="sail" d="M25 17Q15 30 15 41L25 42zM28 18Q36 30 41 41L28 42z" />
+            <path class="patch" d="M18.500 33l4-.5.300 4-4 .5z" />
+            <path class="mast" d="M26.500 14V46" />
+            <path class="bus" d="M13 45Q27 47 43 44Q41 53 35 54H20Q15 53 13 45z" />
+            <path class="sea" d="M10 58V52q4.500-3 9 0t9 0 9 0 9 0v6z" />
+          {:else}
+            <path class="hill" d="M10 58V47q9-8 17-3t19-3v17z" />
+            <rect class="bus" x="16" y="36" width="24" height="12" rx="3.500" />
+            <rect class="window" x="19" y="39" width="5" height="4" rx="1" />
+            <rect class="window" x="26" y="39" width="5" height="4" rx="1" />
+            <rect class="window" x="33" y="39" width="4" height="4" rx="1" />
+            <circle class="wheel" cx="22" cy="49" r="2.500" />
+            <circle class="wheel" cx="34" cy="49" r="2.500" />
+          {/if}
         </svg>
         <svg class="postmark" viewBox="0 0 96 48">
           <circle class="ring" cx="24" cy="24" r="19" />
@@ -214,6 +223,23 @@
 
   .stamp .wheel {
     fill: var(--ink);
+  }
+
+  .stamp .sail {
+    fill: var(--cream);
+  }
+
+  .stamp .patch {
+    fill: var(--petrol);
+  }
+
+  .stamp .mast {
+    stroke: var(--wood);
+    stroke-width: 1.500;
+  }
+
+  .stamp .sea {
+    fill: var(--sage-deep);
   }
 
   /* Der Stempel liegt halb über der Marke. */

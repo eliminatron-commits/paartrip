@@ -4,6 +4,7 @@
 //
 // Diese Datei läuft auch direkt in Node (ohne Bundler): keine relativen Importe ohne .ts-Endung.
 import { z } from 'zod';
+import { BOAT_MARGIN, BOAT_VIEWS, boatHeight, boatSchema, checkBoat, layOut } from './boat.ts';
 import { filmFileSchema, type FilmScript } from './film-script.ts';
 import { RANK_ITEMS } from './knowme.ts';
 import * as blindMaze from './puzzles/blind-maze.ts';
@@ -14,9 +15,10 @@ import * as sequence from './puzzles/sequence.ts';
 import * as splitCode from './puzzles/split-code.ts';
 import * as spotDifference from './puzzles/spot-difference.ts';
 import { GLYPHS } from './puzzles/tiles.ts';
-import { id, text } from './schema-basics.ts';
+import { id, sceneText, text, type SvgArt, svgArtSchema, viewBoxOf, wordCount } from './schema-basics.ts';
 
-export { filmFileSchema, type FilmScript, PUZZLE_KINDS, type PuzzleKind };
+export { filmFileSchema, type FilmScript, PUZZLE_KINDS, type PuzzleKind, type SvgArt, svgArtSchema, viewBoxOf };
+export { type Boat, boatFileSchema, type BoatView, type Yard, yardFileSchema } from './boat.ts';
 
 /** a legt das Haus an, b tritt bei. */
 const slot = z.enum(['a', 'b']);
@@ -166,9 +168,8 @@ export type ShareTask = Extract<Task, { type: 'share' }>;
 
 // ---------------------------------------------------------------- Haus und Katalog
 
-/** Inline-SVG aus einer .svg-Datei: viewBox und Inhalt des Wurzelelements. */
-export const svgArtSchema = z.strictObject({ viewBox: text, body: text });
-export type SvgArt = z.infer<typeof svgArtSchema>;
+/** Ab welcher Aufgabe es das gibt; ohne Angabe von Anfang an (nur auf einem Boot, das unterwegs wächst: shared/boat.ts). */
+const from = z.int().min(1).optional();
 
 const spot = z.strictObject({
   id,
@@ -179,6 +180,7 @@ const spot = z.strictObject({
   y: z.number(),
   /** Kantenlänge des Felds, in das ein Stück gezeichnet wird (seine SVG füllt ein Quadrat dieser Größe). */
   size: z.number().positive(),
+  from,
 });
 
 export const roomFileSchema = z.strictObject({
@@ -186,6 +188,11 @@ export const roomFileSchema = z.strictObject({
   name: text,
   /** Draußen: Der Raum steht für sich, unterhalb des Hauses (z. B. der Garten). */
   outdoor: z.boolean().optional(),
+  /** Nur auf einem Boot: In welcher Ansicht dieses Rumpfteil liegt, und ab wann es eingebaut ist. */
+  view: z.enum(BOAT_VIEWS).optional(),
+  from,
+  /** Nur auf einem Boot: Hier geht es in die andere Ansicht (Mitte der Unterkante, Kantenlänge). */
+  hatch: z.strictObject({ x: z.number(), y: z.number(), size: z.number().positive() }).optional(),
   spots: z.array(spot).min(1),
 });
 /**
@@ -209,13 +216,11 @@ export type Piece = z.infer<typeof pieceSchema>;
 
 // ---------------------------------------------------------------- Geschichte und Gutscheine
 
-const wordCount = (s: string) => s.trim().split(/\s+/).length;
-
 export const storySceneSchema = z.strictObject({
   id,
   milestone: z.int().positive(),
   title: text,
-  text: text.refine((s) => wordCount(s) >= 60 && wordCount(s) <= 100, 'Story-Szene braucht 60–100 Wörter'),
+  text: sceneText('Story-Szene'),
 });
 export type StoryScene = z.infer<typeof storySceneSchema>;
 
@@ -284,14 +289,66 @@ export const stopFileSchema = z.strictObject({
     crop: z.strictObject({ x: z.number(), y: z.number(), width: z.number().positive(), height: z.number().positive() }),
     text: text.refine((s) => wordCount(s) >= 15 && wordCount(s) <= 45, 'Postkarte braucht 15–45 Wörter'),
   }),
+  /** Das Ziel der Reise: Auf der Karte brennt dort von Anfang an ein kleines Licht. */
+  light: z.literal(true).optional(),
+  /**
+   * Nur bei einem Halt, der zur Wahl steht: Wird er gewählt, gelten diese Texte statt derer in tasks/ und story/ (je Aufgabe
+   * nur Texte – Art und Zahl der Antworten bleiben gleich, denn der Worker kennt die Wahl nicht).
+   */
+  instead: z
+    .strictObject({
+      scene: z.strictObject({ title: text, text: sceneText('Story-Szene') }).optional(),
+      tasks: z.record(id, z.strictObject({ question: text.optional(), title: text.optional(), text: text.optional(), prompt: text.optional() })).optional(),
+    })
+    .optional(),
 });
-export const stopSchema = stopFileSchema.extend({ art: svgArtSchema });
+/** `front` (stops/<id>.front.svg, nur mit Boot) liegt vor dem Rumpf: das Wasser, in dem er liegt. */
+export const stopSchema = stopFileSchema.extend({ art: svgArtSchema, front: svgArtSchema.optional() });
 export type Stop = z.infer<typeof stopSchema>;
 
-/** route.json: Karten von oben nach unten, Halte in Reiseordnung – einer je Meilenstein. */
-export const routeFileSchema = z.strictObject({ maps: z.array(id).min(1), stops: z.array(id).min(1) });
-export const routeSchema = z.strictObject({ maps: z.array(mapSchema).min(1), stops: z.array(stopSchema).min(1) });
-export type Route = z.infer<typeof routeSchema>;
+const place = z.strictObject({ name: text, map: id, x: z.number(), y: z.number(), label: stopFileSchema.shape.label });
+const way = z.strictObject({ from: id, to: id, via: z.array(z.tuple([z.number(), z.number()])).min(1) });
+const crossing = z.strictObject({ tasks: z.int().min(1).max(3) });
+
+/** Der Anfang der Route in `ways`: der Hafen, von dem es losgeht (`start`). */
+export const START = 'start';
+
+/**
+ * route.json: Karten von oben nach unten, Halte in Reiseordnung – einer je Meilenstein. Nur auf einer Seereise dazu:
+ * - ein Halt zur Wahl (`fork`): `stops` nennt beide Inseln in der Reihenfolge der zwei Antworten der Frage `fork`; sind sich
+ *   beide nicht einig und hat nicht genau einer richtig getippt, entscheidet `captain` (src/lib/trip.ts, `settle`)
+ * - `start`: der Hafen, von dem es losgeht, ein Punkt vor dem ersten Halt
+ * - `ways`: Wegpunkte zwischen zwei Halten, damit die Linie nicht über Land läuft
+ * - `crossing`: So viele Aufgaben ist das Paar am Anfang jedes Halts noch auf See (Zeichnungen crossing.svg, crossing.front.svg)
+ */
+export const routeFileSchema = z.strictObject({
+  maps: z.array(id).min(1),
+  stops: z.array(z.union([id, z.strictObject({ fork: id, captain: slot, stops: z.tuple([id, id]) })])).min(1),
+  start: place.optional(),
+  ways: z.array(way).min(1).optional(),
+  crossing: crossing.optional(),
+});
+export const routeSchema = z.strictObject({
+  maps: z.array(mapSchema).min(1),
+  /** Bei einem Halt zur Wahl steht hier die Insel der ersten Antwort, bis die Wahl gefallen ist. */
+  stops: z.array(stopSchema).min(1),
+  /** Die Wahlen: `at` ist der Index in `stops`, `other` die Insel der zweiten Antwort. */
+  forks: z.array(z.strictObject({ at: z.int().min(1), question: id, captain: slot, other: stopSchema })).min(1).optional(),
+  start: place.optional(),
+  ways: z.array(way).min(1).optional(),
+  crossing: crossing.extend({ art: svgArtSchema, front: svgArtSchema.optional() }).optional(),
+});
+export type Fork = NonNullable<z.infer<typeof routeSchema>['forks']>[number];
+/** Eine gefallene Wahl. Nie in den Inhalten: Die App trägt sie ein, wenn beide geantwortet haben (src/lib/trip.ts, `routeFor`). */
+export interface Settled {
+  at: number;
+  question: string;
+  missed: Stop;
+  /** Wer entschieden hat: beide gleich, wer richtig getippt hat, oder der Kapitän dieser Wahl. */
+  by: 'both' | 'guess' | 'captain';
+  helm: 'a' | 'b' | null;
+}
+export type Route = z.infer<typeof routeSchema> & { settled?: Settled[] };
 
 // ---------------------------------------------------------------- Auftakt
 
@@ -302,6 +359,8 @@ export type Route = z.infer<typeof routeSchema>;
  */
 export const openingFileSchema = z.strictObject({
   text: text.refine((s) => wordCount(s) >= 30 && wordCount(s) <= 75, 'Auftakt braucht 30–75 Wörter'),
+  /** Was auf dem Knopf steht, mit dem es losgeht; ohne Angabe "Let's go". */
+  button: text.max(24).optional(),
 });
 export const openingSchema = openingFileSchema.extend({ art: svgArtSchema, front: svgArtSchema });
 export type Opening = z.infer<typeof openingSchema>;
@@ -345,12 +404,19 @@ export const chapterSchema = chapterFileSchema.omit({ rooms: true }).extend({
   route: routeSchema.optional(),
   /** Nur bei einer Reise (films/): kurze Filme, die an einem Halt oder vor einer Szene laufen. */
   films: z.array(filmFileSchema).min(1).optional(),
+  /** Nur bei einer Reise (boat.json, boat/, yards/): Das Paar fährt mit einem Boot, das unterwegs wächst. Ohne es ist es der Campingbus. */
+  boat: boatSchema.optional(),
 });
 export type Chapter = z.infer<typeof chapterSchema>;
 export type TripChapter = Chapter & { kind: 'trip'; route: Route };
 
 export function isTrip(chapter: Chapter): chapter is TripChapter {
   return chapter.kind === 'trip' && chapter.route !== undefined;
+}
+
+/** Halt i umfasst die Aufgaben nach Meilenstein i − 1 bis einschließlich Meilenstein i. */
+export function legSpans(milestones: readonly number[]): { first: number; last: number }[] {
+  return milestones.map((last, i) => ({ first: (milestones[i - 1] ?? 0) + 1, last }));
 }
 
 
@@ -376,8 +442,8 @@ export type Content = z.infer<typeof contentSchema>;
  * Inhalte ohne Zeichnungen, Story-Texte und Begriffsliste: alles, was die Spielregeln brauchen.
  * Der Worker bündelt nur das (generated/content-rules.json), die App das volle Bündel.
  */
-export type RulesChapter = Omit<Chapter, 'rooms' | 'pieces' | 'story' | 'roof' | 'opening' | 'route' | 'films'> & {
-  rooms: Omit<Room, 'art' | 'front'>[];
+export type RulesChapter = Omit<Chapter, 'rooms' | 'pieces' | 'story' | 'roof' | 'opening' | 'route' | 'films' | 'boat'> & {
+  rooms: Omit<Room, 'art' | 'front' | 'view' | 'hatch'>[];
   pieces: Omit<Piece, 'art'>[];
 };
 export interface RulesContent {
@@ -386,9 +452,9 @@ export interface RulesContent {
 
 export function toRulesContent(content: Content): RulesContent {
   return {
-    chapters: content.chapters.map(({ story: _story, roof: _roof, opening: _opening, route: _route, films: _films, rooms, pieces, ...chapter }) => ({
+    chapters: content.chapters.map(({ story: _story, roof: _roof, opening: _opening, route: _route, films: _films, boat: _boat, rooms, pieces, ...chapter }) => ({
       ...chapter,
-      rooms: rooms.map(({ art: _art, front: _front, ...room }) => room),
+      rooms: rooms.map(({ art: _art, front: _front, view: _view, hatch: _hatch, ...room }) => room),
       pieces: pieces.map(({ art: _art, ...piece }) => piece),
     })),
   };
@@ -419,14 +485,6 @@ export function parseSvg(source: string): SvgArt | string {
   if (/<filter\b|\bfilter\s*[:=]/i.test(body)) return 'enthält einen SVG-Filter';
   if (/<(text|textPath|tspan)\b/i.test(body)) return 'enthält Text – Namen schreibt die App';
   return { viewBox, body };
-}
-
-/** "0 0 400 260" → Zahlen; null, wenn die viewBox nicht aus vier Zahlen besteht. */
-export function viewBoxOf(art: SvgArt): { x: number; y: number; width: number; height: number } | null {
-  const parts = art.viewBox.trim().split(/[\s,]+/).map(Number);
-  if (parts.length !== 4 || parts.some((n) => !Number.isFinite(n))) return null;
-  const [x = 0, y = 0, width = 0, height = 0] = parts;
-  return { x, y, width, height };
 }
 
 function duplicates(values: string[]): string[] {
@@ -482,7 +540,7 @@ export function checkContent(content: Content): string[] {
   across('Platz', each((c) => c.rooms.flatMap((r) => r.spots.map((s) => s.id))));
   across('Gutschein', each((c) => c.coupons.map((x) => x.id)));
   across('Szene', each((c) => c.story.map((x) => x.id)));
-  across('Halt', each((c) => c.route?.stops.map((s) => s.id) ?? []));
+  across('Halt', each((c) => stopsOf(c.route).map((s) => s.id)));
   across('Karte', each((c) => c.route?.maps.map((m) => m.id) ?? []));
   across('Film', each((c) => c.films?.map((f) => f.id) ?? []));
 
@@ -532,7 +590,7 @@ export function checkContent(content: Content): string[] {
       needOwnIds(chapter.opening.front, 'opening-front-', 'Vordergrund des Auftakts');
       // Beide liegen genau übereinander.
       if (chapter.opening.art.viewBox !== chapter.opening.front.viewBox) problems.push(`${at}: opening.svg und opening.front.svg brauchen dieselbe viewBox`);
-      needWords(chapter.opening.text, `${at} Auftakt`);
+      needWords([chapter.opening.text, chapter.opening.button ?? ''], `${at} Auftakt`);
     }
 
     needWords(chapter.title, `${at} title`);
@@ -546,9 +604,26 @@ export function checkContent(content: Content): string[] {
       if (!chapter.route) problems.push(`${at}: eine Reise braucht route.json mit Karten und Halten`);
       else problems.push(...checkTrip(chapter, chapter.route, at, needTerm, needWords, needOwnIds));
     }
+    if (!chapter.boat) {
+      const onBoard = chapter.rooms.filter((room) => room.view !== undefined || room.from !== undefined || room.hatch !== undefined || room.spots.some((s) => s.from !== undefined));
+      for (const room of onBoard) problems.push(`${at}: Raum "${room.id}": view, from und hatch gibt es nur auf einem Boot (boat.json)`);
+    } else if (!isTrip(chapter)) problems.push(`${at}: ein Boot gibt es nur auf einer Reise`);
+    else {
+      const { boat, rooms, route, milestones: ends } = chapter;
+      problems.push(...checkBoat({ boat, rooms, legs: legSpans(ends), crossing: route.crossing?.tasks ?? 0 }).map((problem) => `${at}: ${problem}`));
+      for (const { id: rig, art } of boat.rigs) needOwnIds(art, `rig-${rig}-`, `Rigg "${rig}"`);
+      for (const { id: part, art } of boat.parts) needOwnIds(art, `part-${part}-`, `Werft-Teil "${part}"`);
+      needOwnIds(boat.below, 'below-', 'Wasser unter Deck');
+      for (const { id: yard, meeting, steps } of boat.yards) needWords([meeting.hint, meeting.title, meeting.text, steps.map((step) => step.board.text)], `${at} Werft "${yard}"`);
+    }
     problems.push(...checkFilms(chapter, at, needTerm, needWords));
   }
   return problems;
+}
+
+/** Alle Halte einer Route, auch die, die nur zur Wahl stehen. */
+export function stopsOf(route: Route | undefined): Stop[] {
+  return route ? [...route.stops, ...(route.forks ?? []).map((fork) => fork.other)] : [];
 }
 
 /** Filme eines Kapitels: Jeder hat einen eigenen Anlass, den es gibt. Ihre Drehbücher prüft schon das Schema. */
@@ -559,7 +634,7 @@ function checkFilms(chapter: Chapter, at: string, needTerm: (term: string, where
   if (films.length > 0 && !isTrip(chapter)) problems.push(`${at}: Filme gibt es nur auf einer Reise`);
   for (const { id: film, title, when, captions, gate } of films) {
     const where = `${at} Film "${film}"`;
-    if (when.at === 'arrive' && !chapter.route?.stops.some((stop) => stop.id === when.stop)) problems.push(`${where}: den Halt "${when.stop}" gibt es nicht`);
+    if (when.at === 'arrive' && !stopsOf(chapter.route).some((stop) => stop.id === when.stop)) problems.push(`${where}: den Halt "${when.stop}" gibt es nicht`);
     if (when.at === 'milestone' && !chapter.milestones.includes(when.milestone)) problems.push(`${where} verweist auf unbekannten Meilenstein ${when.milestone}`);
     for (const { kind, lines } of captions) if (kind === 'sub') needTerm(lines.join(' '), where);
     needWords([title, captions.map(({ lines }) => lines), gate?.label ?? ''], where);
@@ -581,21 +656,50 @@ function checkTrip(
 ): string[] {
   const problems: string[] = [];
   if (chapter.roof) problems.push(`${at}: eine Reise hat kein Dach (roof.svg würde nie gezeigt)`);
+  const legs = legSpans(chapter.milestones);
 
-  // Bus und Landschaft im selben Maß: Durch die Fenster und unter der Markise sieht man die Landschaft genau dort,
-  // wo sie hinter dem Bus liegt.
-  const { width, height } = busSize(chapter.rooms);
-  if (width < TRIP.minBusWidth) problems.push(`${at}: der Bus ist schmaler als ${TRIP.minBusWidth}`);
-  for (const room of chapter.rooms) {
-    const box = viewBoxOf(room.art);
-    if (!box || box.x !== 0 || box.y !== 0 || box.width !== width) problems.push(`${at}: Raum "${room.id}" braucht die viewBox 0 0 ${width} <Höhe> – alle Bus-Räume sind gleich breit`);
+  /** Maße der Landschaft hinter dem, womit das Paar unterwegs ist: an Halt i, ohne Angabe die auf See. */
+  let sceneryAt: (stop?: number) => { width: number; height: number };
+  let sceneryIs: string;
+  if (chapter.boat) {
+    const height = boatHeight(chapter.rooms);
+    // Am Halt ist schon Platz für das, was die Werft dort anbaut; auf See ist das Bild so breit wie das größte Boot.
+    const widthFrom = (task: number) => layOut(chapter.rooms, 'deck', task).width + 2 * BOAT_MARGIN;
+    sceneryAt = (stop) => ({ width: widthFrom(stop === undefined ? Infinity : (legs[stop]?.last ?? 0) + 1), height });
+    sceneryIs = `Breite des Boots nach diesem Halt + 2 · ${BOAT_MARGIN}, Höhe der Rumpfteile`;
+  } else {
+    // Bus und Landschaft im selben Maß: Durch die Fenster und unter der Markise sieht man die Landschaft genau dort,
+    // wo sie hinter dem Bus liegt.
+    const { width, height } = busSize(chapter.rooms);
+    if (width < TRIP.minBusWidth) problems.push(`${at}: der Bus ist schmaler als ${TRIP.minBusWidth}`);
+    for (const room of chapter.rooms) {
+      const box = viewBoxOf(room.art);
+      if (!box || box.x !== 0 || box.y !== 0 || box.width !== width) problems.push(`${at}: Raum "${room.id}" braucht die viewBox 0 0 ${width} <Höhe> – alle Bus-Räume sind gleich breit`);
+    }
+    sceneryAt = () => ({ width: width + 2 * TRIP.busLeft, height });
+    sceneryIs = `Breite des Busses + 2 · ${TRIP.busLeft}, Höhe = Summe der Bus-Räume`;
+    if (route.crossing) problems.push(`${at}: Tage auf See (crossing) gibt es nur mit einem Boot`);
   }
-  const backdropWidth = width + 2 * TRIP.busLeft;
+  const needScenery = (art: SvgArt, stop: number | undefined, where: string) => {
+    const box = viewBoxOf(art);
+    const { width, height } = sceneryAt(stop);
+    if (box && box.x === 0 && box.y === 0 && box.width === width && box.height === height) return box;
+    problems.push(`${where} braucht die viewBox 0 0 ${width} ${height} (${sceneryIs})`);
+    return null;
+  };
+  if (route.crossing) {
+    needScenery(route.crossing.art, undefined, `${at}: crossing.svg`);
+    if (route.crossing.front) needScenery(route.crossing.front, undefined, `${at}: crossing.front.svg`);
+    needOwnIds(route.crossing.art, 'crossing-', 'Zeichnung der See', 'crossing-front-');
+    needOwnIds(route.crossing.front, 'crossing-front-', 'Vordergrund der See');
+    for (const { first, last } of legs) if (first + route.crossing.tasks > last) problems.push(`${at}: Aufgaben ${first}–${last} liegen ganz auf See, der Halt käme nie in Sicht`);
+  }
+  if (chapter.boat) needScenery(chapter.boat.below, undefined, `${at}: boat/below.svg`);
 
   // Jede Karte und jeder Halt genau einmal: Die App zeigt sie nach ihrer id (eine doppelte bräche Home ab), und die
   // Reihenfolge der Karten bestimmt die Wege zwischen ihnen.
   for (const dup of duplicates(route.maps.map((m) => m.id))) problems.push(`${at}: Karte "${dup}" steht mehrfach in route.json`);
-  for (const dup of duplicates(route.stops.map((s) => s.id))) problems.push(`${at}: Halt "${dup}" steht mehrfach in route.json`);
+  for (const dup of duplicates(stopsOf(route).map((s) => s.id))) problems.push(`${at}: Halt "${dup}" steht mehrfach in route.json`);
 
   const maps = new Map(route.maps.map((m, index) => [m.id, { map: m, index }]));
   for (const map of route.maps) {
@@ -615,16 +719,29 @@ function checkTrip(
     } else if (map.ferryArt) problems.push(`${at}: Karte "${map.id}" hat eine Schiffszeichnung, aber kein ferry`);
   }
 
-  route.stops.forEach((stop, i) => {
+  const forks = route.forks ?? [];
+  const choices = [...route.stops.map((stop, at) => ({ stop, at })), ...forks.map(({ other, at }) => ({ stop: other, at }))];
+  choices.forEach(({ stop, at: i }, index) => {
     const where = `${at} Halt "${stop.id}"`;
     if (stop.nameVi) needTerm(stop.nameVi, `${where} nameVi`);
     needWords([stop.name, stop.nameInText ?? '', stop.region, stop.postcard.text], where);
-    needOwnIds(stop.art, `${stop.id}-`, `Landschaft von Halt "${stop.id}"`);
+    needOwnIds(stop.art, `${stop.id}-`, `Landschaft von Halt "${stop.id}"`, `${stop.id}-front-`);
+    needOwnIds(stop.front, `${stop.id}-front-`, `Vordergrund von Halt "${stop.id}"`);
+    if (stop.front && !chapter.boat) problems.push(`${where}: einen Vordergrund hat ein Halt nur mit einem Boot`);
+    if (stop.front) needScenery(stop.front, i, `${where}: der Vordergrund`);
+    if (stop.instead) {
+      needWords(stop.instead, where);
+      if (!forks.some((fork) => fork.at === i)) problems.push(`${where}: andere Texte (instead) hat nur ein Halt, der zur Wahl steht`);
+      for (const [taskId, texts] of Object.entries(stop.instead.tasks ?? {})) {
+        const n = chapter.taskOrder.indexOf(taskId) + 1;
+        const task = chapter.tasks.find((t) => t.id === taskId);
+        if (!task || n < (legs[i]?.first ?? 0) || n > (legs[i]?.last ?? 0)) problems.push(`${where}: instead nennt "${taskId}", das ist keine Aufgabe dieses Halts`);
+        else for (const key of Object.keys(texts)) if (typeof task[key as keyof Task] !== 'string') problems.push(`${where}: Aufgabe "${taskId}" hat kein Feld "${key}"`);
+      }
+    }
 
-    const box = viewBoxOf(stop.art);
-    if (!box || box.x !== 0 || box.y !== 0 || box.width !== backdropWidth || box.height !== height) {
-      problems.push(`${where}: die Landschaft braucht die viewBox 0 0 ${backdropWidth} ${height} (Breite des Busses + 2 · ${TRIP.busLeft}, Höhe = Summe der Bus-Räume)`);
-    } else {
+    const box = needScenery(stop.art, i, `${where}: die Landschaft`);
+    if (box) {
       const { crop } = stop.postcard;
       if (crop.x < 0 || crop.y < 0 || crop.x + crop.width > box.width || crop.y + crop.height > box.height) problems.push(`${where}: Postkarten-Ausschnitt liegt nicht in der Landschaft`);
       if (Math.abs(crop.width / crop.height / TRIP.postcardRatio - 1) > 0.01) problems.push(`${where}: Postkarten-Ausschnitt ist nicht 3:2`);
@@ -638,11 +755,11 @@ function checkTrip(
     if (on.map.ferry) problems.push(`${where}: liegt auf dem Meeresband "${stop.map}"`);
     const mapBox = viewBoxOf(on.map.art);
     if (mapBox && !inside(stop, mapBox, TRIP.mapMargin)) problems.push(`${where}: liegt weniger als ${TRIP.mapMargin} vom Rand der Karte entfernt oder außerhalb`);
-    for (const other of route.stops.slice(i + 1)) {
+    for (const { stop: other } of choices.slice(index + 1)) {
       if (other.map === stop.map && Math.hypot(other.x - stop.x, other.y - stop.y) < TRIP.minStopGap) problems.push(`${where}: liegt näher als ${TRIP.minStopGap} an "${other.id}"`);
     }
     // Die Route läuft von oben nach unten durch die Karten: Wechselt sie die Karte, liegt genau ein Meeresband dazwischen.
-    const next = route.stops[i + 1];
+    const next = stop === route.stops[i] ? route.stops[i + 1] : undefined;
     const then = next ? maps.get(next.map) : undefined;
     if (then && then.index !== on.index) {
       const between = route.maps[on.index + 1];
@@ -652,6 +769,49 @@ function checkTrip(
   for (const map of route.maps) {
     if (!map.ferry && !route.stops.some((s) => s.map === map.id)) problems.push(`${at}: auf Karte "${map.id}" liegt kein Halt`);
   }
+  problems.push(...checkCourse(chapter, route, legs).map((problem) => `${at}: ${problem}`));
+  if (route.start) needWords(route.start.name, `${at} Starthafen`);
+  return problems;
+}
+
+/** Kurswahlen, Starthafen und Wegpunkte einer Seekarte. */
+function checkCourse(chapter: Chapter, route: Route, legs: { first: number; last: number }[]): string[] {
+  const problems: string[] = [];
+  const { forks = [], start, ways = [] } = route;
+  const all = stopsOf(route);
+  if ((forks.length > 0 || start || ways.length > 0) && route.maps.length !== 1) problems.push('Kurswahl, Starthafen und Wegpunkte gibt es nur auf einer einzigen Karte');
+  const map = route.maps[0];
+  const box = map ? viewBoxOf(map.art) : null;
+
+  for (const dup of duplicates(forks.map((fork) => fork.question))) problems.push(`zwei Kurswahlen hängen an derselben Frage "${dup}"`);
+  for (const { at, question } of forks) {
+    const where = `Kurswahl "${question}"`;
+    if (forks.some((fork) => fork.at === at + 1)) problems.push(`${where}: zwei Halte zur Wahl liegen direkt hintereinander`);
+    const task = chapter.tasks.find((t) => t.id === question);
+    if (task?.type !== 'knowme' || task.answer.kind !== 'choice' || task.answer.options.length !== 2) problems.push(`${where}: braucht eine Frage mit genau zwei Antworten`);
+    // Gewählt ist, bevor die erste Aufgabe des Halts erscheint – frühestens an dem davor, sonst stünde die Antwort zu lange fest.
+    const n = chapter.taskOrder.indexOf(question) + 1;
+    const before = legs[at - 1];
+    if (task && (!before || n < before.first || n > before.last)) problems.push(`${where}: muss eine Aufgabe des Halts davor sein`);
+  }
+
+  if (start) {
+    if (start.map !== map?.id) problems.push(`Starthafen: Karte "${start.map}" steht nicht in route.json`);
+    if (box && !inside(start, box, TRIP.mapMargin)) problems.push(`Starthafen: liegt weniger als ${TRIP.mapMargin} vom Rand der Karte entfernt oder außerhalb`);
+    for (const stop of all) if (Math.hypot(stop.x - start.x, stop.y - start.y) < TRIP.minStopGap / 2) problems.push(`Starthafen: liegt zu nah an "${stop.id}"`);
+  }
+  /** Die Stelle eines Halts in der Reise; der Starthafen liegt vor dem ersten. */
+  const place = (name: string): number => {
+    if (name === START) return start ? -1 : NaN;
+    const index = route.stops.findIndex((s) => s.id === name);
+    return index >= 0 ? index : (forks.find((f) => f.other.id === name)?.at ?? NaN);
+  };
+  for (const { from, to, via } of ways) {
+    const where = `Weg "${from}" → "${to}"`;
+    if (place(to) !== place(from) + 1) problems.push(`${where}: das sind keine zwei Halte hintereinander`);
+    if (box) for (const [x, y] of via) if (!inside({ x, y }, box, 0)) problems.push(`${where}: Wegpunkt ${x}, ${y} liegt außerhalb der Karte`);
+  }
+  for (const dup of duplicates(ways.map(({ from, to }) => `${from} → ${to}`))) problems.push(`Weg ${dup} steht doppelt`);
   return problems;
 }
 

@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import generated from '../../generated/content.json';
 import type { Content } from '../../shared/content-schema.ts';
-import { curtain, depart, DEPART_MS } from './motion.ts';
+import { climb, curtain, depart, DEPART_MS } from './motion.ts';
 
 const node = {} as Element;
 const motion = (reduced: boolean) => vi.stubGlobal('window', { matchMedia: () => ({ matches: reduced }) });
@@ -14,6 +14,23 @@ function shift(ms: number): number {
   const css = depart(node).css!(1 - gone, gone);
   return Number(/translateX\((-?[\d.]+)%\)/.exec(css)?.[1] ?? 0);
 }
+
+describe('Vom Deck in die Kajüte', () => {
+  const at = (side: -1 | 1, t: number) => Number(/translateY\((-?[\d.]+)%\)/.exec(climb(node, { side, still: false }).css!(t, 1 - t))![1]);
+
+  it('das Deck liegt über der Kajüte: Beide Ansichten fahren in dieselbe Richtung und bleiben Kante an Kante', () => {
+    motion(false);
+    for (const t of [0, 0.25, 0.5, 0.75, 1]) expect(at(1, t) - at(-1, 1 - t)).toBeCloseTo(100);
+    expect(at(1, 0)).toBe(100);
+    expect(at(-1, 0)).toBe(-100);
+    expect(at(1, 1)).toBeCloseTo(0);
+  });
+
+  it('ohne Fahrt, wenn gerade ein Stück seinen Platz sucht', () => {
+    motion(false);
+    expect(climb(node, { side: 1, still: true })).toEqual({ duration: 0 });
+  });
+});
 
 describe('Abfahrt', () => {
   it('der Bus steht erst, rollt dann nur nach links und ist am Ende ganz aus dem Bild', () => {
@@ -37,9 +54,22 @@ describe('Abfahrt', () => {
     expect(rear + shift(curtain(node).delay!)).toBeLessThanOrEqual(0);
   });
 
+  it('das Boot gleitet mit dem Bug voran nach rechts hinaus, erst langsam, und ist am Ende ganz aus dem Bild', () => {
+    motion(false);
+    const at = (gone: number) => Number(/translate\((-?[\d.]+(?:e-\d+)?)%/.exec(depart(node, 'boat').css!(1 - gone, gone))![1]);
+    expect(depart(node, 'boat').duration).toBe(DEPART_MS);
+    expect(at(0)).toBe(0);
+    const way = Array.from({ length: 21 }, (_, i) => at(i / 20));
+    way.forEach((x, i) => expect(x).toBeGreaterThanOrEqual(way[i - 1] ?? 0));
+    expect(at(0.2)).toBeLessThan(10);
+    expect(at(1)).toBeGreaterThanOrEqual(100);
+  });
+
   it('mit "Bewegung reduzieren" fährt und blendet nichts', () => {
     motion(true);
     expect(depart(node)).toEqual({ duration: 0 });
+    expect(depart(node, 'boat')).toEqual({ duration: 0 });
+    expect(climb(node, { side: 1, still: false })).toEqual({ duration: 0 });
     expect(curtain(node)).toEqual({ duration: 0 });
   });
 });

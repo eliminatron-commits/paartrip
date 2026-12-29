@@ -1,5 +1,5 @@
-// NUR FÜR TESTS: ein Stand in Höchstgröße – zwei voll gespielte Kapitel (Kapitel 1 wie gespielt, Kapitel 2 nach
-// dem Plan in PROGRESS.md), jeder frei getippte Text in Höchstlänge. Daran misst shared/share.test.ts, ob der
+// NUR FÜR TESTS: ein Stand in Höchstgröße – drei voll gespielte Kapitel (Kapitel 1 und 2 wie gespielt, das dritte nach
+// seinem Plan), jeder frei getippte Text in Höchstlänge. Daran misst shared/share.test.ts, ob der
 // Stand als eine gebundene Zeichenkette in D1 noch sicher unter der Grenze einer Anweisung bleibt.
 import { LIMITS } from './limits.ts';
 import type { BuildTurn, Coupon, DoneTask, HouseState, Placement, ReachedMilestone, Slot } from './model.ts';
@@ -16,10 +16,14 @@ interface ChapterPlan {
   spots: number;
 }
 
-/** Kapitel 1 (gespielt) und Kapitel 2 (vom Nutzer gewählt, 2026-12-11: 60 Aufgaben, 12 Halte, 36 Fragen, 12 Notizen/Fotos, keine Rätsel, 12 echtes Leben; 27 Plätze – 70 bleibt als großzügige Obergrenze). */
+/**
+ * Kapitel 1 (gespielt), Kapitel 2 (vom Nutzer gewählt, 2026-12-11: 60 Aufgaben, 12 Halte, 36 Fragen, 12 Notizen/Fotos, keine Rätsel, 12 echtes Leben; 27 Plätze – 70 bleibt als großzügige Obergrenze)
+ * und Kapitel 3 (45 Aufgaben, 9 Halte, 24 Fragen, 12 Notizen/Fotos, 9 echtes Leben, 20 Plätze).
+ */
 export const PLANS: ChapterPlan[] = [
   { number: 1, questions: 10, notes: 0, puzzles: 12, reallife: 8, milestones: 6, spots: 34 },
   { number: 2, questions: 36, notes: 12, puzzles: 0, reallife: 12, milestones: 12, spots: 70 },
+  { number: 3, questions: 24, notes: 12, puzzles: 0, reallife: 9, milestones: 9, spots: 20 },
 ];
 
 const AT = '2027-01-04T11:00:00.000Z';
@@ -46,7 +50,7 @@ export function largestHouse(char: string): HouseState {
     const milestones: ReachedMilestone[] = Array.from({ length: plan.milestones }, (_, i) => ({ at: (i + 1) * 5, reachedAt: AT, decoPiece: null, seenBy: both }));
     return { number: plan.number, done, buildTurns, placements, milestones };
   });
-  const [first, second] = chapters as [(typeof chapters)[number], (typeof chapters)[number]];
+  const now = chapters.at(-1)!;
   // Ein geheimer Gutschein je Meilenstein und Richtung, Text in Höchstlänge, dazu die festen.
   const coupons: Coupon[] = chapters.flatMap((c) =>
     c.milestones.flatMap((m) =>
@@ -57,14 +61,14 @@ export function largestHouse(char: string): HouseState {
     id: 'house-0000-4000-8000-000000000000',
     createdAt: AT,
     players: { a: { name: fill(LIMITS.nameLength), joinedAt: AT }, b: { name: fill(LIMITS.nameLength), joinedAt: AT } },
-    chapter: second.number,
+    chapter: now.number,
     chapterStartedAt: AT,
     task: null,
-    done: second.done,
-    buildTurns: second.buildTurns,
-    placements: second.placements,
-    milestones: second.milestones,
-    past: [{ number: first.number, startedAt: AT, endedAt: AT, done: first.done, buildTurns: first.buildTurns, placements: first.placements, milestones: first.milestones }],
+    done: now.done,
+    buildTurns: now.buildTurns,
+    placements: now.placements,
+    milestones: now.milestones,
+    past: chapters.slice(0, -1).map((earlier) => ({ ...earlier, startedAt: AT, endedAt: AT })),
     coupons,
   };
 }

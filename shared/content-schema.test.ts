@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import generated from '../generated/content.json';
+import { COURSE, VOYAGE } from '../scripts/voyage-journey.ts';
 import {
   checkComplete,
   checkContent,
@@ -288,6 +289,70 @@ describe('checkContent', () => {
       expect.stringContaining('Vordergrund von Raum "room": id "room-dim"'),
       expect.stringContaining('Dachs: id "tiles"'),
     ]);
+  });
+});
+
+describe('Seereise: Boot, Werft, Kurswahl und Seekarte', () => {
+  type Voyage = typeof VOYAGE;
+  const viTerms = [{ term: 'Về nhà mình', meaning: 'going home', where: ['x'] }];
+  const problems = (change: (voyage: Voyage) => void = () => {}) => {
+    const voyage = structuredClone(VOYAGE);
+    change(voyage);
+    // Nur was die Änderung auslöst: Die Stücke der Testreise nennen keine vietnamesischen Begriffe außer dem Titel.
+    return checkContent({ chapters: [voyage], viTerms });
+  };
+  const room = (voyage: Voyage, id: string) => voyage.rooms.find((r) => r.id === `t5-${id}`)!;
+
+  it('findet in der Test-Seereise nichts', () => {
+    expect(problems()).toEqual([]);
+    expect(contentSchema.safeParse({ chapters: [VOYAGE], viTerms }).success).toBe(true);
+  });
+
+  it.each<[string, (voyage: Voyage) => void, string]>([
+    ['ein Rumpfteil ohne Ansicht', (v) => delete room(v, 'stern').view, 'braucht jeder Raum eine Ansicht'],
+    ['ein Rumpfteil von anderer Höhe', (v) => (room(v, 'bow').art.viewBox = '0 0 200 600'), 'alle Rumpfteile sind gleich hoch'],
+    ['ein Teil, das mitten in einer Größe dazukommt', (v) => (room(v, 'waist').from = 6), 'dort beginnt keine Größe des Boots'],
+    ['ein Platz, der mitten in einer Größe dazukommt', (v) => (room(v, 'stern').spots[0]!.from = 7), 'dort beginnt keine Größe des Boots'],
+    ['ein Teil nur an Deck: die Ansichten passen nicht aufeinander', (v) => (v.rooms = v.rooms.filter((r) => r.id !== 't5-saloon')), 'an Deck 800 breit, unter Deck 400'],
+    ['keine Luke nach unten', (v) => delete room(v, 'stern').hatch, 'in der Ansicht "deck" fehlt eine Luke'],
+    ['ein Rigg, das es nicht gibt', (v) => (v.boat.sizes[1]!.rig = 'gone'), 'das Rigg boat/rigs/gone.svg fehlt'],
+    ['ein Rigg für eine andere Größe', (v) => (v.boat.sizes[1]!.rig = 'yacht'), 'das Rigg "yacht" braucht die viewBox 0 0 800 620'],
+    ['eine Größe, die mitten an einem Halt beginnt', (v) => { v.boat.sizes[2]!.from = 9; for (const r of v.rooms) { if (r.from === 11) r.from = 9; for (const s of r.spots) if (s.from === 11) s.from = 9; } }, 'Boot ab Aufgabe 9: dort beginnt kein Halt'],
+    ['eine Größe, die nichts vergrößert', (v) => v.boat.sizes.push({ from: 12, rig: 'yacht' }), 'das Boot wird nicht größer'],
+    ['eine Baustelle auf See', (v) => (v.boat.yards[1]!.steps[0]!.from = 7), 'bei Aufgabe 7 ist das Boot noch auf See'],
+    ['eine Baustelle, die ihren Hafen verlässt', (v) => (v.boat.yards[1]!.steps[2]!.from = 11), 'die Schritte liegen nicht der Reihe nach an diesem Halt (Aufgaben 7–10)'],
+    ['eine Baustelle, nach der das Boot nicht wächst', (v) => (v.boat.yards[0]!.steps[0]!.from = 6), 'nach Aufgabe 6 beginnt keine neue Größe'],
+    ['ein Werft-Teil ohne Zeichnung', (v) => (v.boat.parts = v.boat.parts.filter((p) => p.id !== 'tarp')), 'boat/parts/tarp.svg fehlt'],
+    ['eine Tafel außerhalb des Bilds', (v) => (v.boat.yards[0]!.steps[0]!.board.x = 900), 'die Tafel hängt außerhalb des Bilds'],
+    ['eine Landschaft, die nicht zur Breite des Boots passt', (v) => (v.route.stops[2]!.art.viewBox = '0 0 1200 620'), 'Halt "t5-cape": die Landschaft braucht die viewBox 0 0 1600 620'],
+    ['auch die Landschaft der zweiten Insel wird geprüft', (v) => (v.route.forks![0]!.other.art.viewBox = '0 0 1200 620'), 'Halt "t5-reef": die Landschaft braucht die viewBox 0 0 1600 620'],
+    ['ein Vordergrund mit falschen Maßen', (v) => (v.route.stops[0]!.front!.viewBox = '0 0 800 620'), 'Halt "t5-pier": der Vordergrund braucht die viewBox 0 0 1200 620'],
+    ['eine See, die für das größte Boot zu schmal ist', (v) => (v.route.crossing!.art.viewBox = '0 0 1600 620'), 'crossing.svg braucht die viewBox 0 0 2000 620'],
+    ['ein Halt, der ganz auf See läge', (v) => (v.route.crossing!.tasks = 2), 'Aufgaben 1–2 liegen ganz auf See'],
+    ['Tage auf See ohne Boot', (v) => delete (v as { boat?: unknown }).boat, 'Tage auf See (crossing) gibt es nur mit einem Boot'],
+    ['eine Kurswahl ohne ihre Frage', (v) => (v.route.forks![0]!.question = 'gone'), 'Kurswahl "gone": braucht eine Frage mit genau zwei Antworten'],
+    ['eine Kurswahl mit drei Antworten', (v) => { const t = v.tasks.find((x) => x.id === COURSE)!; if (t.type === 'knowme' && t.answer.kind === 'choice') t.answer.options.push('Home'); }, 'braucht eine Frage mit genau zwei Antworten'],
+    ['eine Kurswahl, die zu spät käme', (v) => (v.taskOrder = [...v.taskOrder.filter((t) => t !== COURSE).slice(0, 2), COURSE, ...v.taskOrder.filter((t) => t !== COURSE).slice(2)]), 'muss eine Aufgabe des Halts davor sein'],
+    ['andere Texte für eine Aufgabe, die nicht zu dem Halt gehört', (v) => (v.route.forks![0]!.other.instead!.tasks = { [v.taskOrder[7]!]: { title: 'X' } }), 'das ist keine Aufgabe dieses Halts'],
+    ['andere Texte in einem Feld, das die Aufgabe nicht hat', (v) => (v.route.forks![0]!.other.instead!.tasks = { [v.taskOrder[3]!]: { question: 'X' } }), 'hat kein Feld "question"'],
+    ['andere Texte an einem Halt, der nicht zur Wahl steht', (v) => (v.route.stops[3]!.instead = {}), 'andere Texte (instead) hat nur ein Halt, der zur Wahl steht'],
+    ['ein Wegpunkt außerhalb der Karte', (v) => v.route.ways![0]!.via.push([500, 10]), 'Wegpunkt 500, 10 liegt außerhalb der Karte'],
+    ['ein Weg, der einen Halt überspringt', (v) => (v.route.ways![0]!.to = 't5-cape'), 'das sind keine zwei Halte hintereinander'],
+    ['ein Weg zu einem Halt, den es nicht gibt', (v) => (v.route.ways![0]!.to = 'gone'), 'das sind keine zwei Halte hintereinander'],
+    ['ein Weg vom Starthafen, wenn es keinen gibt', (v) => delete v.route.start, 'das sind keine zwei Halte hintereinander'],
+    ['ein Starthafen am Rand der Karte', (v) => (v.route.start!.x = 396), 'Starthafen: liegt weniger als'],
+    ['zwei Inseln an derselben Stelle', (v) => Object.assign(v.route.forks![0]!.other, { x: 330, y: 252 }), 'liegt näher als'],
+  ])('meldet: %s', (_, change, message) => {
+    expect(problems(change).join('\n')).toContain(message);
+  });
+
+  it('der Worker bekommt vom Boot nur, ab wann ein Platz gilt', () => {
+    const rules = toRulesContent({ chapters: [VOYAGE], viTerms }).chapters[0]!;
+    expect(rules).not.toHaveProperty('boat');
+    expect(rules).not.toHaveProperty('route');
+    expect(rules.rooms.map((r) => r.from)).toEqual(VOYAGE.rooms.map((r) => r.from));
+    for (const r of rules.rooms) expect(Object.keys(r)).not.toContain('view');
+    expect(JSON.stringify(rules)).not.toContain('viewBox');
   });
 });
 

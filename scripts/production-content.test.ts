@@ -61,7 +61,7 @@ it('nichts, was veröffentlicht wird, importiert das Testkapitel oder generated-
   expect(shipped.length).toBeGreaterThan(20);
   for (const path of shipped) {
     const text = readFileSync(path, 'utf8');
-    expect(text, path).not.toMatch(/(from|import\()\s*['"][^'"]*(test-chapter|generated-next|test\/next|drafts\/)/);
+    expect(text, path).not.toMatch(/(from|import\()\s*['"][^'"]*(test-chapter|test-voyage|generated-next|test\/next|drafts\/)/);
   }
   // Der veröffentlichte Worker hat seinen Einstieg in worker/src/ und seine Inhalte aus generated/.
   expect(readFileSync('worker/wrangler.jsonc', 'utf8')).toMatch(/"main": "src\/index.ts"/);

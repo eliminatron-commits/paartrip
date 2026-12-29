@@ -7,10 +7,11 @@
   import type { HouseView } from '../../../shared/model.ts';
   import FilmIcon from '../../components/FilmIcon.svelte';
   import { filmsAt } from '../../film/due.ts';
+  import { meetingAt } from '../../lib/boat.ts';
   import { namesOf } from '../../lib/house.ts';
   import { session, updateSettings } from '../../lib/session.svelte.ts';
   import { holdDots } from '../../lib/tasks.ts';
-  import { arrivedCount, journalPage, legsOf, nameInText, postcardKey, type TripRecord } from '../../lib/trip.ts';
+  import { arrivedCount, atSea, courseLine, journalPage, legsOf, nameInText, placeNoun, postcardKey, type TripRecord } from '../../lib/trip.ts';
   import { ui } from '../../lib/ui.svelte.ts';
   import Photo from '../today/Photo.svelte';
   import { spanLabel } from './dates.ts';
@@ -29,6 +30,9 @@
   const names = $derived(namesOf(view.players));
   const page = $derived(leg ? journalPage(record, chapter, leg, names, view.you) : null);
   const films = $derived(leg ? filmsAt(record, chapter, leg) : []);
+  // Auf See gehört die Seite schon diesem Halt; seine Postkarte kommt erst, wenn das Paar dort ist.
+  const sea = $derived(index === arrived - 1 && atSea(record, chapter));
+  const meeting = $derived(leg ? meetingAt(record, chapter, leg)?.meeting : undefined);
   const days = $derived(page?.days ? spanLabel(page.days.from, page.days.to) : null);
   const before = $derived(index > 0 ? (legs[index - 1] ?? null) : null);
   const after = $derived(index + 1 < arrived ? (legs[index + 1] ?? null) : null);
@@ -36,7 +40,7 @@
 
   // Wer die Seite aufschlägt, hat die Postkarte gesehen: Home kündigt sie dann nicht mehr an.
   $effect(() => {
-    if (!leg) return;
+    if (!leg || sea) return;
     const key = postcardKey(view, chapter, leg.stop);
     const seen = session.settings.postcardsSeen;
     if (!seen.includes(key)) void updateSettings({ postcardsSeen: [...seen, key] });
@@ -72,7 +76,11 @@
     <article class="book" data-testid="journal" data-stop={leg.stop.id} aria-label="Travel journal: {leg.stop.name}">
       <div class="spread">
         <section class="leaf left" aria-label="Postcard from {nameInText(leg.stop)}">
-          <Postcard stop={leg.stop} to="{names.a} & {names.b}" arrivedAt={page.days?.from ?? null} />
+          {#if sea}
+            <p class="empty" data-testid="journal-at-sea">You are still on the way to {nameInText(leg.stop)}. The postcard comes when you get there.</p>
+          {:else}
+            <Postcard stop={leg.stop} to="{names.a} & {names.b}" arrivedAt={page.days?.from ?? null} vehicle={placeNoun(chapter) === 'boat' ? 'boat' : 'bus'} />
+          {/if}
           {#if films.length > 0}
             <ul class="films" aria-label="Films from {nameInText(leg.stop)}">
               {#each films as film (film.id)}
@@ -91,7 +99,15 @@
         <section class="leaf right" aria-label="Memories from {nameInText(leg.stop)}">
           <span class="stitches" aria-hidden="true"></span>
 
+          {#if meeting}
+            <section class="scene met" data-testid="journal-meeting">
+              <h3>{meeting.title}</h3>
+              <p>{meeting.text}</p>
+            </section>
+          {/if}
+
           {#each page.items as item, i (item.n)}
+            {@const course = item.kind === 'question' ? courseLine(chapter, record.done[item.n - 1]?.taskId ?? '', names) : null}
             {#if item.kind === 'shared' && item.shared.kind === 'photo'}
               <div class="item" data-testid="journal-item" data-kind="photo" data-task={item.shared.taskId}>
                 <p class="eyebrow">{item.shared.title}</p>
@@ -133,6 +149,7 @@
                     </div>
                   {/each}
                 </dl>
+                {#if course}<p class="course" data-testid="journal-course">{course}</p>{/if}
                 {#if item.memory.hearts.length > 0}
                   <p class="hearts" data-testid="journal-hearts">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d={HEART} /></svg>
@@ -572,6 +589,16 @@
   }
 
   /* Die Szene schließt den Halt ab, durch eine feine Linie vom Rest getrennt. */
+  /* Wem sie im Hafen begegnet sind, steht vor allem anderen auf der Seite. */
+  .scene.met {
+    margin: 0 0 18px;
+  }
+
+  .course {
+    color: var(--petrol);
+    font-weight: 700;
+  }
+
   .scene {
     display: flex;
     flex-direction: column;

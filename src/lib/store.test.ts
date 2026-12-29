@@ -68,6 +68,14 @@ describe('Einstellungen aus einer früheren Version der App', () => {
     expect(settings.music).toBe(false);
   });
 
+  it('ohne Merker für Begegnungen im Hafen (vor der Seereise) beginnt die App mit einer leeren Liste und behält alles andere', async () => {
+    const store = await openStore('settings-test-meetings', new IDBFactory());
+    const { meetingsSeen: _gone, ...before } = DEFAULT_SETTINGS;
+    await store.saveSettings({ ...before, postcardsSeen: ['house-1:2:hamburg'], openingsSeen: ['house-1:2'] } as never);
+    const { settings } = await store.load();
+    expect(settings).toEqual({ ...DEFAULT_SETTINGS, postcardsSeen: ['house-1:2:hamburg'], openingsSeen: ['house-1:2'] });
+  });
+
   it('ohne Merker für den Auftakt beginnt die App mit einer leeren Liste und behält alles andere – auch mitten in Kapitel 2', async () => {
     const store = await openStore('settings-test-opening', new IDBFactory());
     const { openingsSeen: _gone, ...before } = DEFAULT_SETTINGS;

@@ -1,11 +1,12 @@
 <script lang="ts">
   // Der Auftakt eines Kapitels (chapter.opening): oben ein paar Sätze im Abendhimmel, unten die Szene. "Let's go" merkt
-  // sich auf diesem Gerät "gesehen" und führt nach Home; was auf der vorderen Zeichnung steht (der Bus), fährt dabei davon.
+  // sich auf diesem Gerät "gesehen" und führt nach Home; was auf der vorderen Zeichnung steht (Bus oder Boot), fährt dabei davon.
   // Liegt über der ganzen App wie die Szene eines Meilensteins.
   import type { Chapter, Opening } from '../../../shared/content-schema.ts';
   import type { HouseView } from '../../../shared/model.ts';
   import { arrive, curtain, depart, departing } from '../../lib/motion.ts';
   import { openingKey } from '../../lib/opening.ts';
+  import { placeNoun } from '../../lib/trip.ts';
   import { session, updateSettings } from '../../lib/session.svelte.ts';
   import { go, ui } from '../../lib/ui.svelte.ts';
 
@@ -39,11 +40,11 @@
     <!-- Beide Zeichnungen liegen genau übereinander; oben sind sie durchsichtig, dort scheint der Abendhimmel durch. -->
     <div class="picture" aria-hidden="true">
       <svg viewBox={opening.art.viewBox} preserveAspectRatio="xMidYMax slice">{@html opening.art.body}</svg>
-      <div class="front" out:depart|global>
+      <div class="front" out:depart|global={placeNoun(chapter)}>
         <svg viewBox={opening.front.viewBox} preserveAspectRatio="xMidYMax slice">{@html opening.front.body}</svg>
       </div>
     </div>
-    <div class="bar"><button type="button" onclick={leave}>Let's go</button></div>
+    <div class="bar"><button type="button" onclick={leave}>{opening.button ?? "Let's go"}</button></div>
   </div>
 </div>
 

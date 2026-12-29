@@ -2,14 +2,13 @@
   // Today: die eine aktuelle Aufgabe. Offen zeigt sie den Baustein ihrer Art; erledigt bleibt sie stehen, bis
   // die nächste erscheint – frühestens am folgenden Tag. Darunter: der Stand, der Weg zum Bauzug und die
   // aufgedeckten Antworten der letzten Frage.
-  import type { Chapter } from '../../../shared/content-schema.ts';
+  import type { Chapter, Content } from '../../../shared/content-schema.ts';
   import { type HouseView, otherSlot } from '../../../shared/model.ts';
   import { buildEvery } from '../../../shared/rules.ts';
-  import { content } from '../../lib/content.ts';
   import { type Move, namesOf } from '../../lib/house.ts';
   import { session } from '../../lib/session.svelte.ts';
   import { lastShared, reveals, today } from '../../lib/tasks.ts';
-  import { placeNoun } from '../../lib/trip.ts';
+  import { courseLine, placeNoun } from '../../lib/trip.ts';
   import { go } from '../../lib/ui.svelte.ts';
   import KnowMeTask from './KnowMeTask.svelte';
   import PuzzleTask from './PuzzleTask.svelte';
@@ -18,7 +17,7 @@
   import SharedCard from './SharedCard.svelte';
   import ShareTask from './ShareTask.svelte';
 
-  let { view, chapter, move }: { view: HouseView; chapter: Chapter; move: Move | null } = $props();
+  let { view, chapter, content, move }: { view: HouseView; chapter: Chapter; content: Content; move: Move | null } = $props();
 
   const partner = $derived(view.players[otherSlot(view.you)]);
   const name = $derived(partner?.name ?? 'Your partner');
@@ -30,6 +29,7 @@
   // Im Bus statt im Haus; kommt der Bauzug nicht mit jeder Aufgabe, sagt der Text, mit welcher.
   const noun = $derived(placeNoun(chapter));
   const every = $derived(buildEvery(chapter));
+  const WHERE = { house: 'at home', bus: 'in the bus', boat: 'on the boat' };
   const ORDINALS = ['', '', 'second', 'third', 'fourth', 'fifth'];
 </script>
 
@@ -80,7 +80,7 @@
 
     {#if move}
       <section class="panel" aria-labelledby="build-title">
-        <h2 id="build-title">Something waits {noun === 'bus' ? 'in the bus' : 'at home'}</h2>
+        <h2 id="build-title">Something waits {WHERE[noun]}</h2>
         <p>{every > 1 ? `Every ${ORDINALS[every]} finished task brings` : 'A finished task brings'} a new piece for the {noun}.</p>
         <div class="row">
           <button type="button" class="quiet" onclick={() => go('home')}>Go to the {noun}</button>
@@ -93,7 +93,7 @@
     {/if}
 
     {#each unveiled as reveal (reveal.taskId)}
-      <Reveal {reveal} partner={name} />
+      <Reveal {reveal} partner={name} course={courseLine(chapter, reveal.taskId, namesOf(view.players))} />
     {/each}
   {/if}
 </div>

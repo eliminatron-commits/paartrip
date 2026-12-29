@@ -15,7 +15,7 @@ export interface TestChapters {
   trip: TripChapter;
   /** Das winzige Haus nach der Reise (Präfix t4-). */
   epilogue: Chapter;
-  /** Die Seereise "Test Voyage" mit Auftakt und Filmen, drei kurze Halte (Präfix t5-). */
+  /** Die Seereise "Test Voyage" mit Auftakt und Filmen, fünf kurze Halte, wachsendes Boot und Kurswahl (Präfix t5-). */
   voyage: TripChapter;
   /** Das winzige Haus nach der Seereise (Präfix t6-). */
   harbour: Chapter;

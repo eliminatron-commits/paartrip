@@ -1,27 +1,29 @@
 <script lang="ts">
   // Home: wer hier wohnt, wie weit das Kapitel ist, der nächste Schritt im Haus – und das Haus selbst.
   // Oben liegt der Abendhimmel; die Meilensteine hängen als Laternen an einer Schnur, erreichte leuchten.
-  // Auf einer Reise tritt die Karte an die Stelle der Laternen und der Bus an die des Hauses; Postkarten und
-  // Tagebuch öffnen sich von hier.
-  import { type Chapter, isTrip } from '../../../shared/content-schema.ts';
+  // Auf einer Reise tritt die Karte an die Stelle der Laternen und der Bus oder das Boot an die des Hauses; Postkarten,
+  // Begegnungen im Hafen und Tagebuch öffnen sich von hier.
+  import { type Chapter, type Content, isTrip } from '../../../shared/content-schema.ts';
   import { type HouseView, otherSlot } from '../../../shared/model.ts';
   import FilmIcon from '../../components/FilmIcon.svelte';
   import InviteCode from '../../components/InviteCode.svelte';
   import { filmOffer } from '../../film/due.ts';
   import { noted } from '../../film/seen.ts';
-  import { content } from '../../lib/content.ts';
+  import Sheet from '../../components/Sheet.svelte';
+  import { hasBoat, meetingKey, meetingOffer } from '../../lib/boat.ts';
   import { type Move, nextMilestone, pastChapters } from '../../lib/house.ts';
   import { peek } from '../../lib/motion.ts';
-  import { session } from '../../lib/session.svelte.ts';
-  import { arrival, currentLeg, legsOf, nameInText } from '../../lib/trip.ts';
+  import { session, updateSettings } from '../../lib/session.svelte.ts';
+  import { arrival, atSea, currentLeg, legsOf, nameInText } from '../../lib/trip.ts';
   import { ui } from '../../lib/ui.svelte.ts';
+  import Boat from './Boat.svelte';
   import House from './House.svelte';
   import Lanterns from './Lanterns.svelte';
   import MoveCard from './MoveCard.svelte';
   import PastChapters from './PastChapters.svelte';
   import TripMap from './TripMap.svelte';
 
-  let { view, chapter, move }: { view: HouseView; chapter: Chapter; move: Move | null } = $props();
+  let { view, chapter, content, move }: { view: HouseView; chapter: Chapter; content: Content; move: Move | null } = $props();
 
   const me = $derived(view.players[view.you]);
   const partner = $derived(view.players[otherSlot(view.you)]);
@@ -36,10 +38,19 @@
   const leg = $derived(trip ? (currentLeg(view, trip) ?? legs[0] ?? null) : null);
   const postcard = $derived(arrival(view, chapter, session.settings.postcardsSeen));
   const film = $derived(filmOffer(view, chapter, noted('filmsSeen')));
+  const sea = $derived(trip !== null && atSea(view, trip));
+  const meeting = $derived(meetingOffer(view, chapter, session.settings.meetingsSeen));
+  /** Die Begegnung, die gerade zu lesen ist. Ein fester Wert: Mit dem Öffnen gilt sie als gesehen, und der Hinweis verschwindet. */
+  let reading = $state<typeof meeting>(null);
+  function meet(): void {
+    if (!meeting) return;
+    reading = meeting;
+    updateSettings({ meetingsSeen: [...session.settings.meetingsSeen, meetingKey(view, chapter, meeting)] }).catch((error: unknown) => console.error(error));
+  }
   const openJournal = (stop: number) => (ui.journal = { chapter: view.chapter, stop });
 </script>
 
-<div class="home">
+<div class="home" class:sea={hasBoat(chapter)}>
   <div class="sky">
     <div class="page">
       {#if me && partner}
@@ -51,7 +62,7 @@
           </p>
           {#if trip}
             <p class="note" data-testid="progress">
-              {[`Stop ${(leg?.index ?? 0) + 1} of ${legs.length}`, leg?.stop.name, upcoming !== null ? `next gift after task ${upcoming}` : null].filter(Boolean).join(' · ')}
+              {[`Stop ${(leg?.index ?? 0) + 1} of ${legs.length}`, sea && leg ? `on the way to ${nameInText(leg.stop)}` : leg?.stop.name, upcoming !== null ? `next gift after task ${upcoming}` : null].filter(Boolean).join(' · ')}
             </p>
           {:else}
             <p class="note" data-testid="progress">
@@ -71,6 +82,16 @@
                   <path class="lines" d="M10 15h24M10 22h24M10 29h16" />
                 </svg>
                 <span>A postcard from {nameInText(postcard.stop)}</span>
+              </button>
+            {/if}
+            {#if meeting}
+              <button type="button" class="plain postcard-hint" data-testid="meeting-hint" data-yard={meeting.id} in:peek|global onclick={meet}>
+                <svg class="lamp" viewBox="0 0 40 44" aria-hidden="true">
+                  <circle class="shine" cx="20" cy="24" r="17" />
+                  <path class="metal" d="M13 12h14l2 5H11zM12 34h16v4H12zM15 12a5 6 0 0 1 10 0" />
+                  <rect class="glass" x="13" y="17" width="14" height="17" rx="2" />
+                </svg>
+                <span>{meeting.meeting.hint}</span>
               </button>
             {/if}
             {#if film}
@@ -95,8 +116,19 @@
       </div>
     {/if}
   </div>
-  <House built={view} {chapter} players={view.players} backdrop={leg?.stop.art ?? null} stop={leg?.stop.id ?? null} />
+  {#if hasBoat(chapter)}
+    <Boat record={view} {chapter} />
+  {:else}
+    <House built={view} {chapter} players={view.players} backdrop={leg?.stop.art ?? null} stop={leg?.stop.id ?? null} />
+  {/if}
 </div>
+
+{#if reading}
+  <Sheet title={reading.meeting.title} onclose={() => (reading = null)}>
+    <h2>{reading.meeting.title}</h2>
+    <p class="tale" data-testid="meeting">{reading.meeting.text}</p>
+  </Sheet>
+{/if}
 
 <style>
   .home {
@@ -104,6 +136,38 @@
     padding-bottom: 20px;
     /* Wie der Boden am Ende des Gartens (House: .yard). */
     background: color-mix(in srgb, var(--sage-deep) 30%, var(--ink));
+  }
+
+  /* Unter dem Boot geht es ins tiefe Wasser. */
+  .home.sea {
+    background: color-mix(in srgb, var(--petrol) 55%, var(--ink));
+  }
+
+  /* Eine Laterne: Am Steg wartet jemand. */
+  .lamp {
+    flex: none;
+    width: 34px;
+    height: 38px;
+  }
+
+  .lamp .shine {
+    fill: color-mix(in srgb, var(--lantern) 35%, transparent);
+  }
+
+  .lamp .metal {
+    fill: var(--wood);
+    stroke: var(--cream-deep);
+    stroke-width: 1.500;
+  }
+
+  .lamp .glass {
+    fill: var(--lantern);
+  }
+
+  .tale {
+    font-family: var(--font-title);
+    font-size: 1.05rem;
+    line-height: 1.55;
   }
 
   /* Abendhimmel: schließt oben an die Kopfleiste an, unten an den Himmel über dem Dach (House). Dazu ein paar Sterne. */

@@ -36,6 +36,8 @@ export interface Settings {
   draft: Draft | null;
   /** Postkarten der Reise, die dieses Gerät schon geöffnet hat (src/lib/trip.ts, postcardKey). */
   postcardsSeen: string[];
+  /** Begegnungen im Hafen, die dieses Gerät schon gezeigt hat (src/lib/boat.ts, meetingKey). */
+  meetingsSeen: string[];
   /** Kapitel, deren Auftakt dieses Gerät schon gezeigt hat (src/lib/opening.ts, openingKey). */
   openingsSeen: string[];
   /** Filme, deren Titelkarte dieses Gerät beantwortet hat ("Watch" oder "Later"): Sie kommen nicht mehr von selbst (src/film/due.ts, filmKey). */
@@ -51,7 +53,7 @@ export interface Settings {
   filmReport: FilmReport | null;
 }
 
-export const DEFAULT_SETTINGS: Settings = { push: false, sound: true, music: true, introSeen: [], draft: null, postcardsSeen: [], openingsSeen: [], filmsShown: [], filmsSeen: [], filmTries: [], filmReport: null };
+export const DEFAULT_SETTINGS: Settings = { push: false, sound: true, music: true, introSeen: [], draft: null, postcardsSeen: [], meetingsSeen: [], openingsSeen: [], filmsShown: [], filmsSeen: [], filmTries: [], filmReport: null };
 
 /** Die Sicht, wie eine frühere Version der App sie gespeichert hat: ohne Kapitelliste, Gutscheine ohne Kapitel. */
 export type CachedView = Omit<HouseView, 'past' | 'coupons'> & {

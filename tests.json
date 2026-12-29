@@ -273,6 +273,25 @@
         { "id": "K3C-08", "criterion": "Einstellungen einer früheren App-Version werden übernommen; eine App, die ein Kapitel mit Filmen nicht kennt, läuft weiter wie bisher", "check": "src/lib/store.test.ts, e2e/old-app.spec.ts", "status": "passed", "note": "Die Sicht ist unverändert, eine ältere App merkt von Filmen nichts." },
         { "id": "K3C-09", "criterion": "Die ganze Testreihe ist grün, unter Windows und im Linux-Nachbau des Workflows", "check": "npm run typecheck, npm test, npm run test:e2e", "status": "passed", "note": "739 Vitest-Tests auf beiden Systemen. Browser: Linux 134 von 134; Windows 133 von 134, der eine riss unter Last seine Zeitgrenze, ist jetzt in zwei geteilt und auf beiden Systemen grün." }
       ]
+    },
+    {
+      "phase": "Kapitel 3, D",
+      "name": "Reise zur See: Boot, Baustelle, Seekarte, Kurswahl",
+      "tests": [
+        { "id": "K3D-01", "criterion": "Eine Reise mit Boot spricht überall vom Boot statt vom Bus: Bauzug, Today, Geschenk, Vorlesetexte, Tür zum früheren Kapitel, Aufbruch im Auftakt. Ohne Boot bleibt jede Reise beim Bus", "check": "src/lib/voyage.test.ts, src/lib/motion.test.ts, e2e/voyage.spec.ts", "status": "passed" },
+        { "id": "K3D-02", "criterion": "Zwei Ansichten, jede füllt den Bildschirm: „On deck“ und „Below deck“. Gewechselt wird mit dem Knopf und mit einem Tipp auf die Luke; wer ein Stück aufstellt, landet von selbst in der richtigen", "check": "e2e/voyage.spec.ts; Bilder bei 440×956, 375×667 und im Querformat angesehen", "status": "passed" },
+        { "id": "K3D-03", "criterion": "Das Boot wächst an den Häfen in drei Größen (ein, zwei, drei Bildschirme breit). Alle Möbel stehen danach noch auf ihrem Platz und lassen sich weiter umstellen", "check": "src/lib/boat.test.ts, e2e/voyage.spec.ts", "status": "passed" },
+        { "id": "K3D-04", "criterion": "Ein Platz gilt ab der Aufgabe, mit der er dazukommt: Angebot, Aufstellen und Umstellen kennen nur offene Plätze. Mit den Zahlen aus dem Plan (20 Plätze, 15 Bauzüge, 5 Dekostücke) entfällt in keinem durchgespielten Haus ein Bauzug, und jedes Dekostück findet seinen Platz", "check": "shared/growing-boat.test.ts", "status": "passed" },
+        { "id": "K3D-05", "criterion": "Die Baustelle am Steg ist in beiden Ansichten zu sehen und kommt mit jeder Aufgabe einen Schritt weiter, mit einem Satz auf der Tafel. Das Boot bleibt im Hafen am Steg. Die Begegnung mit dem Bootsbauer steht einmal als Karte auf Home, danach im Reisetagebuch", "check": "src/lib/boat.test.ts, e2e/voyage.spec.ts", "status": "passed" },
+        { "id": "K3D-06", "criterion": "Seekarte: Die Route läuft über Wegpunkte um das Land herum, das Boot steht auf der Karte dort, wo das Paar ist, und am ersten Tag eines Halts noch auf See. Ohne Wegpunkte bleibt jede Linie Zeichen für Zeichen gleich", "check": "src/lib/voyage.test.ts, src/lib/chart.test.ts, e2e/voyage.spec.ts, e2e/past-chapters.spec.ts", "status": "passed" },
+        { "id": "K3D-07", "criterion": "Kurswahl: Gleiche Wahl gilt; bei verschiedener steuert, wer den anderen richtig getippt hat, sonst der Kapitän dieser Wahl. Beide Geräte kommen zum selben Ergebnis, es gibt immer eines, und Today sagt, wer entschieden hat", "check": "src/lib/voyage.test.ts, e2e/voyage.spec.ts", "status": "passed" },
+        { "id": "K3D-08", "criterion": "Vor der Wahl stehen beide Inseln auf der Karte, danach nur der gewählte Weg; die andere bleibt als blasser Punkt. Landschaft, Postkarte, Szene, Aufgabentexte und Filme gehören zur gewählten Insel, auch nach dem Ende der Reise", "check": "src/lib/voyage.test.ts, src/film/due.test.ts, e2e/voyage.spec.ts", "status": "passed" },
+        { "id": "K3D-09", "criterion": "Die Briefmarke trägt auf der Seereise das Boot, auf den zwölf alten Postkarten weiter den Bus", "check": "e2e/voyage.spec.ts, e2e/past-chapters.spec.ts", "status": "passed" },
+        { "id": "K3D-10", "criterion": "Fehlerhafte Inhalte brechen den Bau ab: Rumpfteile, die nicht zusammenpassen, falsche Maße einer Landschaft, eine Kurswahl ohne passende Frage, eine Baustelle außerhalb ihres Hafens, Wegpunkte ins Leere", "check": "shared/content-schema.test.ts, scripts/content-pipeline.test.ts", "status": "passed" },
+        { "id": "K3D-11", "criterion": "Kapitel 1 und 2 bleiben genau, wie sie sind: Haus, Bus, Karte, Reisetagebuch, Gutscheine. In der veröffentlichten App ist vom Boot nichts zu sehen, und kein Text deutet Kapitel 3 an", "check": "e2e/past-chapters.spec.ts, scripts/frozen-content.test.ts, shared/frozen-chapters.test.ts, worker/test/before-chapter3.test.ts, scripts/production-content.test.ts", "status": "passed" },
+        { "id": "K3D-12", "criterion": "Ein Haus mit drei voll gespielten Kapiteln und Texten in Höchstlänge passt mit Abstand in die Datenbank", "check": "shared/share.test.ts", "status": "passed" },
+        { "id": "K3D-13", "criterion": "Die ganze Testreihe ist grün, unter Windows und im Linux-Nachbau des Workflows", "check": "npm run typecheck, npm test, npm run test:e2e", "status": "passed" }
+      ]
     }
   ]
 }

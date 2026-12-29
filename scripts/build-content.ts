@@ -6,6 +6,8 @@ import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { basename, join, resolve } from 'node:path';
 import type { z } from 'zod';
 import {
+  type Boat,
+  boatFileSchema,
   type Chapter,
   chapterFileSchema,
   checkComplete,
@@ -27,6 +29,7 @@ import {
   taskSchema,
   toRulesContent,
   viTermsFileSchema,
+  yardFileSchema,
 } from '../shared/content-schema.ts';
 import { withTestChapter } from './test-chapter.ts';
 
@@ -123,7 +126,8 @@ async function readRooms(dir: string): Promise<Chapter['rooms']> {
 
 /**
  * Route einer Reise: route.json nennt Karten (maps/) und Halte (stops/) in Reihenfolge. null, wenn es keine
- * route.json gibt – dann dürfen auch maps/ und stops/ nichts enthalten.
+ * route.json gibt – dann dürfen auch maps/ und stops/ nichts enthalten. Ein Halt zur Wahl steht dort mit beiden Inseln;
+ * im Bündel bleibt die erste in der Reihe, die andere kommt in `forks`.
  */
 async function readRoute(dir: string): Promise<Route | null> {
   const path = join(dir, 'route.json');
@@ -140,9 +144,50 @@ async function readRoute(dir: string): Promise<Route | null> {
     const ferryArt = await optionalArt(join(dir, 'maps', `${map.id}.ferry.svg`));
     maps.push(ferryArt ? { ...map, ferryArt } : map);
   }
-  const stops = await withArt(await readItems(stopFileSchema, join(dir, 'stops')), join(dir, 'stops'));
+  const stops: Route['stops'] = [];
+  for (const stop of await withArt(await readItems(stopFileSchema, join(dir, 'stops')), join(dir, 'stops'))) {
+    const front = await optionalArt(join(dir, 'stops', `${stop.id}.front.svg`));
+    stops.push(front ? { ...stop, front } : stop);
+  }
   if (!file) return null;
-  return { maps: pick(file.maps, maps, 'Karte', dir, 'route.json'), stops: pick(file.stops, stops, 'Halt', dir, 'route.json') };
+  const picked = pick(file.stops.flatMap((entry) => (typeof entry === 'string' ? [entry] : entry.stops)), stops, 'Halt', dir, 'route.json');
+  const byId = new Map(picked.map((stop) => [stop.id, stop]));
+  const forks = file.stops.flatMap((entry, at) => {
+    const other = typeof entry === 'string' ? undefined : byId.get(entry.stops[1]);
+    return typeof entry !== 'string' && other ? [{ at, question: entry.fork, captain: entry.captain, other }] : [];
+  });
+  const [art, front] = [await optionalArt(join(dir, 'crossing.svg')), await optionalArt(join(dir, 'crossing.front.svg'))];
+  if (file.crossing && !art) problems.push(`${path}: crossing braucht crossing.svg`);
+  if (!file.crossing && (art || front)) problems.push(`${dir}: Zeichnung der See ohne crossing in route.json`);
+  return {
+    maps: pick(file.maps, maps, 'Karte', dir, 'route.json'),
+    stops: file.stops.flatMap((entry) => byId.get(typeof entry === 'string' ? entry : entry.stops[0]) ?? []),
+    // Nur ausgeben, was es gibt: Eine Reise ohne Boot bleibt im Bündel unverändert.
+    ...(forks.length > 0 ? { forks } : {}),
+    ...(file.start ? { start: file.start } : {}),
+    ...(file.ways ? { ways: file.ways } : {}),
+    ...(file.crossing && art ? { crossing: { ...file.crossing, art, ...(front ? { front } : {}) } } : {}),
+  };
+}
+
+/** Alle Zeichnungen eines Ordners; ihre id ist der Dateiname. */
+async function readDrawings(dir: string): Promise<{ id: string; art: SvgArt }[]> {
+  const names = (await readdir(dir).catch(() => [] as string[])).filter((n) => n.endsWith('.svg')).sort();
+  return withArt(names.map((name) => ({ id: basename(name, '.svg') })), dir);
+}
+
+/** Das Boot einer Seereise: boat.json, Riggs und Werft-Teile (boat/), Werften (yards/). null, wenn es keine der Dateien gibt. */
+async function readBoat(dir: string): Promise<Boat | null> {
+  const path = join(dir, 'boat.json');
+  const [rigs, parts, yards] = [await readDrawings(join(dir, 'boat', 'rigs')), await readDrawings(join(dir, 'boat', 'parts')), await readItems(yardFileSchema, join(dir, 'yards'))];
+  if (!(await readFile(path, 'utf8').then(() => true, () => false))) {
+    if (rigs.length + parts.length + yards.length > 0) problems.push(`${dir}: boat/ oder yards/ enthält Dateien, aber boat.json fehlt`);
+    return null;
+  }
+  const file = await readJson(boatFileSchema, path);
+  const below = await optionalArt(join(dir, 'boat', 'below.svg'));
+  if (!below) problems.push(`${dir}: boat.json braucht boat/below.svg`);
+  return file && below ? { ...file, rigs, parts, below, yards } : null;
 }
 
 /** Der Auftakt eines Kapitels: opening.json mit beiden Zeichnungen. null, wenn es keine der drei Dateien gibt. */
@@ -169,6 +214,7 @@ async function readChapter(dir: string): Promise<Chapter | null> {
   const roof = await optionalArt(join(dir, 'roof.svg'));
   const opening = await readOpening(dir);
   const films = await readItems(filmFileSchema, join(dir, 'films'));
+  const boat = await readBoat(dir);
   if (!file) return null;
   if (basename(dir) !== `chapter-${file.number}`) problems.push(`${dir}: number ${file.number} passt nicht zum Ordnernamen`);
   return {
@@ -183,6 +229,7 @@ async function readChapter(dir: string): Promise<Chapter | null> {
     // Nur ausgeben, was es gibt: Kapitel ohne Route und Filme bleiben im Bündel unverändert.
     ...(route ? { route } : {}),
     ...(films.length > 0 ? { films } : {}),
+    ...(boat ? { boat } : {}),
   };
 }
 

@@ -3,8 +3,11 @@
   // die Ebene der App – die Route durch die Halte, das Schiff und die Halte selbst als Tippflächen. Wohin die Reise
   // noch geht, bleibt eine Überraschung: Namen tragen nur erreichte Halte und der nächste; die übrigen sind ein Punkt.
   // Die Namen sind HTML über der Zeichnung, damit sie auf jeder Breite gleich groß und lesbar bleiben.
-  import { type Stop, type TripChapter, type TripMap, viewBoxOf } from '../../../shared/content-schema.ts';
-  import { ferrySide, legsOf, stopStates, type StopState, type TripRecord } from '../../lib/trip.ts';
+  // Eine Seekarte kann mehr: Der Kurs läuft über Wegpunkte um das Land herum, das Boot steht dort, wo das Paar ist, und
+  // steht eine Insel zur Wahl, führen gepunktete Linien zu beiden. Die nicht gewählte bleibt als blasser Punkt.
+  import { START, type Stop, type TripChapter, type TripMap, viewBoxOf } from '../../../shared/content-schema.ts';
+  import { curve, type Point, splitAt } from '../../lib/chart.ts';
+  import { ferrySide, legsOf, placeNoun, shipAt, stopStates, type StopState, type TripRecord } from '../../lib/trip.ts';
 
   interface Props {
     chapter: TripChapter;
@@ -20,7 +23,6 @@
 
   const boxOf = (map: TripMap) => viewBoxOf(map.art) ?? { x: 0, y: 0, width: 400, height: 300 };
 
-  type Point = [number, number];
   /** Ein Stück der Route auf einer Karte; `traveled`: schon gefahren. */
   interface Stretch {
     mapId: string;
@@ -28,18 +30,57 @@
     traveled: boolean;
   }
 
+  const forks = $derived(chapter.route.forks ?? []);
+  const missed = $derived(chapter.route.settled ?? []);
+  const start = $derived(chapter.route.start);
+  /** Das Boot auf der Karte; der Bus hat dort keines. */
+  const ship = $derived(placeNoun(chapter) === 'boat' ? shipAt(record, chapter) : null);
+
+  type Place = { id: string; map: string; x: number; y: number };
+  /** Die Linie zwischen zwei Halten derselben Karte: gerade oder, mit Wegpunkten (route.ways), ein weicher Bogen um das Land. */
+  function lineOf(a: Place, b: Place): Point[] {
+    const via = chapter.route.ways?.find((way) => way.from === a.id && way.to === b.id)?.via;
+    return via ? curve([[a.x, a.y], ...via, [b.x, b.y]]) : [[a.x, a.y], [b.x, b.y]];
+  }
+
+  /** Der Weg zum Halt `to`. Ist das Boot gerade auf ihm unterwegs, ist nur gefahren, was hinter ihm liegt. */
+  function sail(a: Place, b: Place, to: number, traveled: boolean): Stretch[] {
+    const points = lineOf(a, b);
+    if (!ship || ship.to !== to || ship.t === 1) return [{ mapId: a.map, points, traveled }];
+    const { before, after } = splitAt(points, ship.t);
+    return [{ mapId: a.map, points: before, traveled: true }, { mapId: a.map, points: after, traveled: false }];
+  }
+
+  // Wo das Boot liegt: auf seinem Weg oder, angekommen, gleich neben dem Halt.
+  const shipSpot = $derived.by(() => {
+    if (!ship) return null;
+    const stops = chapter.route.stops;
+    const to = stops[ship.to]!;
+    const from: Place | undefined = ship.to > 0 ? stops[ship.to - 1] : start && { ...start, id: START };
+    if (ship.t === 1 || !from) return { map: to.map, x: to.x, y: to.y - 11 };
+    const [x, y] = splitAt(lineOf(from, to), ship.t).at;
+    return { map: to.map, x, y: y + 6 };
+  });
+
   // Die Strecke zwischen zwei Halten. Wechselt sie die Karte, läuft sie über das Meeresband: aus der unteren Kante der
   // einen Karte dort, wo das Schiff ablegt, über die See bis dorthin, wo es anlegt, und in die obere Kante der nächsten.
   const stretches = $derived.by(() => {
     const found: Stretch[] = [];
     const stops = chapter.route.stops;
+    if (start && stops[0]) found.push(...sail({ ...start, id: START }, stops[0], 0, states[0] !== 'ahead' && states[0] !== 'next'));
+    // Zu einer Insel, die noch zur Wahl steht, führt derselbe Weg hin und weiter wie über die andere.
+    for (const { at, other } of forks) {
+      const [before, after] = [stops[at - 1], stops[at + 1]];
+      if (before) found.push({ mapId: other.map, points: lineOf(before, other), traveled: false });
+      if (after) found.push({ mapId: other.map, points: lineOf(other, after), traveled: false });
+    }
     for (let i = 0; i + 1 < stops.length; i++) {
       const a = stops[i]!;
       const b = stops[i + 1]!;
       const state = states[i + 1];
       const traveled = state === 'visited' || state === 'here';
       if (a.map === b.map) {
-        found.push({ mapId: a.map, points: [[a.x, a.y], [b.x, b.y]], traveled });
+        found.push(...sail(a, b, i + 1, traveled));
         continue;
       }
       const from = maps.findIndex((m) => m.id === a.map);
@@ -62,11 +103,28 @@
 
   const pathOf = (points: Point[]) => points.map(([x, y], i) => `${i === 0 ? 'M' : 'L'}${x} ${y}`).join(' ');
 
-  /** Namensschild eines Halts; ein unbekannter ('ahead') hat keines. */
-  function tagOf(stop: Stop, state: StopState): string | null {
+  /** Namensschild eines Halts; ein unbekannter ('ahead') hat keines, einer zur Wahl ein Fragezeichen. */
+  function tagOf(stop: Stop, state: StopState, open: boolean): string | null {
     if (state === 'ahead') return null;
-    return state === 'next' ? `Next: ${stop.name}` : stop.name;
+    if (state === 'next') return open ? `${stop.name}?` : `Next: ${stop.name}`;
+    return stop.name;
   }
+
+  /** Alles, was als Punkt auf der Karte steht: die Halte, dazu die zweite Insel jeder Wahl und die nicht gewählten. */
+  interface Mark {
+    stop: Stop;
+    index: number;
+    state: StopState | 'missed';
+    tag: string | null;
+  }
+  const marks = $derived<Mark[]>([
+    ...legs.map(({ stop, index }) => {
+      const state = states[index] ?? 'ahead';
+      return { stop, index, state, tag: tagOf(stop, state, forks.some((fork) => fork.at === index)) };
+    }),
+    ...forks.map(({ at, other }) => ({ stop: other, index: at, state: states[at] ?? 'ahead', tag: tagOf(other, states[at] ?? 'ahead', true) })),
+    ...missed.map(({ at, missed: stop }) => ({ stop, index: at, state: 'missed' as const, tag: stop.name })),
+  ]);
 
   type Side = 'right' | 'left' | 'above' | 'below';
   const SIDES: Side[] = ['right', 'left', 'above', 'below'];
@@ -103,7 +161,7 @@
     const run = () => {
       const bounds = sheet.getBoundingClientRect();
       const tags = [...sheet.querySelectorAll<HTMLElement>('.tag')];
-      const dots = [...sheet.querySelectorAll<HTMLElement>('.dot')].map((dot) => {
+      const dots = [...sheet.querySelectorAll<HTMLElement>('.dot, .ship')].map((dot) => {
         const r = dot.getBoundingClientRect();
         return new DOMRect(r.x - 3, r.y - 3, r.width + 6, r.height + 6);
       });
@@ -191,7 +249,7 @@
   {#each maps as map (map.id)}
     {@const box = boxOf(map)}
     {@const side = ferrySide(record, chapter, map.id)}
-    <div class="map" data-map={map.id} style="aspect-ratio: {box.width} / {box.height}" use:layout={legs.map((leg) => tagOf(leg.stop, states[leg.index] ?? 'ahead') ?? '').join('|')}>
+    <div class="map" data-map={map.id} style="aspect-ratio: {box.width} / {box.height}" use:layout={[...marks.map(({ tag }) => tag ?? ''), shipSpot ? `${shipSpot.x} ${shipSpot.y}` : ''].join('|')}>
       <svg viewBox="{box.x} {box.y} {box.width} {box.height}" aria-hidden="true">
         {@html map.art.body}
         {#each stretches.filter((s) => s.mapId === map.id) as stretch, index (index)}
@@ -213,10 +271,23 @@
         {/if}
       </svg>
 
-      {#each legs.filter((leg) => leg.stop.map === map.id) as { stop, index } (stop.id)}
-        {@const state = states[index] ?? 'ahead'}
-        {@const tag = tagOf(stop, state)}
-        <div class="stop {state}" style="left: {((stop.x - box.x) / box.width) * 100}%; top: {((stop.y - box.y) / box.height) * 100}%" data-testid="stop" data-stop={stop.id} data-state={state}>
+      {#if start && start.map === map.id}
+        <div class="stop harbour" style="left: {((start.x - box.x) / box.width) * 100}%; top: {((start.y - box.y) / box.height) * 100}%" data-testid="harbour">
+          <span class="hit" aria-hidden="true"><span class="dot"></span></span>
+          <span class="tag" data-label={start.label} data-side={start.label}>{start.name}</span>
+        </div>
+      {/if}
+      {#if shipSpot && shipSpot.map === map.id}
+        <svg class="ship" viewBox="0 0 40 44" style="left: {((shipSpot.x - box.x) / box.width) * 100}%; top: {((shipSpot.y - box.y) / box.height) * 100}%" data-testid="ship" aria-hidden="true">
+          <path class="sail" d="M18 3Q8 16 7 28L18 29zM21 5Q30 17 35 27L21 29z" />
+          <path class="patch" d="M10.500 20l5-.6.400 5-5 .6z" />
+          <path class="mast" d="M19.500 1V33" />
+          <path class="hull" d="M4 31Q20 34 37 30Q34 41 28 42H12Q6 41 4 31z" />
+        </svg>
+      {/if}
+
+      {#each marks.filter((mark) => mark.stop.map === map.id) as { stop, index, state, tag } (stop.id)}
+        <div class="stop {state}" class:light={stop.light && (state === 'ahead' || state === 'next')} style="left: {((stop.x - box.x) / box.width) * 100}%; top: {((stop.y - box.y) / box.height) * 100}%" data-testid="stop" data-stop={stop.id} data-state={state}>
           {#if state === 'visited' || state === 'here'}
             <button type="button" class="plain hit" aria-label="Open the journal: {stop.name}" onclick={() => onstop?.(index)}>
               {#if state === 'here'}<span class="aura fx-twinkle"></span>{/if}
@@ -227,7 +298,7 @@
           {/if}
           <!-- Das Schild steht neben der Tippfläche, nicht darin: So liegt es unter den Punkten der anderen Halte. -->
           {#if tag}
-            <span class="tag" data-label={stop.label} data-side={stop.label}>{tag}</span>
+            <span class="tag" data-label={stop.label} data-side={stop.label}>{tag}{#if state === 'missed'}<small>One for next time</small>{/if}</span>
           {/if}
         </div>
       {/each}
@@ -375,6 +446,78 @@
     height: 9px;
     background: color-mix(in srgb, var(--cream) 80%, transparent);
     box-shadow: 0 0 0 1.500px color-mix(in srgb, var(--ink-soft) 70%, transparent);
+  }
+
+  /* Das Ziel: ein kleines Licht, das von Anfang an brennt. */
+  .light .dot {
+    width: 11px;
+    height: 11px;
+    background: var(--lantern);
+    box-shadow:
+      0 0 0 1.500px var(--ink),
+      0 0 14px 7px color-mix(in srgb, var(--lantern) 70%, transparent);
+  }
+
+  /* Die Insel, die es diesmal nicht wurde. */
+  .missed .dot {
+    width: 11px;
+    height: 11px;
+    background: color-mix(in srgb, var(--cream) 45%, transparent);
+    box-shadow: 0 0 0 1.500px color-mix(in srgb, var(--ink) 55%, transparent);
+  }
+
+  .missed .tag {
+    background: color-mix(in srgb, var(--cream) 78%, transparent);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--wood) 30%, transparent);
+    font-size: 0.95rem;
+  }
+
+  .missed small {
+    display: block;
+    color: var(--ink-soft);
+    font-family: var(--font-body);
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+
+  .harbour .dot {
+    width: 11px;
+    height: 11px;
+    background: var(--cream);
+    box-shadow: 0 0 0 3px var(--ink);
+  }
+
+  /* Das Boot des Paars. Es liegt über Linien und Schildern, nimmt aber keinen Tipp an. */
+  .map > .ship {
+    position: absolute;
+    z-index: 4;
+    width: 34px;
+    height: 37px;
+    translate: -50% -100%;
+    pointer-events: none;
+  }
+
+  .ship .sail {
+    fill: var(--cream);
+    stroke: var(--ink);
+    stroke-width: 1.200;
+    stroke-linejoin: round;
+  }
+
+  .ship .patch {
+    fill: var(--petrol);
+  }
+
+  .ship .mast {
+    stroke: var(--wood);
+    stroke-width: 2;
+  }
+
+  .ship .hull {
+    fill: var(--terracotta);
+    stroke: var(--ink);
+    stroke-width: 1.200;
+    stroke-linejoin: round;
   }
 
   /* Das Namensschild: hell, mit Schatten, daneben oder darüber. Seine Seite setzt `layout`, falls es nicht passt. */

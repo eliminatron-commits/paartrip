@@ -1,6 +1,8 @@
 // Zustand der Oberfläche, der nicht zum Spielstand gehört: welcher Bildschirm offen ist und ob gerade
 // ein Stück auf seinen Platz wartet. Geht beim Schließen der App verloren – das ist gewollt.
 
+import type { BoatView } from '../../shared/boat.ts';
+
 export type Tab = 'home' | 'today' | 'gifts';
 
 /** Ein Stück sucht einen Platz: aus einem Bauzug oder beim Umstellen (auch das Dekostück aus einem Geschenk). */
@@ -14,6 +16,8 @@ export const ui = $state<{
   pastChapter: number | null;
   /** Offene Seite des Reisetagebuchs (seit Phase 10): Kapitel und Index des Halts; null = Tagebuch zu. */
   journal: { chapter: number; stop: number } | null;
+  /** Was Home vom Boot zeigt: an Deck oder unter Deck. */
+  deck: BoatView;
   /** Auftakte, aus denen es schon losging (openingKey) – gilt sofort, auch wenn das Gerät den Merker nicht sichern kann. */
   openingsLeft: string[];
   /** Der Bus (oder das Boot) fährt gerade aus dem Auftakt: Was danach kommt, wartet so lange. */
@@ -33,6 +37,7 @@ export const ui = $state<{
   placing: null,
   pastChapter: null,
   journal: null,
+  deck: 'deck',
   openingsLeft: [],
   departing: false,
   film: null,

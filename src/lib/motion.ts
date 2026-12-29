@@ -61,6 +61,24 @@ export function dissolve(_node: Element, { fade }: { fade: 'in' | 'out' }): Tran
   return { duration: DISSOLVE_MS, css: fade === 'in' ? (t) => `opacity: ${t}` : () => 'opacity: 1' };
 }
 
+/** Dauer, in der der Blick auf dem Boot ein Stockwerk weiterfährt. */
+const CLIMB_MS = 520;
+
+/**
+ * Vom Deck in die Kajüte und zurück: Beide Ansichten liegen übereinander (`side` −1 oben, 1 unten), der Blick fährt von der
+ * einen zur anderen. `still`: ohne Fahrt – wenn gleichzeitig zum leuchtenden Platz gerollt wird, der sonst nicht ruhig läge.
+ */
+export function climb(_node: Element, { side, still }: { side: -1 | 1; still: boolean }): TransitionConfig {
+  if (still || calm()) return { duration: 0 };
+  return {
+    duration: CLIMB_MS,
+    css: (t) => {
+      const eased = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      return `transform: translateY(${(1 - eased) * side * 100}%)`;
+    },
+  };
+}
+
 /** Dauer der Abfahrt am Ende des Auftakts. */
 export const DEPART_MS = 2200;
 /** Bis hierhin (Anteil der Dauer) läuft nur der Motor: Der Bus steht und zittert. */
@@ -70,8 +88,9 @@ const IDLING = 0.22;
  * Der Bus fährt los: Erst springt der Motor an, dann rollt er nach links aus dem Bild und wird dabei schneller. Er liegt
  * auf einer eigenen Ebene (src/screens/opening), bewegt wird nur sie als Ganzes – das bleibt auf dem iPhone flüssig.
  */
-export function depart(_node: Element): TransitionConfig {
+export function depart(_node: Element, noun: 'house' | 'bus' | 'boat' = 'bus'): TransitionConfig {
   if (calm()) return { duration: 0 };
+  if (noun === 'boat') return { duration: DEPART_MS, css: (_t, gone) => sailAway(gone) };
   return {
     duration: DEPART_MS,
     css: (_t, gone) => {
@@ -80,6 +99,13 @@ export function depart(_node: Element): TransitionConfig {
       return `transform: translateX(${-106 * Math.pow(way, 2.1)}%)`;
     },
   };
+}
+
+/** Das Boot legt ab: Die Leine ist los, es neigt sich in den Wind und gleitet mit dem Bug voran nach rechts hinaus, ohne Motor und ohne Ruck. */
+function sailAway(gone: number): string {
+  const swell = Math.sin(gone * Math.PI * 3);
+  const lean = Math.min(1, gone * 2.5);
+  return `transform-origin: 50% 80%; transform: translate(${106 * Math.pow(gone, 1.9)}%, ${swell * 0.5}%) rotate(${lean * 1.6 + swell * 0.4}deg)`;
 }
 
 /** So lange ist die Abfahrt zu sehen. Ein Film, der danach kommt, blendet schon über ihr Ende – die App dahinter blitzt nicht auf. */

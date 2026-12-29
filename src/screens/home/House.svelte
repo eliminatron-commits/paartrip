@@ -9,19 +9,16 @@
   // der Bildschirm und lässt sich seitlich wischen; die Seite selbst rollt weiter nur senkrecht.
   import { busSize, type Chapter, type SvgArt, TRIP, viewBoxOf } from '../../../shared/content-schema.ts';
   import type { HouseView } from '../../../shared/model.ts';
-  import { moveSpotsFor, placeSpotsFor } from '../../../shared/rules.ts';
-  import PieceArt from '../../components/PieceArt.svelte';
-  import { playSound } from '../../lib/audio.ts';
-  import { pieceMap } from '../../lib/house.ts';
+  import { type Built, furnishing } from '../../lib/furnish.svelte.ts';
   import { dissolve } from '../../lib/motion.ts';
-  import { dispatch } from '../../lib/session.svelte.ts';
   import { ui } from '../../lib/ui.svelte.ts';
   import MemoryWall from './MemoryWall.svelte';
+  import Pan from './Pan.svelte';
+  import PieceBar from './PieceBar.svelte';
   import RoomView from './RoomView.svelte';
 
   interface Props {
-    /** Was in diesem Kapitel gebaut ist: bei einem abgeschlossenen Kapitel ohne Bauzüge (`buildTurns: []`). */
-    built: Pick<HouseView, 'done' | 'placements' | 'milestones' | 'buildTurns'>;
+    built: Built;
     chapter: Chapter;
     players: HouseView['players'];
     readonly?: boolean;
@@ -32,23 +29,10 @@
   }
   let { built, chapter, players, readonly = false, backdrop = null, stop = null }: Props = $props();
 
-  const pieces = $derived(pieceMap(chapter));
-  const placed = $derived(new Map(built.placements.flatMap((p) => (pieces.has(p.pieceId) ? [[p.spotId, pieces.get(p.pieceId)!] as const] : []))));
+  const furnish = furnishing(() => ({ built, chapter, readonly }));
+  const { placed, targets, selected } = $derived(furnish);
   const indoor = $derived(chapter.rooms.filter((room) => !room.outdoor));
   const outdoor = $derived(chapter.rooms.filter((room) => room.outdoor));
-
-  const placing = $derived(!readonly && ui.placing ? (pieces.get(ui.placing.pieceId) ?? null) : null);
-  // Welche Plätze leuchten, sagen die Spielregeln: Ein ausstehendes Dekostück behält seinen Platz, beim Umstellen
-  // auch der offene Bauzug.
-  const targets = $derived.by(() => {
-    if (!placing || !ui.placing) return new Set<string>();
-    const spots = ui.placing.kind === 'turn' ? placeSpotsFor(placing, built, chapter) : moveSpotsFor(placing, built, chapter);
-    return new Set(spots.map((spot) => spot.id));
-  });
-
-  let selectedId = $state<string | null>(null);
-  // Nur was noch im Haus steht, kann ausgewählt sein.
-  const selected = $derived(selectedId !== null && built.placements.some((p) => p.pieceId === selectedId) ? (pieces.get(selectedId) ?? null) : null);
 
   // Der Bus in Spalten: Eine Spalte (TRIP.minBusWidth Einheiten) ist so breit wie der Bildschirm, höchstens 520 px –
   // wie ein Hausraum. Gerechnet wird nur mit den viewBoxen der Räume und der Landschaft.
@@ -63,71 +47,22 @@
     if (readonly || !ui.placing || !house) return;
     house.querySelector('.target')?.scrollIntoView({ block: 'center', inline: backdrop ? 'center' : 'nearest', behavior: calm() ? 'auto' : 'smooth' });
   });
-
-  // Der Wischbereich des Busses: Wo es weitergeht, zeigen ein weicher Rand und ein Knopf.
-  let pan = $state<HTMLElement | null>(null);
-  let more = $state({ left: false, right: false });
-  function measure(): void {
-    if (!pan) return;
-    more = { left: pan.scrollLeft > 4, right: pan.scrollLeft + pan.clientWidth < pan.scrollWidth - 4 };
-  }
-  $effect(() => {
-    if (!pan) return;
-    measure();
-    const watcher = new ResizeObserver(measure);
-    watcher.observe(pan);
-    if (pan.firstElementChild) watcher.observe(pan.firstElementChild);
-    return () => watcher.disconnect();
-  });
-  /** Rollt um etwa eine Bildschirmbreite; bei "Bewegung reduzieren" sofort. */
-  function push(direction: -1 | 1): void {
-    pan?.scrollBy({ left: direction * pan.clientWidth * 0.85, behavior: calm() ? 'auto' : 'smooth' });
-  }
-
-  async function place(spotId: string): Promise<void> {
-    const intent = ui.placing;
-    if (!intent) return;
-    ui.placing = null;
-    selectedId = null;
-    playSound('place');
-    await dispatch(intent.kind === 'turn' ? { type: 'build.place', turn: intent.turn, spotId } : { type: 'piece.move', pieceId: intent.pieceId, spotId });
-  }
 </script>
 
 {#if backdrop}
   <!-- Der Bus: Räume ohne Fugen übereinander, dahinter die Landschaft. Der Wischbereich schneidet ab, was über den Rand ragt. -->
-  <div class="trip" bind:this={house} data-testid="bus" data-stop={stop}>
-    {#if more.left || more.right}
-      <!-- Die Knöpfe bleiben beim Rollen der Seite auf halber Höhe des Bildschirms. -->
-      <div class="nav">
-        {#if more.left}<button type="button" class="plain nudge left" aria-label="Scroll the bus left" onclick={() => push(-1)}>‹</button>{/if}
-        {#if more.right}<button type="button" class="plain nudge right" aria-label="Scroll the bus right" onclick={() => push(1)}>›</button>{/if}
-      </div>
-      {#if more.left}<div class="fade left" aria-hidden="true"></div>{/if}
-      {#if more.right}<div class="fade right" aria-hidden="true"></div>{/if}
-    {/if}
-    <div class="pan" bind:this={pan} onscroll={measure} data-testid="bus-pan">
-      <div class="world" style="--cols: {busCols}; --scols: {sceneryCols}">
-        <div class="scenery" aria-hidden="true">
-          {#key stop}
-            <svg viewBox={backdrop.viewBox} preserveAspectRatio="xMidYMax slice" in:dissolve={{ fade: 'in' }} out:dissolve={{ fade: 'out' }}>{@html backdrop.body}</svg>
-          {/key}
-        </div>
-        <div class="stage">
-          {#each chapter.rooms as room (room.id)}
-            <RoomView trip {room} {placed} {targets} selected={selected?.id ?? null} onspot={place} onpiece={(id) => (selectedId = selectedId === id ? null : id)} />
-          {/each}
-        </div>
-      </div>
-      <!-- Im Querformat rollt der Bus bis unter Uhr bzw. Dynamic Island (Safe Area links und rechts). Was dort liegt, ist nur
-           zu sehen, nicht anzutippen: Die Wächter fangen den Tipp ab. Im Hochformat sind sie 0 breit. Sie liegen im
-           Wischbereich, damit sich der Bus auch von dort wischen lässt. -->
-      <div class="guards" aria-hidden="true">
-        <div class="guard left"></div>
-        <div class="guard right"></div>
-      </div>
+  <Pan noun="bus" {stop} style="--cols: {busCols}; --scols: {sceneryCols}" bind:root={house}>
+    <div class="scenery" aria-hidden="true">
+      {#key stop}
+        <svg viewBox={backdrop.viewBox} preserveAspectRatio="xMidYMax slice" in:dissolve={{ fade: 'in' }} out:dissolve={{ fade: 'out' }}>{@html backdrop.body}</svg>
+      {/key}
     </div>
-  </div>
+    <div class="stage">
+      {#each chapter.rooms as room (room.id)}
+        <RoomView trip {room} {placed} {targets} selected={selected?.id ?? null} onspot={furnish.place} onpiece={furnish.pick} />
+      {/each}
+    </div>
+  </Pan>
 {:else}
   {#if chapter.roof}
     <!-- Das Dach vor dem Abendhimmel: Der Himmel ist Sache der App, die Zeichnung kommt aus dem Kapitel. -->
@@ -141,7 +76,7 @@
       <div class="house">
         <MemoryWall done={built.done} {chapter} {players} />
         {#each indoor as room (room.id)}
-          <RoomView {room} {placed} {targets} selected={selected?.id ?? null} onspot={place} onpiece={(id) => (selectedId = selectedId === id ? null : id)} />
+          <RoomView {room} {placed} {targets} selected={selected?.id ?? null} onspot={furnish.place} onpiece={furnish.pick} />
         {/each}
         <div class="plinth"></div>
       </div>
@@ -149,38 +84,14 @@
     <div class="yard">
       {#each outdoor as room (room.id)}
         <div class="outside">
-          <RoomView {room} {placed} {targets} selected={selected?.id ?? null} onspot={place} onpiece={(id) => (selectedId = selectedId === id ? null : id)} />
+          <RoomView {room} {placed} {targets} selected={selected?.id ?? null} onspot={furnish.place} onpiece={furnish.pick} />
         </div>
       {/each}
     </div>
   </div>
 {/if}
 
-{#if placing}
-  <div class="bar" role="status" data-testid="placing-bar">
-    <span class="thumb"><PieceArt art={placing.art} /></span>
-    <p>
-      {#if targets.size > 0}
-        Tap a glowing spot for the {placing.name.toLowerCase()}.
-      {:else}
-        No free spot fits the {placing.name.toLowerCase()} right now. Move another piece to make room.
-      {/if}
-    </p>
-    <button type="button" class="quiet" onclick={() => (ui.placing = null)}>Cancel</button>
-  </div>
-{:else if selected}
-  <div class="bar" data-testid="piece-bar">
-    <span class="thumb"><PieceArt art={selected.art} /></span>
-    <p>
-      <strong>{selected.name}</strong>
-      {#if selected.nameVi}<span class="vi" lang="vi">{selected.nameVi}</span>{/if}
-    </p>
-    {#if !readonly}
-      <button type="button" onclick={() => (ui.placing = { kind: 'move', pieceId: selected.id })}>Move</button>
-    {/if}
-    <button type="button" class="quiet" onclick={() => (selectedId = null)}>Done</button>
-  </div>
-{/if}
+<PieceBar {furnish} {readonly} />
 
 <style>
   .house,
@@ -253,37 +164,6 @@
    * mittig. Die Landschaft liegt deckungsgleich dahinter, ragt über beide Enden hinaus und wird vom Bereich
    * abgeschnitten; jenseits von ihr füllt der Boden.
    */
-  .trip {
-    position: relative;
-    background: color-mix(in srgb, var(--sage-deep) 30%, var(--ink));
-  }
-
-  .pan {
-    display: grid;
-    container-type: inline-size;
-    overflow-x: auto;
-    overflow-y: hidden;
-    overscroll-behavior-x: contain;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-  }
-
-  .pan::-webkit-scrollbar {
-    display: none;
-  }
-
-  .world {
-    --col: min(100cqw - var(--safe-left) - var(--safe-right), 520px);
-    grid-area: 1 / 1;
-    position: relative;
-    box-sizing: content-box;
-    width: max(100cqw - var(--safe-left) - var(--safe-right), calc(var(--col) * var(--cols)));
-    padding-inline: var(--safe-left) var(--safe-right);
-    /* clip statt hidden: Mit hidden wäre .world selbst ein Scroll-Container, und scrollIntoView beim Platzieren
-       rollte ihn ein Stück – danach bliebe der linke Teil des Busses abgeschnitten. Rollen soll nur .pan. */
-    overflow: clip;
-  }
-
   .stage {
     position: relative;
     width: calc(var(--col) * var(--cols));
@@ -321,92 +201,6 @@
     pointer-events: none;
   }
 
-  /* Wo es weitergeht: ein weicher Rand und ein runder Knopf auf halber Höhe des Bildschirms. */
-  .nav {
-    position: sticky;
-    top: 40%;
-    z-index: 4;
-    height: 0;
-  }
-
-  .nudge {
-    position: absolute;
-    top: calc(var(--tap) / -2);
-    display: grid;
-    place-items: center;
-    width: var(--tap);
-    height: var(--tap);
-    padding: 0;
-    border-radius: 50%;
-    background: color-mix(in srgb, var(--cream) 90%, transparent);
-    box-shadow:
-      0 0 0 2px var(--petrol),
-      var(--lift);
-    color: var(--petrol);
-    font-size: 1.9rem;
-    line-height: 1;
-  }
-
-  .nudge.left {
-    left: calc(var(--safe-left) + 8px);
-  }
-
-  .nudge.right {
-    right: calc(var(--safe-right) + 8px);
-  }
-
-  /* Liegt über dem Bus, bleibt beim Wischen stehen und lässt alles außer den beiden Wächtern durch. */
-  .guards {
-    grid-area: 1 / 1;
-    justify-self: start;
-    position: sticky;
-    left: 0;
-    z-index: 2;
-    width: 100cqw;
-    pointer-events: none;
-  }
-
-  .guard {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    pointer-events: auto;
-  }
-
-  .guard.left {
-    left: 0;
-    width: var(--safe-left);
-  }
-
-  .guard.right {
-    right: 0;
-    width: var(--safe-right);
-  }
-
-  .fade {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    z-index: 3;
-    width: 56px;
-    pointer-events: none;
-    /* Oben läuft der Rand in den Himmel aus, sonst stünde dort eine waagerechte Kante. */
-    mask-image: linear-gradient(to bottom, transparent, var(--ink) 96px);
-  }
-
-  /* Der Rand beginnt am Bildschirmrand, nicht erst hinter der Safe Area – sonst stünde dort eine harte Kante. */
-  .fade.left {
-    left: 0;
-    width: calc(var(--safe-left) + 56px);
-    background: linear-gradient(to right, color-mix(in srgb, var(--ink) 50%, transparent), transparent);
-  }
-
-  .fade.right {
-    right: 0;
-    width: calc(var(--safe-right) + 56px);
-    background: linear-gradient(to left, color-mix(in srgb, var(--ink) 50%, transparent), transparent);
-  }
-
   /* Setzt den Himmel von Home fort: von der Dämmerung ins Abendrot an der Traufe. */
   .crown {
     background: linear-gradient(to bottom, var(--dusk), var(--mauve) 58%, var(--afterglow));
@@ -430,35 +224,5 @@
     margin-top: 14px;
     overflow: hidden;
     border-radius: var(--radius) var(--radius) 0 0;
-  }
-
-  /* Bleibt beim Rollen durch das Haus unten stehen. */
-  .bar {
-    position: sticky;
-    bottom: 12px;
-    z-index: 5;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin: 12px calc(var(--safe-right) + 12px) 0 calc(var(--safe-left) + 12px);
-    padding: 8px 10px;
-    border-radius: 18px;
-    background: var(--cream);
-    box-shadow:
-      0 0 0 2px var(--petrol),
-      0 6px 20px color-mix(in srgb, var(--ink) 30%, transparent);
-  }
-
-  .bar p {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    line-height: 1.25;
-  }
-
-  .thumb {
-    flex: none;
-    width: 44px;
-    height: 44px;
   }
 </style>
